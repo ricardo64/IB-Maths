@@ -1,1 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>IB Maths AI SL - Lesson 5: Standard Form &amp; Intersecting Lines</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      padding: 0.6rem;
+    }
+
+    .presentation {
+      width: 98vw;
+      max-width: 1600px;
+      height: 100%;
+      max-height: 940px;
+      position: relative;
+      background-color: #1e293b;
+      border-radius: 16px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slides-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      padding: 1.4rem 2.4rem 1rem 2.4rem;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 3px solid #334155;
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .slide-title {
+      font-size: clamp(1.5rem, 2.3vw, 2.05rem);
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .slide-tag {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #fbbf24;
+      background-color: #0f172a;
+      padding: 0.3rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+
+    .handout-link {
+      color: #38bdf8;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.2s ease;
+    }
+
+    .handout-link:hover {
+      color: #fbbf24;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 1.15rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 1.5rem;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .card {
+      background-color: #0f172a;
+      padding: 1.1rem 1.35rem;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      font-size: 1.06rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .formula-pill {
+      background-color: #1e293b;
+      border: 2px solid #fbbf24;
+      color: #fbbf24;
+      font-family: "Georgia", serif;
+      font-style: italic;
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-align: center;
+      padding: 0.5rem;
+      border-radius: 10px;
+      margin: 0.45rem 0;
+    }
+
+    .canvas-container {
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      background-color: #0f172a;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0.85rem;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.48rem;
+      gap: 0.6rem;
+    }
+
+    .input-box {
+      background-color: #1e293b;
+      color: #f8fafc;
+      border: 2px solid #334155;
+      padding: 0.42rem 0.68rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      width: 215px;
+      text-align: center;
+      outline: none;
+      font-weight: 600;
+    }
+
+    .input-box:focus {
+      border-color: #38bdf8;
+    }
+
+    .select-box {
+      background-color: #1e293b;
+      color: #f8fafc;
+      border: 2px solid #334155;
+      padding: 0.42rem 0.68rem;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      width: 215px;
+      outline: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      background-color: #0284c7;
+      color: #f8fafc;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      width: 100%;
+      margin-top: 0.6rem;
+      transition: background-color 0.2s;
+    }
+
+    .submit-btn:hover {
+      background-color: #0369a1;
+    }
+
+    .feedback-msg {
+      margin-top: 0.48rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .feedback-msg.success {
+      background-color: rgba(21, 128, 61, 0.35);
+      color: #4ade80;
+      border: 1px solid #22c55e;
+    }
+
+    .feedback-msg.error {
+      background-color: rgba(127, 29, 29, 0.35);
+      color: #f87171;
+      border: 1px solid #ef4444;
+    }
+
+    .reveal-box {
+      background-color: #15803d;
+      color: #f8fafc;
+      padding: 0.58rem 0.95rem;
+      border-radius: 8px;
+      border: 2px solid #22c55e;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+      user-select: none;
+      transition: all 0.25s ease;
+      margin-top: 0.55rem;
+    }
+
+    .reveal-box:hover {
+      background-color: #166534;
+    }
+
+    .reveal-content {
+      display: none;
+      margin-top: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      background-color: #0f172a;
+      border-radius: 8px;
+      border: 1px dashed #4ade80;
+      color: #e2e8f0;
+      text-align: left;
+      font-weight: normal;
+      font-size: 0.98rem;
+      line-height: 1.52;
+    }
+
+    .reveal-box.revealed {
+      background-color: #0f172a;
+      border-color: #4ade80;
+      cursor: pointer;
+    }
+
+    .reveal-box.revealed .reveal-header {
+      color: #4ade80;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .reveal-box.revealed .reveal-content {
+      display: block;
+    }
+
+    /* Whiteboard Working Pad Styles */
+    .sketchpad-box {
+      margin-top: 0.35rem;
+      background-color: #1e293b;
+      border: 1.5px solid #475569;
+      border-radius: 10px;
+      padding: 0.45rem 0.55rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sketchpad-box.hidden {
+      display: none;
+    }
+
+    .sketchpad-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.28rem;
+      flex-shrink: 0;
+    }
+
+    .sketchpad-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fbbf24;
+    }
+
+    .sketch-btns {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.26rem;
+    }
+
+    .sp-btn {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 0.24rem 0.48rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.24rem;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .sp-btn:hover {
+      background-color: #334155;
+    }
+
+    .sp-btn.active {
+      border-color: #fbbf24;
+      background-color: #1e293b;
+      box-shadow: 0 0 0 1.5px rgba(251, 191, 36, 0.45);
+    }
+
+    .sp-btn.clear-btn {
+      background-color: #7f1d1d;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .sp-btn.collapse-btn {
+      background-color: #0369a1;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .sp-btn.collapse-btn:hover {
+      background-color: #0284c7;
+    }
+
+    .sp-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    /* Pure Solid White Whiteboard Surface (No Faint Lines) */
+    .sp-canvas-wrap {
+      width: 100%;
+      height: 150px;
+      background-color: #ffffff;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Optional Larger & Heavier Grey Grid for Slide 5 (Example 3) */
+    .sp-canvas-wrap.heavy-grid {
+      background-image:
+        linear-gradient(to right, #94a3b8 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, #94a3b8 1.5px, transparent 1.5px);
+      background-size: 44px 44px;
+    }
+
+    .sp-canvas-wrap.compact {
+      height: 110px;
+    }
+
+    .sp-canvas-wrap.tall {
+      height: 210px;
+    }
+
+    .sp-canvas-wrap.xlarge {
+      height: 275px;
+    }
+
+    .sp-canvas-wrap.fullboard {
+      flex: 1;
+      height: 100%;
+      min-height: 360px;
+    }
+
+    .sp-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .reopen-pad-btn {
+      display: none;
+      margin-top: 0.4rem;
+      background-color: #1e293b;
+      color: #38bdf8;
+      border: 1.5px dashed #38bdf8;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+      transition: background-color 0.2s;
+    }
+
+    .reopen-pad-btn:hover {
+      background-color: #334155;
+    }
+
+    .reopen-pad-btn.visible {
+      display: block;
+    }
+
+    /* Starter Post-Collapse Reveal Panel */
+    .starter-collapsed-panel {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      gap: 0.75rem;
+    }
+
+    .starter-collapsed-panel.visible {
+      display: flex;
+    }
+
+    .gdc-key {
+      display: inline-block;
+      background-color: #334155;
+      color: #f8fafc;
+      border: 1px solid #64748b;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.85em;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .gdc-screen {
+      background-color: #020617;
+      border: 3px solid #475569;
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      width: 100%;
+      max-width: 380px;
+      font-family: monospace;
+      color: #e2e8f0;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .math-expr {
+      font-family: "Georgia", serif;
+      font-style: italic;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      font-size: 0.95em;
+      line-height: 1.05;
+      margin: 0 3px;
+    }
+
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 2px 3px;
+    }
+
+    .frac .den {
+      padding: 2px 3px 0 3px;
+    }
+
+    /* Dedicated High-Visibility Bottom Navigation Bar */
+    .bottom-nav-bar {
+      width: 100%;
+      background-color: #0f172a;
+      border-top: 2px solid #334155;
+      padding: 0.65rem 2.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .slide-counter {
+      color: #e2e8f0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      background-color: #1e293b;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.9rem;
+    }
+
+    .nav-btn {
+      background-color: #334155;
+      color: #f8fafc;
+      border: 2px solid #64748b;
+      padding: 0.65rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.08rem;
+      min-width: 130px;
+      transition: background-color 0.2s, transform 0.1s;
+      touch-action: manipulation;
+    }
+
+    .nav-btn:hover {
+      background-color: #475569;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.97);
+    }
+
+    .nav-btn.next-primary {
+      background-color: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
+    }
+
+    .nav-btn.next-primary:hover {
+      background-color: #0369a1;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="presentation">
+    <div class="slides-wrapper">
+
+      <!-- SLIDE 1: Starter Question 1 + Single Handout Link -->
+      <div class="slide active" id="slide-1">
+        <div class="slide-header">
+          <div class="slide-title">1. Starter Question 1: Point-Slope &amp; <span class="math-expr">y = mx + c</span></div>
+          <div class="slide-tag">
+            <a href="02_Standard_Form_Intersecting_Lines_Handout.docx" class="handout-link" download>Handout: Straight lines - Standard Form and Intersecting Lines</a>
+          </div>
+        </div>
+        <div class="slide-content grid-2col">
+          <!-- Left Card: Prompt & Student Inputs -->
+          <div class="card">
+            <div>
+              <p style="font-size: 1.12rem; margin-bottom: 0.5rem;">
+                The line <strong>L<sub>1</sub></strong> passes through the point <strong>(3, &minus;2)</strong> and has a slope of <strong><span class="frac"><span class="num">4</span><span class="den">3</span></span></strong>.
+              </p>
+              <ul style="margin-left: 1.35rem; margin-bottom: 0.65rem; font-size: 1.06rem; line-height: 1.6;">
+                <li><strong>(a)</strong> Write the equation of the line in point-slope form.</li>
+                <li><strong>(b)</strong> Convert the equation into the form <span class="math-expr">y = mx + c</span>.</li>
+                <li><strong>(c)</strong> Determine the coordinates where the line intersects the <span class="math-expr">y</span>-axis.</li>
+              </ul>
+
+              <div style="background-color: #1e293b; border-left: 4px solid #38bdf8; padding: 0.65rem 0.9rem; border-radius: 8px; font-size: 0.98rem; color: #cbd5e1;">
+                <strong>Teacher Whiteboard Mode:</strong> Work through parts (a)&ndash;(c) on the large whiteboard on the right, then click <strong>Collapse Whiteboard</strong> to reveal the Mark Scheme &amp; Visual Check.
+              </div>
+            </div>
+
+            <div>
+              <div class="input-row">
+                <label for="st1_a">(a) Point-slope:</label>
+                <input type="text" id="st1_a" class="input-box" placeholder="y+2=4/3(x-3)">
+              </div>
+              <div class="input-row">
+                <label for="st1_b">(b) <span class="math-expr">y = mx + c</span>:</label>
+                <input type="text" id="st1_b" class="input-box" placeholder="y=4/3x-6">
+              </div>
+              <div class="input-row">
+                <label for="st1_c">(c) <span class="math-expr">y</span>-intercept:</label>
+                <input type="text" id="st1_c" class="input-box" placeholder="(0, -6)">
+              </div>
+              <button class="submit-btn" onclick="checkStarter1()">Check Question 1</button>
+              <div id="fb_st1"></div>
+            </div>
+          </div>
+
+          <!-- Right Card: Full-Height Collapsible Whiteboard -> Reveals Mark Scheme & Visual Check -->
+          <div class="card" style="padding: 0.95rem 1.1rem;">
+            <div class="sketchpad-box" id="pad-st1" data-fullboard="true" data-collapsible="true"></div>
+
+            <div class="starter-collapsed-panel" id="collapsed-panel-st1">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+                  <span style="color: #fbbf24; font-weight: 800; font-size: 1.08rem;">Mark Scheme &amp; Visual Check</span>
+                  <button type="button" class="sp-btn collapse-btn" onclick="expandStarterPad('st1')">Expand Whiteboard</button>
+                </div>
+
+                <!-- Visual Check Diagram -->
+                <div style="background-color:#1e293b; border:1px solid #334155; border-radius:10px; padding:0.5rem; margin-bottom:0.55rem; text-align:center;">
+                  <svg viewBox="0 0 320 155" style="max-height:145px; width:auto;">
+                    <line x1="20" y1="55" x2="300" y2="55" stroke="#94a3b8" stroke-width="1.5"/>
+                    <line x1="115" y1="10" x2="115" y2="148" stroke="#94a3b8" stroke-width="1.5"/>
+                    <line x1="75" y1="145" x2="245" y2="12" stroke="#38bdf8" stroke-width="3"/>
+                    <circle cx="115" cy="114" r="5.5" fill="#fbbf24"/>
+                    <text x="45" y="118" fill="#fbbf24" font-size="12" font-weight="bold">(0, -6)</text>
+                    <circle cx="166" cy="74" r="5.5" fill="#4ade80"/>
+                    <text x="174" y="82" fill="#4ade80" font-size="12" font-weight="bold">(3, -2)</text>
+                    <text x="215" y="34" fill="#38bdf8" font-size="12" font-weight="bold">m = 4/3</text>
+                  </svg>
+                </div>
+
+                <div class="reveal-box" onclick="this.classList.toggle('revealed')">
+                  <span class="reveal-header">Reveal Starter Q1 Mark Scheme</span>
+                  <div class="reveal-content">
+                    <strong>(a) Point-slope form [2 marks]:</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="math-expr">y &minus; (&minus;2) = <span class="frac"><span class="num">4</span><span class="den">3</span></span>(x &minus; 3)</span> &rArr; <strong><span class="math-expr" style="color:#4ade80;">y + 2 = <span class="frac"><span class="num">4</span><span class="den">3</span></span>(x &minus; 3)</span></strong><br>
+                    <strong>(b) Gradient-intercept form [2 marks]:</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="math-expr">y + 2 = <span class="frac"><span class="num">4</span><span class="den">3</span></span>x &minus; 4</span> &rArr; <strong><span class="math-expr" style="color:#4ade80;">y = <span class="frac"><span class="num">4</span><span class="den">3</span></span>x &minus; 6</span></strong><br>
+                    <strong>(c) <span class="math-expr">y</span>-axis intersection (<span class="math-expr">x = 0</span>) [2 marks]:</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="math-expr">y = <span class="frac"><span class="num">4</span><span class="den">3</span></span>(0) &minus; 6 = &minus;6</span> &rArr; <strong>(0, &minus;6)</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2: Starter Question 2 (Large Collapsible Whiteboard + Mark Scheme Reveal on Collapse) -->
+      <div class="slide" id="slide-2">
+        <div class="slide-header">
+          <div class="slide-title">2. Starter Question 2: Line Through Two Points</div>
+          <div class="slide-tag">Warm-Up &bull; 6 Marks</div>
+        </div>
+        <div class="slide-content grid-2col">
+          <!-- Left Card: Prompt & Student Inputs -->
+          <div class="card">
+            <div>
+              <p style="font-size: 1.12rem; margin-bottom: 0.5rem;">
+                A line <strong>L<sub>2</sub></strong> passes through the points <strong>A(2, 5)</strong> and <strong>B(6, &minus;3)</strong>.
+              </p>
+              <ul style="margin-left: 1.35rem; margin-bottom: 0.65rem; font-size: 1.06rem; line-height: 1.6;">
+                <li><strong>(a)</strong> Find the slope of the line passing through points A and B.</li>
+                <li><strong>(b)</strong> Write the equation of the line in the form <span class="math-expr">y = mx + c</span>.</li>
+                <li><strong>(c)</strong> Determine the <span class="math-expr">x</span>-coordinate where the line intersects the <span class="math-expr">x</span>-axis.</li>
+              </ul>
+
+              <div style="background-color: #1e293b; border-left: 4px solid #fbbf24; padding: 0.65rem 0.9rem; border-radius: 8px; font-size: 0.98rem; color: #cbd5e1;">
+                <strong>Teacher Whiteboard Mode:</strong> Model the gradient, <span class="math-expr">c</span>-value, and <span class="math-expr">x</span>-intercept on the whiteboard, then click <strong>Collapse Whiteboard</strong> to reveal the Mark Scheme &amp; Visual Check.
+              </div>
+            </div>
+
+            <div>
+              <div class="input-row">
+                <label for="st2_a">(a) Slope <span class="math-expr">m</span> =</label>
+                <input type="text" id="st2_a" class="input-box" placeholder="e.g. -2">
+              </div>
+              <div class="input-row">
+                <label for="st2_b">(b) <span class="math-expr">y = mx + c</span>:</label>
+                <input type="text" id="st2_b" class="input-box" placeholder="y=-2x+9">
+              </div>
+              <div class="input-row">
+                <label for="st2_c">(c) <span class="math-expr">x</span>-intercept coord:</label>
+                <input type="text" id="st2_c" class="input-box" placeholder="e.g. 9/2 or 4.5">
+              </div>
+              <button class="submit-btn" onclick="checkStarter2()">Check Question 2</button>
+              <div id="fb_st2"></div>
+            </div>
+          </div>
+
+          <!-- Right Card: Full-Height Collapsible Whiteboard -> Reveals Mark Scheme & Visual Check -->
+          <div class="card" style="padding: 0.95rem 1.1rem;">
+            <div class="sketchpad-box" id="pad-st2" data-fullboard="true" data-collapsible="true"></div>
+
+            <div class="starter-collapsed-panel" id="collapsed-panel-st2">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+                  <span style="color: #fbbf24; font-weight: 800; font-size: 1.08rem;">Mark Scheme &amp; Visual Check</span>
+                  <button type="button" class="sp-btn collapse-btn" onclick="expandStarterPad('st2')">Expand Whiteboard</button>
+                </div>
+
+                <!-- Visual Check Diagram -->
+                <div style="background-color:#1e293b; border:1px solid #334155; border-radius:10px; padding:0.5rem; margin-bottom:0.55rem; text-align:center;">
+                  <svg viewBox="0 0 320 155" style="max-height:145px; width:auto;">
+                    <line x1="20" y1="95" x2="300" y2="95" stroke="#94a3b8" stroke-width="1.5"/>
+                    <line x1="70" y1="10" x2="70" y2="148" stroke="#94a3b8" stroke-width="1.5"/>
+                    <line x1="92" y1="12" x2="232" y2="145" stroke="#f87171" stroke-width="3"/>
+                    <circle cx="116" cy="35" r="5.5" fill="#38bdf8"/>
+                    <text x="124" y="34" fill="#38bdf8" font-size="12" font-weight="bold">A(2, 5)</text>
+                    <circle cx="179" cy="95" r="5.5" fill="#fbbf24"/>
+                    <text x="186" y="88" fill="#fbbf24" font-size="12" font-weight="bold">(9/2, 0)</text>
+                    <circle cx="215" cy="129" r="5.5" fill="#4ade80"/>
+                    <text x="223" y="133" fill="#4ade80" font-size="12" font-weight="bold">B(6, -3)</text>
+                  </svg>
+                </div>
+
+                <div class="reveal-box" onclick="this.classList.toggle('revealed')">
+                  <span class="reveal-header">Reveal Starter Q2 Mark Scheme</span>
+                  <div class="reveal-content">
+                    <strong>(a) Slope [2 marks]:</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="math-expr">m</span> = <span class="frac"><span class="num">&minus;3 &minus; 5</span><span class="den">6 &minus; 2</span></span> = <span class="frac"><span class="num">&minus;8</span><span class="den">4</span></span> = <strong>&minus;2</strong><br>
+                    <strong>(b) Equation in <span class="math-expr">y = mx + c</span> [2 marks]:</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="math-expr">5 = &minus;2(2) + c &rArr; c = 9</span> &rArr; <strong><span class="math-expr" style="color:#4ade80;">y = &minus;2x + 9</span></strong><br>
+                    <strong>(c) <span class="math-expr">x</span>-intercept (<span class="math-expr">y = 0</span>) [2 marks]:</strong><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="math-expr">0 = &minus;2x + 9 &rArr; 2x = 9</span> &rArr; <strong><span class="math-expr">x</span> = <span class="frac"><span class="num">9</span><span class="den">2</span></span> (4.5)</strong>, point (<span class="frac"><span class="num">9</span><span class="den">2</span></span>, 0)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 3: Part 1 Concept & Example 1 (Converting Starter Q1 into ax + by + d = 0) -->
+      <div class="slide" id="slide-3">
+        <div class="slide-header">
+          <div class="slide-title">3. Standard Form: <span class="math-expr">ax + by + d = 0</span> (Example 1)</div>
+          <div class="slide-tag">Part 1 (30 Mins) &bull; Example 1</div>
+        </div>
+        <div class="slide-content grid-2col">
+          <div class="card">
+            <div>
+              <div style="color: #fbbf24; font-weight: 800; font-size: 0.92rem; text-transform: uppercase;">IB Exam Focus &bull; Worth 1 Mark</div>
+              <div class="formula-pill">ax + by + d = 0 &nbsp;&nbsp;(a, b, d &isin; &#8484;)</div>
+              <ul style="margin-left: 1.25rem; font-size: 0.98rem; line-height: 1.48; margin-bottom: 0.55rem;">
+                <li><strong>No fractions or decimals:</strong> Multiply <em>every</em> term by the denominator.</li>
+                <li><strong>Zero on one side:</strong> Collect all terms onto one side (usually keep <span class="math-expr">a &gt; 0</span>).</li>
+              </ul>
+
+              <div style="background-color: #1e293b; border-left: 4px solid #38bdf8; padding: 0.65rem 0.9rem; border-radius: 8px; font-size: 1.02rem; line-height: 1.5;">
+                <strong>Example 1 (From Starter Q1):</strong> Line L<sub>1</sub> has equation <span class="math-expr">y = <span class="frac"><span class="num">4</span><span class="den">3</span></span>x &minus; 6</span>. Express L<sub>1</sub> in the form <strong><span class="math-expr">ax + by + d = 0</span></strong>, where <span class="math-expr">a, b, d &isin; &#8484;</span>.
+              </div>
+            </div>
+
+            <div>
+              <div class="input-row">
+                <label for="p1_ex1">Standard Form:</label>
+                <input type="text" id="p1_ex1" class="input-box" placeholder="e.g. 4x-3y-18=0">
+              </div>
+              <button class="submit-btn" onclick="checkP1Ex1()">Check Example 1</button>
+              <div id="fb_p1_ex1"></div>
+
+              <div class="reveal-box" onclick="this.classList.toggle('revealed')">
+                <span class="reveal-header">Reveal Step-by-Step Solution</span>
+                <div class="reveal-content">
+                  1. Start with: <span class="math-expr">y = <span class="frac"><span class="num">4</span><span class="den">3</span></span>x &minus; 6</span><br>
+                  2. Multiply every term by <strong>3</strong>: <span class="math-expr">3y = 4x &minus; 18</span><br>
+                  3. Subtract <span class="math-expr">3y</span> from both sides: <strong><span class="math-expr" style="color:#4ade80;">4x &minus; 3y &minus; 18 = 0</span></strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="color: #38bdf8; font-weight: 800; margin-bottom: 0.25rem;">Whiteboard (Example 1)</div>
+            <div class="sketchpad-box" id="pad-p1ex1" data-fullboard="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 4: Part 1 Example 2 (From Point-Slope Form with Negative Fraction) -->
+      <div class="slide" id="slide-4">
+        <div class="slide-header">
+          <div class="slide-title">4. Standard Form: Example 2</div>
+          <div class="slide-tag">Part 1 &bull; Worked Example 2</div>
+        </div>
+        <div class="slide-content grid-2col">
+          <div class="card">
+            <div>
+              <div style="color: #fbbf24; font-weight: 800; margin-bottom: 0.35rem;">Example 2 (Converting from Point-Slope Form)</div>
+              <p style="font-size: 1.06rem; line-height: 1.55; margin-bottom: 0.55rem;">
+                A line <strong>L<sub>2</sub></strong> has gradient <strong><span class="math-expr">m</span> = &minus;<span class="frac"><span class="num">2</span><span class="den">5</span></span></strong> and passes through the point <strong>(&minus;3, 4)</strong>.<br>
+                Write the equation of L<sub>2</sub> in the form <strong><span class="math-expr">ax + by + d = 0</span></strong>, where <span class="math-expr">a, b, d &isin; &#8484;</span>.
+              </p>
+
+              <div style="background-color: #1e293b; border-left: 4px solid #fbbf24; padding: 0.65rem 0.9rem; border-radius: 8px; font-size: 0.98rem; line-height: 1.5;">
+                <strong>Shortcut Tip:</strong> Multiply both sides by the denominator <strong>5</strong> <em>before</em> expanding the bracket so you never deal with fractions!
+              </div>
+            </div>
+
+            <div>
+              <div class="input-row">
+                <label for="p1_ex2">Standard Form:</label>
+                <input type="text" id="p1_ex2" class="input-box" placeholder="e.g. 2x+5y-14=0">
+              </div>
+              <button class="submit-btn" onclick="checkP1Ex2()">Check Example 2</button>
+              <div id="fb_p1_ex2"></div>
+
+              <div class="reveal-box" onclick="this.classList.toggle('revealed')">
+                <span class="reveal-header">Reveal Step-by-Step Solution</span>
+                <div class="reveal-content">
+                  1. Point-slope form: <span class="math-expr">y &minus; 4 = &minus;<span class="frac"><span class="num">2</span><span class="den">5</span></span>(x + 3)</span><br>
+                  2. Multiply both sides by <strong>5</strong>: <span class="math-expr">5(y &minus; 4) = &minus;2(x + 3)</span><br>
+                  3. Expand brackets: <span class="math-expr">5y &minus; 20 = &minus;2x &minus; 6</span><br>
+                  4. Move terms to left (<span class="math-expr">+2x + 6</span>): <strong><span class="math-expr" style="color:#4ade80;">2x + 5y &minus; 14 = 0</span></strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="color: #38bdf8; font-weight: 800; margin-bottom: 0.25rem;">Whiteboard (Example 2)</div>
+            <div class="sketchpad-box" id="pad-p1ex2" data-fullboard="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 5: Part 1 Practice (3 Questions on Standard Form + Toggleable Heavy Grey Grid) -->
+      <div class="slide" id="slide-5">
+        <div class="slide-header">
+          <div class="slide-title">5. Practice: Standard Form (<span class="math-expr">ax + by + d = 0</span>)</div>
+          <div class="slide-tag">Part 1 &bull; 3 Questions</div>
+        </div>
+        <div class="slide-content grid-2col">
+          <div class="card">
+            <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+              <div style="background-color: #1e293b; padding: 0.65rem 0.85rem; border-radius: 8px; border-left: 4px solid #4ade80;">
+                <strong style="color: #4ade80;">Question 1:</strong> Convert <span class="math-expr">y = &minus;3x + 7</span> into the form <span class="math-expr">ax + by + d = 0</span> (<span class="math-expr">a, b, d &isin; &#8484;</span>).
+                <div class="input-row">
+                  <label for="p1_q1">Answer 1:</label>
+                  <input type="text" id="p1_q1" class="input-box" placeholder="3x+y-7=0">
+                </div>
+              </div>
+
+              <div style="background-color: #1e293b; padding: 0.65rem 0.85rem; border-radius: 8px; border-left: 4px solid #fbbf24;">
+                <strong style="color: #fbbf24;">Question 2:</strong> Convert <span class="math-expr">y = <span class="frac"><span class="num">2</span><span class="den">3</span></span>x &minus; <span class="frac"><span class="num">5</span><span class="den">2</span></span></span> into the form <span class="math-expr">ax + by + d = 0</span> (<span class="math-expr">a, b, d &isin; &#8484;</span>).
+                <div class="input-row">
+                  <label for="p1_q2">Answer 2:</label>
+                  <input type="text" id="p1_q2" class="input-box" placeholder="4x-6y-15=0">
+                </div>
+              </div>
+
+              <div style="background-color: #1e293b; padding: 0.65rem 0.85rem; border-radius: 8px; border-left: 4px solid #f87171;">
+                <strong style="color: #f87171;">Question 3:</strong> Find the equation of the line through <strong>P(4, 1)</strong> and <strong>Q(&minus;2, 5)</strong> in the form <span class="math-expr">ax + by + d = 0</span>.
+                <div class="input-row">
+                  <label for="p1_q3">Answer 3:</label>
+                  <input type="text" id="p1_q3" class="input-box" placeholder="2x+3y-11=0">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <button class="submit-btn" onclick="checkPart1Practice()">Check All 3 Questions</button>
+              <div id="fb_p1_prac"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="color: #38bdf8; font-weight: 800; margin-bottom: 0.25rem;">Whiteboard &amp; Full Solutions</div>
+            <div class="sketchpad-box" id="pad-p1prac" data-fullboard="true" data-gridtoggle="true"></div>
+            <button class="reopen-pad-btn" id="reopen-p1prac" onclick="showPad('p1prac')">Show Whiteboard</button>
+
+            <div class="reveal-box" onclick="toggleRevealWithPad(this, 'p1prac')">
+              <span class="reveal-header">Reveal All 3 Standard Form Solutions</span>
+              <div class="reveal-content">
+                <strong>Q1:</strong> <span class="math-expr">y = &minus;3x + 7</span> &rArr; <strong><span class="math-expr" style="color:#4ade80;">3x + y &minus; 7 = 0</span></strong><br>
+                <strong>Q2:</strong> Multiply by common denominator <strong>6</strong>: <span class="math-expr">6y = 4x &minus; 15</span> &rArr; <strong><span class="math-expr" style="color:#4ade80;">4x &minus; 6y &minus; 15 = 0</span></strong><br>
+                <strong>Q3:</strong> <span class="math-expr">m</span> = <span class="frac"><span class="num">5 &minus; 1</span><span class="den">&minus;2 &minus; 4</span></span> = &minus;<span class="frac"><span class="num">2</span><span class="den">3</span></span> &rArr; <span class="math-expr">y &minus; 1 = &minus;<span class="frac"><span class="num">2</span><span class="den">3</span></span>(x &minus; 4)</span> &rArr; <span class="math-expr">3y &minus; 3 = &minus;2x + 8</span> &rArr; <strong><span class="math-expr" style="color:#4ade80;">2x + 3y &minus; 11 = 0</span></strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 6: Part 2 Worked Example 18 (Casio fx-CG50 GDC Skills) -->
+      <div class="slide" id="slide-6">
+        <div class="slide-header">
+          <div class="slide-title">6. Intersecting Lines: Example 18 (Casio GDC)</div>
+          <div class="slide-tag">Part 2 (30 Mins) &bull; Casio fx-CG50</div>
+        </div>
+        <div class="slide-content grid-2col">
+          <div class="card">
+            <div>
+              <div style="color: #fbbf24; font-weight: 800; margin-bottom: 0.3rem;">Worked Example 18 (GDC Skills)</div>
+              <p style="font-size: 1.04rem; line-height: 1.5; margin-bottom: 0.55rem;">
+                Two straight roads have equations <strong><span class="math-expr">y = 3x + 15</span></strong> and <strong><span class="math-expr">y = &minus;2x + 5</span></strong>. A traffic light has to be installed at their intersection point. Find the coordinates of the intersection point.
+              </p>
+
+              <div style="background-color: #1e293b; border-left: 4px solid #38bdf8; padding: 0.7rem 0.9rem; border-radius: 8px; font-size: 0.96rem; line-height: 1.6;">
+                <strong style="color: #38bdf8;">Casio fx-CG50 Keystrokes:</strong><br>
+                1. Press <span class="gdc-key">MENU</span> <span class="gdc-key">5</span> (Graph).<br>
+                2. Enter <span class="math-expr">Y1 = 3x + 15</span> and <span class="math-expr">Y2 = &minus;2x + 5</span> (<span class="gdc-key">EXE</span> after each).<br>
+                3. Press <span class="gdc-key">SHIFT</span> <span class="gdc-key">F3</span> (V-WIN) &rarr; <span class="gdc-key">F3</span> (STD) [&minus;10 to 10], then <span class="gdc-key">EXIT</span> &rarr; <span class="gdc-key">F6</span> (DRAW).<br>
+                4. Press <span class="gdc-key">F5</span> (G-Solv) &rarr; <span class="gdc-key">F5</span> (INTSECT) to read <strong>(&minus;2, 9)</strong>.
+              </div>
+            </div>
+
+            <div class="reveal-box" onclick="this.classList.toggle('revealed')">
+              <span class="reveal-header">Reveal Solution &amp; Algebraic Check</span>
+              <div class="reveal-content">
+                <strong>GDC Result:</strong> <span class="math-expr">X = &minus;2, Y = 9</span> &rArr; <strong>(&minus;2, 9)</strong><br>
+                <strong>Algebraic Check:</strong> <span class="math-expr">3x + 15 = &minus;2x + 5 &rArr; 5x = &minus;10 &rArr; x = &minus;2</span>; <span class="math-expr">y = 3(&minus;2) + 15 = 9</span>.
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-container" style="gap: 0.8rem;">
+            <div class="gdc-screen">
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid #334155; padding-bottom:4px; margin-bottom:8px; font-size:0.85rem; color:#94a3b8;">
+                <span>Math Rad Norm1</span>
+                <span>Casio fx-CG50</span>
+              </div>
+              <div style="color:#38bdf8; font-size:0.95rem;">Y1 = 3x + 15</div>
+              <div style="color:#f87171; font-size:0.95rem; margin-bottom:8px;">Y2 = -2x + 5</div>
+              <svg viewBox="0 0 260 150" style="width:100%; background:#0f172a; border-radius:6px; border:1px solid #334155;">
+                <line x1="15" y1="125" x2="245" y2="125" stroke="#64748b" stroke-width="1.5"/>
+                <line x1="150" y1="10" x2="150" y2="140" stroke="#64748b" stroke-width="1.5"/>
+                <line x1="92" y1="138" x2="142" y2="12" stroke="#38bdf8" stroke-width="2.5"/>
+                <line x1="102" y1="14" x2="195" y2="138" stroke="#f87171" stroke-width="2.5"/>
+                <circle cx="122" cy="44" r="5" fill="#fbbf24"/>
+                <text x="54" y="42" fill="#fbbf24" font-size="11" font-weight="bold">INTSECT (-2, 9)</text>
+              </svg>
+              <div style="margin-top:8px; display:flex; justify-content:space-between; font-size:0.95rem; color:#4ade80; font-weight:bold;">
+                <span>X = -2</span>
+                <span>Y = 9</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 7: Part 2 Practice Q1 (Easy - Dedicated Slide) -->
+      <div class="slide" id="slide-7">
+        <div class="slide-header">
+          <div class="slide-title">7. Practice: Intersecting Lines — Question 1</div>
+          <div class="slide-tag">Part 2 &bull; Easy</div>
+        </div>
+        <div class="slide-content grid-2col">
+          <div class="card">
+            <div>
+              <div style="color: #4ade80; font-weight: 800; font-size: 1.12rem; margin-bottom: 0.35rem;">
+                Question 1 &bull; Direct GDC Entry
+              </div>
+              <p style="font-size: 1.1rem; line-height: 1.55; margin-bottom: 0.5rem;">
+                Two laser beams travel along the straight lines:<br>
+                <strong><span class="math-expr">y = 2x &minus; 1</span></strong> &nbsp;and&nbsp; <strong><span class="math-expr">y = &minus;x + 8</span></strong>.<br>
+                Find the coordinates of the point where the two laser beams intersect.
+              </p>
+
+              <div class="sketchpad-box" id="pad-p2q1" data-xlarge="true"></div>
+              <button class="reopen-pad-btn" id="reopen-p2q1" onclick="showPad('p2q1')">Show Whiteboard</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <div style="color: #38bdf8; font-weight: 800; margin-bottom: 0.35rem;">GDC Steps &amp; Answer Check</div>
+              <div style="background-color: #1e293b; border-left: 4px solid #4ade80; padding: 0.75rem 0.95rem; border-radius: 8px; font-size: 1rem; line-height: 1.55; margin-bottom: 0.7rem;">
+                Enter <span class="math-expr">Y1 = 2x &minus; 1</span> and <span class="math-expr">Y2 = &minus;x + 8</span> on your Casio GDC, press <span class="gdc-key">F6</span> (DRAW), then <span class="gdc-key">F5</span> (G-Solv) &rarr; <span class="gdc-key">F5</span> (INTSECT).
+              </div>
+
+              <div class="input-row">
+                <label for="p2_q1">Intersection <span class="math-expr">(x, y)</span>:</label>
+                <input type="text" id="p2_q1" class="input-box" placeholder="e.g. (3, 5)">
+              </div>
+              <button class="submit-btn" onclick="checkP2Q1()">Check Question 1</button>
+              <div id="fb_p2_q1"></div>
+            </div>
+
+            <div class="reveal-box" onclick="toggleRevealWithPad(this, 'p2q1')">
+              <span class="reveal-header">Reveal Full Solution: Question 1</span>
+              <div class="reveal-content">
+                <strong>GDC INTSECT:</strong> <span class="math-expr">X = 3, Y = 5</span><br>
+                <strong>Algebraic check:</strong> <span class="math-expr">2x &minus; 1 = &minus;x + 8 &rArr; 3x = 9 &rArr; x = 3</span>, <span class="math-expr">y = 2(3) &minus; 1 = 5</span><br>
+                <strong>Answer:</strong> <strong>(3, 5)</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 8: Part 2 Practice Q2 (Medium - Dedicated Slide) -->
+      <div class="slide" id="slide-8">
+        <div class="slide-header">
+          <div class="slide-title">8. Practice: Intersecting Lines — Question 2</div>
+          <div class="slide-tag">Part 2 &bull; Medium</div>
+        </div>
+        <div class="slide-content grid-2col">
+          <div class="card">
+            <div>
+              <div style="color: #fbbf24; font-weight: 800; font-size: 1.12rem; margin-bottom: 0.35rem;">
+                Question 2 &bull; Rearranging from Standard Form First
+              </div>
+              <p style="font-size: 1.08rem; margin-bottom: 0.4rem;">
+                Line <strong>L<sub>1</sub></strong> has equation <strong><span class="math-expr">2x + y &minus; 7 = 0</span></strong> and line <strong>L<sub>2</sub></strong> has equation <strong><span class="math-expr">3x &minus; 2y + 4 = 0</span></strong>.
+              </p>
+              <ul style="margin-left: 1.3rem; font-size: 1.04rem; line-height: 1.52; margin-bottom: 0.5rem;">
+                <li><strong>(a)</strong> Rearrange both equations into <span class="math-expr">y = mx + c</span> form for your GDC.</li>
+                <li><strong>(b)</strong> Hence, find the coordinates of the point of intersection of L<sub>1</sub> and L<sub>2</sub> (3 s.f. or exact fractions).</li>
+              </ul>
+
+              <div class="sketchpad-box" id="pad-p2q2" data-xlarge="true"></div>
+              <button class="reopen-pad-btn" id="reopen-p2q2" onclick="showPad('p2q2')">Show Whiteboard</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <div style="color: #38bdf8; font-weight: 800; margin-bottom: 0.35rem;">Answer Check</div>
+              <div class="input-row">
+                <label for="p2_q2_l1">(a) L<sub>1</sub> (<span class="math-expr">y = ...</span>):</label>
+                <input type="text" id="p2_q2_l1" class="input-box" placeholder="y=-2x+7">
+              </div>
+              <div class="input-row">
+                <label for="p2_q2_l2">(a) L<sub>2</sub> (<span class="math-expr">y = ...</span>):</label>
+                <input type="text" id="p2_q2_l2" class="input-box" placeholder="y=1.5x+2">
+              </div>
+              <div class="input-row">
+                <label for="p2_q2_int">(b) Intersection <span class="math-expr">(x, y)</span>:</label>
+                <input type="text" id="p2_q2_int" class="input-box" placeholder="(1.43, 4.14)">
+              </div>
+              <button class="submit-btn" onclick="checkP2Q2()">Check Question 2</button>
+              <div id="fb_p2_q2"></div>
+            </div>
+
+            <div class="reveal-box" onclick="toggleRevealWithPad(this, 'p2q2')">
+              <span class="reveal-header">Reveal Full Solution: Question 2</span>
+              <div class="reveal-content">
+                <strong>(a)</strong> L<sub>1</sub>: <strong><span class="math-expr">y = &minus;2x + 7</span></strong> &nbsp;|&nbsp; L<sub>2</sub>: <span class="math-expr">2y = 3x + 4</span> &rArr; <strong><span class="math-expr">y = 1.5x + 2</span></strong><br>
+                <strong>(b)</strong> GDC INTSECT: <span class="math-expr">X = 1.42857..., Y = 4.14285...</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<strong>Answer:</strong> <strong>(<span class="frac"><span class="num">10</span><span class="den">7</span></span>, <span class="frac"><span class="num">29</span><span class="den">7</span></span>)</strong> or <strong>(1.43, 4.14)</strong> [3 s.f.]
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 9: Part 2 Practice Q3 (Harder Real-Life Break-Even - Dedicated Slide) -->
+      <div class="slide" id="slide-9">
+        <div class="slide-header">
+          <div class="slide-title">9. Practice: Intersecting Lines — Question 3</div>
+          <div class="slide-tag">Part 2 &bull; Real-Life Application</div>
+        </div>
+        <div class="slide-content grid-2col">
+          <div class="card">
+            <div>
+              <div style="color: #f87171; font-weight: 800; font-size: 1.12rem; margin-bottom: 0.35rem;">
+                Question 3 &bull; Ski-Tuning Workshop Break-Even Model
+              </div>
+              <p style="font-size: 1.04rem; line-height: 1.5; margin-bottom: 0.4rem;">
+                A small ski-tuning workshop charges $45 per ski service. Its daily operating cost <strong>C</strong> (in $) for servicing <strong>x</strong> pairs of skis is modeled by <strong><span class="math-expr">C = 18x + 324</span></strong>, while its daily revenue <strong>R</strong> (in $) is <strong><span class="math-expr">R = 45x</span></strong>.
+              </p>
+              <ul style="margin-left: 1.3rem; font-size: 1.02rem; line-height: 1.5; margin-bottom: 0.45rem;">
+                <li><strong>(a)</strong> Use your GDC to find the coordinates of the intersection point (adjust your <span class="gdc-key">V-WIN</span> appropriately).</li>
+                <li><strong>(b)</strong> Interpret the meaning of both coordinates in context.</li>
+              </ul>
+
+              <div class="sketchpad-box" id="pad-p2q3" data-tall="true"></div>
+              <button class="reopen-pad-btn" id="reopen-p2q3" onclick="showPad('p2q3')">Show Whiteboard</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <div style="color: #38bdf8; font-weight: 800; margin-bottom: 0.35rem;">GDC Window Tip &amp; Answer Check</div>
+              <div style="background-color: #1e293b; border-left: 4px solid #f87171; padding: 0.65rem 0.9rem; border-radius: 8px; font-size: 0.96rem; line-height: 1.5; margin-bottom: 0.65rem;">
+                <strong>View Window Hint:</strong> Because <span class="math-expr">C</span> starts at $324, the standard [&minus;10, 10] window won&rsquo;t show the crossing! Try <strong>X: [0, 25]</strong> and <strong>Y: [0, 800]</strong>.
+              </div>
+
+              <div class="input-row">
+                <label for="p2_q3_int">(a) Intersection <span class="math-expr">(x, y)</span>:</label>
+                <input type="text" id="p2_q3_int" class="input-box" placeholder="e.g. (12, 540)">
+              </div>
+              <div class="input-row">
+                <label for="p2_q3_meaning">(b) Context meaning:</label>
+                <select id="p2_q3_meaning" class="select-box">
+                  <option value="">-- Select --</option>
+                  <option value="breakeven">Break-even: 12 pairs, $540</option>
+                  <option value="max">Maximum profit of $540</option>
+                </select>
+              </div>
+              <button class="submit-btn" onclick="checkP2Q3()">Check Question 3</button>
+              <div id="fb_p2_q3"></div>
+            </div>
+
+            <div class="reveal-box" onclick="toggleRevealWithPad(this, 'p2q3')">
+              <span class="reveal-header">Reveal Full Solution: Question 3</span>
+              <div class="reveal-content">
+                <strong>(a)</strong> Set <span class="math-expr">Y1 = 18x + 324</span> and <span class="math-expr">Y2 = 45x</span> &rArr; GDC INTSECT: <strong>(12, 540)</strong><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;(Check: <span class="math-expr">45x = 18x + 324 &rArr; 27x = 324 &rArr; x = 12</span>, <span class="math-expr">y = 45(12) = 540</span>)<br>
+                <strong>(b) Interpretation:</strong> This is the <strong>break-even point</strong> — the workshop must service <strong>12 pairs of skis</strong> per day to cover its costs, at which point both daily revenue and daily cost equal <strong>$540</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 10: Lesson Summary & Next Topic -->
+      <div class="slide" id="slide-10">
+        <div class="slide-header">
+          <div class="slide-title">10. Summary &amp; What&rsquo;s Coming Next</div>
+          <div class="slide-tag">Lesson Wrap-Up</div>
+        </div>
+        <div class="slide-content">
+          <div class="grid-2col" style="max-width: 1100px; margin: 0 auto; width: 100%; height: auto; align-items: stretch;">
+            <div class="card" style="background: linear-gradient(135deg, #0f172a 0%, #172554 100%); border: 2px solid #38bdf8; padding: 1.8rem;">
+              <div>
+                <div style="color: #fbbf24; font-weight: 800; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em;">
+                  Today&rsquo;s Checklist
+                </div>
+                <h3 style="font-size: 1.65rem; color: #f8fafc; margin: 0.4rem 0 0.8rem 0;">
+                  All 3 Line Forms + GDC
+                </h3>
+                <ul style="margin-left: 1.25rem; font-size: 1.08rem; color: #e2e8f0; line-height: 1.65;">
+                  <li><strong>Standard Form:</strong> <span class="math-expr">ax + by + d = 0</span> with integer coefficients (<span class="math-expr">a, b, d &isin; &#8484;</span>).</li>
+                  <li><strong>Intersecting Lines:</strong> Rearrange to <span class="math-expr">y = mx + c</span>, adjust <span class="gdc-key">V-WIN</span>, and use <span class="gdc-key">G-Solv</span> &rarr; <span class="gdc-key">INTSECT</span>.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, #0f172a 0%, #14332a 100%); border: 2px solid #22c55e; padding: 1.8rem;">
+              <div>
+                <div style="color: #4ade80; font-weight: 800; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em;">
+                  Coming Next
+                </div>
+                <h3 style="font-size: 1.65rem; color: #f8fafc; margin: 0.4rem 0 0.8rem 0;">
+                  Perpendicular Bisectors &amp; Voronoi Diagrams
+                </h3>
+                <p style="font-size: 1.1rem; color: #cbd5e1; line-height: 1.6;">
+                  We will combine midpoints, negative reciprocal gradients, point-slope form, and intersecting lines to find <strong>Voronoi vertices</strong>!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Dedicated High-Visibility Bottom Navigation Bar -->
+    <div class="bottom-nav-bar">
+      <div class="slide-counter">Slide <span id="currentSlide">1</span> of 10</div>
+      <div class="controls">
+        <button class="nav-btn" id="prevBtn" onclick="prevSlide()" disabled>&larr; Previous</button>
+        <button class="nav-btn next-primary" id="nextBtn" onclick="nextSlide()">Next Slide &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let current = 1;
+    const total = 10;
+
+    function showSlide(n) {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      document.getElementById(`slide-${n}`).classList.add('active');
+      document.getElementById('currentSlide').textContent = n;
+
+      document.getElementById('prevBtn').disabled = (n === 1);
+      document.getElementById('nextBtn').disabled = (n === total);
+
+      setTimeout(resizeAllPads, 50);
+    }
+
+    function nextSlide() {
+      if (current < total) {
+        current++;
+        showSlide(current);
+      }
+    }
+
+    function prevSlide() {
+      if (current > 1) {
+        current--;
+        showSlide(current);
+      }
+    }
+
+    function hidePad(padKey) {
+      const box = document.getElementById(`pad-${padKey}`);
+      const reopenBtn = document.getElementById(`reopen-${padKey}`);
+      if (box) box.classList.add('hidden');
+      if (reopenBtn) reopenBtn.classList.add('visible');
+    }
+
+    function showPad(padKey) {
+      const box = document.getElementById(`pad-${padKey}`);
+      const reopenBtn = document.getElementById(`reopen-${padKey}`);
+      if (box) box.classList.remove('hidden');
+      if (reopenBtn) reopenBtn.classList.remove('visible');
+      setTimeout(() => {
+        if (pads[padKey]) pads[padKey].resize();
+      }, 20);
+    }
+
+    function collapseStarterPad(padKey) {
+      const box = document.getElementById(`pad-${padKey}`);
+      const panel = document.getElementById(`collapsed-panel-${padKey}`);
+      if (box) box.classList.add('hidden');
+      if (panel) panel.classList.add('visible');
+    }
+
+    function expandStarterPad(padKey) {
+      const box = document.getElementById(`pad-${padKey}`);
+      const panel = document.getElementById(`collapsed-panel-${padKey}`);
+      if (panel) panel.classList.remove('visible');
+      if (box) box.classList.remove('hidden');
+      setTimeout(() => {
+        if (pads[padKey]) pads[padKey].resize();
+      }, 20);
+    }
+
+    function toggleRevealWithPad(el, padKey) {
+      el.classList.toggle('revealed');
+      if (el.classList.contains('revealed')) {
+        hidePad(padKey);
+      } else {
+        showPad(padKey);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // --- Interactive Whiteboard Factory (Clean White Background + Optional Heavy Grid on Slide 5) ---
+    const pads = {};
+
+    function createSketchpad(padKey) {
+      const container = document.getElementById(`pad-${padKey}`);
+      if (!container) return;
+
+      const isFullboard = container.dataset.fullboard === 'true';
+      const isXLarge = container.dataset.xlarge === 'true';
+      const isTall = container.dataset.tall === 'true';
+      const isCompact = container.dataset.compact === 'true';
+      const isCollapsible = container.dataset.collapsible === 'true';
+      const hasGridToggle = container.dataset.gridtoggle === 'true';
+
+      const sizeClass = isFullboard ? 'fullboard' : (isXLarge ? 'xlarge' : (isTall ? 'tall' : (isCompact ? 'compact' : '')));
+      const gridBtnHtml = hasGridToggle
+        ? `<button type="button" class="sp-btn" data-tool="grid">Grid Lines</button>`
+        : '';
+      const collapseHtml = isCollapsible
+        ? `<button type="button" class="sp-btn collapse-btn" data-tool="collapse">Collapse Whiteboard</button>`
+        : '';
+
+      container.innerHTML = `
+        <div class="sketchpad-toolbar">
+          <span class="sketchpad-label">Whiteboard</span>
+          <div class="sketch-btns">
+            <button type="button" class="sp-btn active" data-tool="black">
+              <span class="sp-dot" style="background:#0f172a;"></span> Black
+            </button>
+            <button type="button" class="sp-btn" data-tool="blue">
+              <span class="sp-dot" style="background:#0284c7;"></span> Blue
+            </button>
+            <button type="button" class="sp-btn" data-tool="green">
+              <span class="sp-dot" style="background:#15803d;"></span> Green
+            </button>
+            <button type="button" class="sp-btn" data-tool="red">
+              <span class="sp-dot" style="background:#dc2626;"></span> Red
+            </button>
+            <button type="button" class="sp-btn" data-tool="eraser">Eraser</button>
+            ${gridBtnHtml}
+            <button type="button" class="sp-btn" data-tool="undo">Undo</button>
+            <button type="button" class="sp-btn clear-btn" data-tool="clear">Clear</button>
+            ${collapseHtml}
+          </div>
+        </div>
+        <div class="sp-canvas-wrap ${sizeClass}">
+          <canvas></canvas>
+        </div>
+      `;
+
+      const wrap = container.querySelector('.sp-canvas-wrap');
+      const canvas = container.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+
+      let drawing = false;
+      let color = '#0f172a';
+      let lineWidth = 2.8;
+      let eraser = false;
+      let history = [];
+
+      function resize() {
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        const snapshot = canvas.width > 0 ? canvas.toDataURL() : null;
+
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (snapshot) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+          img.src = snapshot;
+        }
+      }
+
+      function saveHistory() {
+        history.push(canvas.toDataURL());
+        if (history.length > 20) history.shift();
+      }
+
+      function undo() {
+        if (!history.length) return;
+        const prev = history.pop();
+        const rect = wrap.getBoundingClientRect();
+        const img = new Image();
+        img.onload = () => {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          ctx.drawImage(img, 0, 0, rect.width, rect.height);
+        };
+        img.src = prev;
+      }
+
+      function clear() {
+        saveHistory();
+        const rect = wrap.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+      }
+
+      container.querySelectorAll('.sp-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const tool = btn.dataset.tool;
+          if (tool === 'collapse') { collapseStarterPad(padKey); return; }
+          if (tool === 'grid') {
+            wrap.classList.toggle('heavy-grid');
+            btn.classList.toggle('active');
+            return;
+          }
+          if (tool === 'undo') { undo(); return; }
+          if (tool === 'clear') { clear(); return; }
+
+          container.querySelectorAll('.sp-btn').forEach(b => {
+            if (b.dataset.tool !== 'grid') b.classList.remove('active');
+          });
+          btn.classList.add('active');
+
+          if (tool === 'black') {
+            eraser = false; color = '#0f172a'; lineWidth = 2.8;
+          } else if (tool === 'blue') {
+            eraser = false; color = '#0284c7'; lineWidth = 2.8;
+          } else if (tool === 'green') {
+            eraser = false; color = '#15803d'; lineWidth = 2.8;
+          } else if (tool === 'red') {
+            eraser = false; color = '#dc2626'; lineWidth = 2.8;
+          } else if (tool === 'eraser') {
+            eraser = true; lineWidth = 22;
+          }
+        });
+      });
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        saveHistory();
+        drawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        if (eraser) {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = lineWidth;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = e.pressure && e.pressure !== 0.5 ? lineWidth * (0.65 + e.pressure) : lineWidth;
+        }
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      });
+
+      function stopDraw() {
+        if (!drawing) return;
+        drawing = false;
+        ctx.closePath();
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', stopDraw);
+
+      resize();
+      pads[padKey] = { resize, clear };
+    }
+
+    function resizeAllPads() {
+      Object.values(pads).forEach(p => p.resize());
+    }
+
+    window.addEventListener('resize', resizeAllPads);
+
+    ['st1', 'st2', 'p1ex1', 'p1ex2', 'p1prac', 'p2q1', 'p2q2', 'p2q3'].forEach(createSketchpad);
+
+    // --- Answer Checkers ---
+    function parseMathVal(str) {
+      if (!str) return NaN;
+      const clean = str.trim().replace(/−/g, '-');
+      if (clean.includes('/')) {
+        const parts = clean.split('/');
+        if (parts.length === 2) {
+          return parseFloat(parts[0]) / parseFloat(parts[1]);
+        }
+      }
+      return parseFloat(clean);
+    }
+
+    function normalizeEq(str) {
+      return str.toLowerCase().replace(/\s+/g, '').replace(/−/g, '-').replace(/–/g, '-');
+    }
+
+    function checkStarter1() {
+      collapseStarterPad('st1');
+      const a = normalizeEq(document.getElementById('st1_a').value);
+      const b = normalizeEq(document.getElementById('st1_b').value);
+      const c = normalizeEq(document.getElementById('st1_c').value).replace(/[()]/g, '');
+      const fb = document.getElementById('fb_st1');
+      if (a === 'y+2=4/3(x-3)' && b === 'y=4/3x-6' && (c === '0,-6' || c === '-6')) {
+        fb.className = 'feedback-msg success';
+        fb.textContent = 'Full 6/6 marks! y + 2 = 4/3(x − 3), y = 4/3x − 6, y-intercept (0, −6).';
+      } else {
+        fb.className = 'feedback-msg error';
+        fb.textContent = 'Check your signs: y − (−2) = y + 2, and (4/3)(−3) − 2 = −6.';
+      }
+    }
+
+    function checkStarter2() {
+      collapseStarterPad('st2');
+      const m = parseMathVal(document.getElementById('st2_a').value);
+      const b = normalizeEq(document.getElementById('st2_b').value);
+      const c = normalizeEq(document.getElementById('st2_c').value).replace(/[()]/g, '');
+      const fb = document.getElementById('fb_st2');
+      const cOk = (c === '9/2' || c === '4.5' || c === '9/2,0' || c === '4.5,0');
+      if (m === -2 && b === 'y=-2x+9' && cOk) {
+        fb.className = 'feedback-msg success';
+        fb.textContent = 'Full 6/6 marks! m = −2, y = −2x + 9, x-intercept (9/2, 0).';
+      } else {
+        fb.className = 'feedback-msg error';
+        fb.textContent = 'Check: m = (−3 − 5)/(6 − 2) = −2, and set y = 0 to find x = 9/2.';
+      }
+    }
+
+    function checkP1Ex1() {
+      const val = normalizeEq(document.getElementById('p1_ex1').value);
+      const fb = document.getElementById('fb_p1_ex1');
+      if (val === '4x-3y-18=0' || val === '-4x+3y+18=0' || val === '0=4x-3y-18') {
+        fb.className = 'feedback-msg success';
+        fb.textContent = 'Spot on! 4x − 3y − 18 = 0 (all integer coefficients, zero on one side).';
+      } else {
+        fb.className = 'feedback-msg error';
+        fb.textContent = 'Multiply every term by 3 first: 3y = 4x − 18, then move 3y across.';
+      }
+    }
+
+    function checkP1Ex2() {
+      const val = normalizeEq(document.getElementById('p1_ex2').value);
+      const fb = document.getElementById('fb_p1_ex2');
+      if (val === '2x+5y-14=0' || val === '-2x-5y+14=0' || val === '0=2x+5y-14') {
+        fb.className = 'feedback-msg success';
+        fb.textContent = 'Excellent! 5(y − 4) = −2(x + 3) → 2x + 5y − 14 = 0.';
+      } else {
+        fb.className = 'feedback-msg error';
+        fb.textContent = 'Multiply y − 4 = (−2/5)(x + 3) by 5 first: 5y − 20 = −2x − 6.';
+      }
+    }
+
+    function checkPart1Practice() {
+      hidePad('p1prac');
+      const q1 = normalizeEq(document.getElementById('p1_q1').value);
+      const q2 = normalizeEq(document.getElementById('p1_q2').value);
+      const q3 = normalizeEq(document.getElementById('p1_q3').value);
+      const fb = document.getElementById('fb_p1_prac');
+
+      const ok1 = (q1 === '3x+y-7=0' || q1 === '-3x-y+7=0');
+      const ok2 = (q2 === '4x-6y-15=0' || q2 === '-4x+6y+15=0');
+      const ok3 = (q3 === '2x+3y-11=0' || q3 === '-2x-3y+11=0');
+
+      if (ok1 && ok2 && ok3) {
+        fb.className = 'feedback-msg success';
+        fb.textContent = 'All 3 Standard Form questions correct! 3x + y − 7 = 0, 4x − 6y − 15 = 0, and 2x + 3y − 11 = 0.';
+      } else {
+        fb.className = 'feedback-msg error';
+        fb.textContent = `Check: Q1 is ${ok1 ? '✓' : '✗'}, Q2 is ${ok2 ? '✓ (multiply by 6)' : '✗ (multiply by 6)'}, Q3 is ${ok3 ? '✓' : '✗ (m = −2/3)'}.`;
+      }
+    }
+
+    function checkP2Q1() {
+      hidePad('p2q1');
+      const val = normalizeEq(document.getElementById('p2_q1').value).replace(/[()]/g, '');
+      const fb = document.getElementById('fb_p2_q1');
+      if (val === '3,5') {
+        fb.className = 'feedback-msg success';
+        fb.textContent = 'Spot on! The laser beams intersect at (3, 5).';
+      } else {
+        fb.className = 'feedback-msg error';
+        fb.textContent = 'Use G-Solv → INTSECT on Y1 = 2x − 1 and Y2 = −x + 8.';
+      }
+    }
+
+    function checkP2Q2() {
+      hidePad('p2q2');
+      const l1 = normalizeEq(document.getElementById('p2_q2_l1').value);
+      const l2 = normalizeEq(document.getElementById('p2_q2_l2').value);
+      const inter = normalizeEq(document.getElementById('p2_q2_int').value).replace(/[()]/g, '');
+      const fb = document.getElementById('fb_p2_q2');
+
+      const l1Ok = (l1 === 'y=-2x+7' || l1 === 'y=7-2x');
+      const l2Ok = (l2 === 'y=1.5x+2' || l2 === 'y=3/2x+2' || l2 === 'y=2+1.5x');
+      const intOk = (inter === '1.43,4.14' || inter === '10/7,29/7');
+
+      if (l1Ok && l2Ok && intOk) {
+        fb.className = 'feedback-msg success';
+        fb.textContent = 'Nailed it! y = −2x + 7 and y = 1.5x + 2 intersect at (10/7, 29/7) ≈ (1.43, 4.14).';
+      } else {
+        fb.className = 'feedback-msg error';
+        fb.textContent = 'Rearrange L2: −2y = −3x − 4 → y = 1.5x + 2, then use GDC INTSECT.';
+      }
+    }
+
+    function checkP2Q3() {
+      hidePad('p2q3');
+      const inter = normalizeEq(document.getElementById('p2_q3_int').value).replace(/[()]/g, '');
+      const meaning = document.getElementById('p2_q3_meaning').value;
+      const fb = document.getElementById('fb_p2_q3');
+      if (inter === '12,540' && meaning === 'breakeven') {
+        fb.className = 'feedback-msg success';
+        fb.textContent = 'Brilliant! Break-even at (12, 540): 12 pairs of skis gives $540 revenue = $540 cost.';
+      } else {
+        fb.className = 'feedback-msg error';
+        fb.textContent = 'Adjust V-WIN to Ymax = 800, then press G-Solv → INTSECT for Y1 = 18x + 324 and Y2 = 45x.';
+      }
+    }
+  </script>
+</body>
+</html>
