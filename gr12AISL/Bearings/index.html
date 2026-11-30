@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IB Maths AISL (Gr 11–12): True Bearings</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- KaTeX for crisp, fast IB mathematical rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+        onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        /* Slide transition animation */
+        .slide-panel {
+            display: none;
+            animation: slideFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .slide-panel.active {
+            display: block;
+        }
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Classroom Whiteboard Styling */
+        .teacher-whiteboard {
+            background-color: #ffffff;
+            background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
+            background-size: 20px 20px;
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+        }
+        /* Reliable Collapsible Whiteboard Container */
+        .whiteboard-collapsible {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, margin-top 0.25s ease;
+            margin-top: 0;
+            pointer-events: none;
+        }
+        .whiteboard-collapsible.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            margin-top: 1.5rem;
+            pointer-events: auto;
+        }
+        .whiteboard-inner {
+            overflow: hidden;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #cbd5e1;
+            height: 0.5rem;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #0d9488;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 9999px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .draggable-handle {
+            cursor: grab;
+        }
+        .draggable-handle:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Top Classroom Header & Slide Navigation Bar -->
+    <header class="shrink-0 bg-white border-b border-slate-200 shadow-sm z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <!-- Course & Title -->
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-teal-400 flex items-center justify-center shrink-0 shadow-sm">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.25"/>
+                            <line x1="12" y1="2" x2="12" y2="4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-indigo-600 text-white rounded-md">IB Diploma</span>
+                            <span class="text-xs font-semibold text-slate-500">Topic 3: Geometry &amp; Trigonometry</span>
+                        </div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                            IB Maths AISL (Gr 11–12): True Bearings
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Mobile Slide Counter Pill -->
+                <span id="mobileSlideBadge" class="lg:hidden px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 font-mono-num">
+                    Slide 1 / 3
+                </span>
+            </div>
+
+            <!-- Slide Navigation Tabs & Teacher Board Controls -->
+            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2">
+                <!-- Prev Button -->
+                <button id="prevSlideBtn" onclick="changeSlide(-1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-800 text-xs sm:text-sm font-bold transition flex items-center gap-1" title="Previous Slide (Left Arrow)">
+                    <span>&larr; Previous</span>
+                </button>
+
+                <!-- Clickable Slide Tabs -->
+                <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" aria-label="Slide Navigation">
+                    <button onclick="goToSlide(0)" id="tab-0" class="slide-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-sm">
+                        1. Core Rules &amp; Compass
+                    </button>
+                    <button onclick="goToSlide(1)" id="tab-1" class="slide-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+                        2. Ex 1: Right-Angled &amp; Back Bearings
+                    </button>
+                    <button onclick="goToSlide(2)" id="tab-2" class="slide-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+                        3. Ex 2: Cosine &amp; Sine Rules
+                    </button>
+                </nav>
+
+                <!-- Next Button -->
+                <button id="nextSlideBtn" onclick="changeSlide(1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-800 text-xs sm:text-sm font-bold transition flex items-center gap-1" title="Next Slide (Right Arrow)">
+                    <span>Next &rarr;</span>
+                </button>
+
+                <!-- Global Teacher Whiteboard Toggle -->
+                <button type="button" id="toggleAllBoardsBtn" onclick="toggleAllBoards()" class="relative z-20 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                    <svg id="toggleAllIcon" class="w-4 h-4 text-amber-600 transition-transform duration-200 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                    <span id="toggleAllText" class="pointer-events-none">Open All Teacher Boards</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Scrollable Slide Viewport -->
+    <main class="flex-grow overflow-y-auto px-4 sm:px-6 py-5">
+        <div class="max-w-7xl mx-auto">
+
+            <!-- ===================================================================== -->
+            <!-- SLIDE 1: Brief Introduction & Interactive Compass Sandbox             -->
+            <!-- ===================================================================== -->
+            <section id="slide-0" class="slide-panel active">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-100">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Slide 1 of 3 • Foundations</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">True Bearings: Rules &amp; Interactive Compass</h2>
+                        </div>
+                        <span class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
+                            Tip: Drag the compass needle or use <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono-num">&larr;</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono-num">&rarr;</kbd> keys to switch slides
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <!-- Left Column: The 3 Rules + Back Bearings + Parallel North Lines -->
+                        <div class="lg:col-span-6 space-y-4">
+                            <p class="text-slate-700 text-base sm:text-lg leading-relaxed">
+                                A <strong>true bearing</strong> gives the precise direction of a target point from a starting point (<em>"bearing of $B$ <strong>from</strong> $A$"</em>).
+                            </p>
+
+                            <!-- 3 Golden Rules -->
+                            <div class="space-y-2.5">
+                                <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                    <div>
+                                        <h3 class="font-bold text-slate-900 text-base">Measured from True North ($000^\circ$)</h3>
+                                        <p class="text-sm text-slate-600">Draw a vertical North ray ($N$) at the starting point (after the word <em>"from"</em>).</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                    <div>
+                                        <h3 class="font-bold text-slate-900 text-base">Measured Clockwise</h3>
+                                        <p class="text-sm text-slate-600">Rotate clockwise from North to the line of sight ($000^\circ \le \theta &lt; 360^\circ$).</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                    <div>
+                                        <h3 class="font-bold text-slate-900 text-base">Always Three Digits</h3>
+                                        <p class="text-sm text-slate-600">Pad angles under $100^\circ$ with leading zeros (e.g., $45^\circ \rightarrow \mathbf{045^\circ}$, $8^\circ \rightarrow \mathbf{008^\circ}$).</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Geometric Properties Card -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                                    <h4 class="text-sm font-extrabold text-amber-900">Back Bearings ($\pm 180^\circ$)</h4>
+                                    <p class="text-xs sm:text-sm text-amber-950 mt-1 leading-snug">
+                                        To reverse direction ($A$ from $B$): add $180^\circ$ if $\theta &lt; 180^\circ$; subtract $180^\circ$ if $\theta \ge 180^\circ$.
+                                    </p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
+                                    <h4 class="text-sm font-extrabold text-teal-900">Parallel North Lines</h4>
+                                    <p class="text-xs sm:text-sm text-teal-950 mt-1 leading-snug">
+                                        Since $N_A \parallel N_B$, <strong>co-interior angles</strong> add to $180^\circ$ and <strong>alternate interior angles</strong> are equal.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Interactive SVG Compass Rose Sandbox -->
+                        <div class="lg:col-span-6 bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col items-center">
+                            <div class="w-full flex items-center justify-between mb-1">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Interactive Compass Sandbox</span>
+                                <span class="text-xs font-semibold text-teal-700 bg-teal-100/80 px-2.5 py-0.5 rounded-full">Drag Handle or Slide</span>
+                            </div>
+
+                            <!-- SVG Compass -->
+                            <div class="relative w-full max-w-[300px] aspect-square">
+                                <svg id="compassSvg" viewBox="0 0 320 320" class="w-full h-full select-none touch-none">
+                                    <defs>
+                                        <marker id="arrowNorth" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                                            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/>
+                                        </marker>
+                                        <marker id="arrowPrimary" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0d9488"/>
+                                        </marker>
+                                        <marker id="arrowBack" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d97706"/>
+                                        </marker>
+                                    </defs>
+
+                                    <!-- Compass Dial Rings -->
+                                    <circle cx="160" cy="160" r="120" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                                    <circle cx="160" cy="160" r="88" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+                                    <!-- Degree Ticks -->
+                                    <g id="compassTicks"></g>
+
+                                    <!-- Cardinal Labels -->
+                                    <text x="160" y="17" text-anchor="middle" fill="#dc2626" font-weight="800" font-size="14">N (000°)</text>
+                                    <text x="298" y="165" text-anchor="middle" fill="#475569" font-weight="700" font-size="13">E</text>
+                                    <text x="160" y="306" text-anchor="middle" fill="#475569" font-weight="700" font-size="13">S</text>
+                                    <text x="22" y="165" text-anchor="middle" fill="#475569" font-weight="700" font-size="13">W</text>
+
+                                    <!-- Reference North Line & Prominent Top Red Arrow -->
+                                    <line x1="160" y1="160" x2="160" y2="48" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 3"/>
+                                    <line x1="160" y1="62" x2="160" y2="29" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrowNorth)"/>
+
+                                    <!-- Clockwise Sector & Arc -->
+                                    <path id="bearingSector" d="" fill="rgba(13, 148, 136, 0.16)"/>
+                                    <path id="bearingArc" d="" fill="none" stroke="#0d9488" stroke-width="3"/>
+
+                                    <!-- Dashed Back Bearing Ray -->
+                                    <line id="backBearingRay" x1="160" y1="160" x2="160" y2="270" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrowBack)"/>
+
+                                    <!-- Primary Bearing Ray -->
+                                    <line id="bearingRay" x1="160" y1="160" x2="241" y2="92" stroke="#0d9488" stroke-width="3.5" marker-end="url(#arrowPrimary)"/>
+
+                                    <!-- Center Pin -->
+                                    <circle cx="160" cy="160" r="5" fill="#0f172a"/>
+
+                                    <!-- Draggable Target Handle -->
+                                    <g id="dragHandle" class="draggable-handle" transform="translate(248, 86)">
+                                        <circle cx="0" cy="0" r="15" fill="rgba(13, 148, 136, 0.22)"/>
+                                        <circle cx="0" cy="0" r="7.5" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- Dynamic Readouts -->
+                            <div class="w-full grid grid-cols-3 gap-2.5 mt-1">
+                                <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center shadow-sm">
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">True Bearing</div>
+                                    <div id="readoutBearing" class="font-mono-num text-xl sm:text-2xl font-extrabold text-teal-600 mt-0.5">065°</div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center shadow-sm">
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Back Bearing</div>
+                                    <div id="readoutBackBearing" class="font-mono-num text-xl sm:text-2xl font-extrabold text-amber-600 mt-0.5">245°</div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center shadow-sm">
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Compass Equiv.</div>
+                                    <div id="readoutCardinal" class="text-sm sm:text-base font-extrabold text-slate-800 mt-1.5">N65°E</div>
+                                </div>
+                            </div>
+
+                            <!-- Slider + Quick Preset Buttons -->
+                            <div class="w-full mt-3 space-y-2">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs font-mono-num font-bold text-slate-500">000°</span>
+                                    <input id="bearingSlider" type="range" min="0" max="360" value="65" class="w-full" oninput="updateCompass(parseInt(this.value, 10))">
+                                    <span class="text-xs font-mono-num font-bold text-slate-500">360°</span>
+                                </div>
+                                <div class="flex flex-wrap justify-center gap-1.5">
+                                    <button onclick="updateCompass(0)" class="px-2.5 py-1 text-xs font-mono-num font-bold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-sm">000° N</button>
+                                    <button onclick="updateCompass(45)" class="px-2.5 py-1 text-xs font-mono-num font-bold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-sm">045° NE</button>
+                                    <button onclick="updateCompass(120)" class="px-2.5 py-1 text-xs font-mono-num font-bold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-sm">120° SE</button>
+                                    <button onclick="updateCompass(225)" class="px-2.5 py-1 text-xs font-mono-num font-bold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-sm">225° SW</button>
+                                    <button onclick="updateCompass(315)" class="px-2.5 py-1 text-xs font-mono-num font-bold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-sm">315° NW</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- SLIDE 2: Worked Example 1 — Right-Angled Trigonometry & Back Bearings -->
+            <!-- ===================================================================== -->
+            <section id="slide-1" class="slide-panel">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Slide 2 of 3 • Worked Example 1</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">Right-Angled Trigonometry &amp; Back Bearings</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold">IB AISL Standard • 6 Marks</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <!-- Left: Interactive SVG Diagram + Visual Hint Toggles -->
+                        <div class="lg:col-span-6 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center space-y-3">
+                            <svg viewBox="0 0 430 285" class="w-full max-w-[430px] h-auto select-none pointer-events-none">
+                                <defs>
+                                    <marker id="northArrEx1" viewBox="0 0 10 10" refX="5" refY="2" markerWidth="6" markerHeight="6" orient="auto">
+                                        <path d="M 1 8 L 5 1 L 9 8 z" fill="#dc2626"/>
+                                    </marker>
+                                </defs>
+                                <rect x="8" y="8" width="414" height="269" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+                                <!-- Coordinates: Helipad A = (105, 80), Helipad B = (275, 225), Corner C = (105, 225) -->
+                                <!-- North Line at A -->
+                                <line x1="105" y1="80" x2="105" y2="22" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#northArrEx1)"/>
+                                <text x="105" y="17" text-anchor="middle" fill="#dc2626" font-weight="800" font-size="14">N</text>
+
+                                <!-- Layer 1: Right-Triangle Components (South & East legs) -->
+                                <g id="ex1-layer-components" opacity="0" class="transition-opacity duration-300">
+                                    <!-- South leg A(105, 80) to C(105, 225) -->
+                                    <line x1="105" y1="80" x2="105" y2="225" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <!-- East leg C(105, 225) to B(275, 225) -->
+                                    <line x1="105" y1="225" x2="275" y2="225" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <!-- Right angle corner at C -->
+                                    <polyline points="105,209 121,209 121,225" fill="none" stroke="#0f172a" stroke-width="2"/>
+                                    <!-- Interior angle 42° at A (180° - 138° = 42°) -->
+                                    <path d="M 105 118 A 38 38 0 0 0 133 104" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+                                    <text x="114" y="135" fill="#0f766e" font-weight="800" font-size="12">42°</text>
+                                    <text x="95" y="162" text-anchor="end" fill="#0f766e" font-weight="700" font-size="12">South = 42 cos(42°)</text>
+                                    <text x="190" y="246" text-anchor="middle" fill="#0f766e" font-weight="700" font-size="12">East = 42 sin(42°)</text>
+                                </g>
+
+                                <!-- Layer 2: Parallel North at B & Back Bearing 318° -->
+                                <g id="ex1-layer-back" opacity="0" class="transition-opacity duration-300">
+                                    <line x1="275" y1="225" x2="275" y2="95" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#northArrEx1)"/>
+                                    <text x="275" y="88" text-anchor="middle" fill="#dc2626" font-weight="800" font-size="14">N</text>
+                                    <!-- Co-interior angle 42° at B -->
+                                    <path d="M 275 187 A 38 38 0 0 0 246 200" fill="none" stroke="#4f46e5" stroke-width="2.2"/>
+                                    <text x="256" y="177" text-anchor="end" fill="#4338ca" font-weight="700" font-size="12">42° (co-int.)</text>
+                                    <!-- Back bearing reflex arc 318° -->
+                                    <path d="M 275 193 A 32 32 0 1 1 251 204" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="3 2"/>
+                                    <text x="326" y="218" fill="#b45309" font-weight="800" font-size="13">318°</text>
+                                </g>
+
+                                <!-- Primary Path AB (42 km at 138° clockwise from North) -->
+                                <line x1="105" y1="80" x2="275" y2="225" stroke="#0f172a" stroke-width="3.2"/>
+
+                                <!-- Clockwise Bearing Arc 138° at A -->
+                                <path d="M 105 46 A 34 34 0 0 1 131 102" fill="none" stroke="#d97706" stroke-width="2.8"/>
+                                <text x="148" y="64" fill="#b45309" font-weight="800" font-size="13">138°</text>
+
+                                <!-- Hypotenuse Distance Label -->
+                                <text x="202" y="142" text-anchor="middle" fill="#0f172a" font-weight="800" font-size="14" transform="rotate(40.5 202 142)">42 km</text>
+
+                                <!-- Points A and B -->
+                                <circle cx="105" cy="80" r="5.5" fill="#0f172a"/>
+                                <text x="92" y="84" text-anchor="end" fill="#0f172a" font-weight="800" font-size="14">Helipad A</text>
+
+                                <circle cx="275" cy="225" r="5.5" fill="#0f172a"/>
+                                <text x="285" y="242" text-anchor="start" fill="#0f172a" font-weight="800" font-size="14">Helipad B</text>
+                            </svg>
+
+                            <!-- Interactive Diagram Overlay Toggles -->
+                            <div class="relative z-10 flex flex-wrap justify-center gap-2 pt-1">
+                                <button type="button" onclick="toggleEx1Layer('components')" id="btn-ex1-components" class="px-3 py-1.5 rounded-xl bg-white hover:bg-teal-50 text-slate-700 border border-slate-300 text-xs font-bold transition shadow-sm cursor-pointer">
+                                    Show Right-Triangle Components
+                                </button>
+                                <button type="button" onclick="toggleEx1Layer('back')" id="btn-ex1-back" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 text-xs font-bold transition shadow-sm cursor-pointer">
+                                    Show Parallel North &amp; Back Bearing
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right: IB Problem Prompt & Teacher Whiteboard Trigger -->
+                        <div class="lg:col-span-6 space-y-5 relative z-10">
+                            <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border-l-4 border-indigo-600 space-y-3.5 text-slate-800">
+                                <p class="text-base sm:text-lg leading-relaxed">
+                                    A rescue helicopter flies $42\text{ km}$ from helipad $A$ to helipad $B$ on a true bearing of $138^\circ$.
+                                </p>
+                                <div class="space-y-2 text-base font-medium text-slate-900 pt-1">
+                                    <p><strong>(a)</strong> Find how far south and how far east helipad $B$ is from helipad $A$. <span class="text-slate-500 text-sm font-normal">[4]</span></p>
+                                    <p><strong>(b)</strong> Find the true bearing of helipad $A$ from helipad $B$. <span class="text-slate-500 text-sm font-normal">[2]</span></p>
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="toggleWhiteboard('whiteboard-slide-2')" id="btn-whiteboard-slide-2" aria-expanded="false" aria-controls="whiteboard-slide-2" class="relative z-20 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-md transition cursor-pointer">
+                                <svg id="icon-whiteboard-slide-2" class="w-5 h-5 text-teal-400 transition-transform duration-200 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                                <span id="label-whiteboard-slide-2" class="pointer-events-none">Open Teacher Whiteboard</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Teacher Whiteboard 1 (Collapsed by Default) -->
+                    <div id="whiteboard-slide-2" class="whiteboard-collapsible" aria-hidden="true">
+                        <div class="whiteboard-inner">
+                            <div class="teacher-whiteboard rounded-2xl p-6 sm:p-7 space-y-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="px-2.5 py-1 rounded-md bg-indigo-600 text-white text-xs font-extrabold uppercase tracking-wider">Teacher Whiteboard</span>
+                                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Step-by-Step IB Solution</h3>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="hidden sm:inline text-xs font-semibold text-slate-500">GDC Mode: <strong>DEGREE</strong> • Round to <strong>3 s.f.</strong></span>
+                                        <button type="button" onclick="toggleWhiteboard('whiteboard-slide-2', false)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                                            Close Board &times;
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <!-- Part (a) Working -->
+                                    <div class="bg-white/95 rounded-xl p-5 border border-slate-200 shadow-sm space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-extrabold text-indigo-700 text-base">(a) South &amp; East Components</span>
+                                            <span class="text-xs font-mono-num font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded">[4 marks]</span>
+                                        </div>
+                                        <p class="text-sm text-slate-600">
+                                            The angle south of east from the South ray is $180^\circ - 138^\circ = 42^\circ$:
+                                        </p>
+                                        <div class="space-y-2.5 text-sm sm:text-base bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div>$$\text{South} = 42 \cos(42^\circ) = 31.2121\dots$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-mono-num text-xs font-bold shrink-0">M1</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2 text-teal-800 font-bold">
+                                                <div>$$\text{South} = 31.2\text{ km}\quad (3\text{ s.f.})$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono-num text-xs font-bold shrink-0">A1</span>
+                                            </div>
+                                            <hr class="border-slate-200">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div>$$\text{East} = 42 \sin(42^\circ) = 28.1035\dots$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-mono-num text-xs font-bold shrink-0">M1</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2 text-teal-800 font-bold">
+                                                <div>$$\text{East} = 28.1\text{ km}\quad (3\text{ s.f.})$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono-num text-xs font-bold shrink-0">A1</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Part (b) Working -->
+                                    <div class="bg-white/95 rounded-xl p-5 border border-slate-200 shadow-sm space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-extrabold text-amber-700 text-base">(b) True Bearing of $A$ from $B$</span>
+                                            <span class="text-xs font-mono-num font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded">[2 marks]</span>
+                                        </div>
+                                        <p class="text-sm text-slate-600">
+                                            Using parallel North lines ($180^\circ - 138^\circ = 42^\circ$ co-interior, so $360^\circ - 42^\circ$) or the back-bearing rule ($\theta &lt; 180^\circ \Rightarrow +180^\circ$):
+                                        </p>
+                                        <div class="space-y-3 text-sm sm:text-base bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div>$$\text{Bearing} = 138^\circ + 180^\circ$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-mono-num text-xs font-bold shrink-0">M1</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2 text-amber-800 font-bold">
+                                                <div>$$\text{Bearing} = 318^\circ$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono-num text-xs font-bold shrink-0">A1</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- SLIDE 3: Worked Example 2 — Non-Right-Angled Triangles (Cosine/Sine)  -->
+            <!-- ===================================================================== -->
+            <section id="slide-2" class="slide-panel">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Slide 3 of 3 • Worked Example 2</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">Non-Right-Angled Triangles: Cosine &amp; Sine Rules</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">IB Paper 2 Style • 8 Marks</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <!-- Left: Interactive SVG Diagram + Visual Hint Toggles -->
+                        <div class="lg:col-span-6 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center space-y-3">
+                            <svg viewBox="0 0 430 315" class="w-full max-w-[430px] h-auto select-none pointer-events-none">
+                                <defs>
+                                    <marker id="northArrEx2" viewBox="0 0 10 10" refX="5" refY="2" markerWidth="6" markerHeight="6" orient="auto">
+                                        <path d="M 1 8 L 5 1 L 9 8 z" fill="#dc2626"/>
+                                    </marker>
+                                </defs>
+                                <rect x="8" y="8" width="414" height="299" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+                                <!-- Coordinates: Port A=(85, 165), Buoy B=(205, 71), Harbour C=(335, 226) -->
+                                <!-- Base North Lines at A and B -->
+                                <line x1="85" y1="165" x2="85" y2="55" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#northArrEx2)"/>
+                                <text x="85" y="48" text-anchor="middle" fill="#dc2626" font-weight="800" font-size="13">N</text>
+
+                                <line x1="205" y1="71" x2="205" y2="18" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#northArrEx2)"/>
+                                <text x="205" y="14" text-anchor="middle" fill="#dc2626" font-weight="800" font-size="13">N</text>
+
+                                <!-- Layer 1: Highlight Parallel North Lines & Co-interior 128° -->
+                                <g id="ex2-layer-parallel" opacity="0" class="transition-opacity duration-300">
+                                    <line x1="85" y1="175" x2="85" y2="50" stroke="#dc2626" stroke-width="4" opacity="0.28"/>
+                                    <line x1="205" y1="135" x2="205" y2="18" stroke="#dc2626" stroke-width="4" opacity="0.28"/>
+                                    <!-- Co-interior angle 128° at B -->
+                                    <path d="M 205 39 A 32 32 0 0 0 180 91" fill="rgba(79, 70, 229, 0.16)" stroke="#4f46e5" stroke-width="2.2"/>
+                                    <text x="168" y="45" text-anchor="end" fill="#4338ca" font-weight="800" font-size="12">128° (co-int.)</text>
+                                </g>
+
+                                <!-- Layer 2: Interior Angle ABC = 92° -->
+                                <g id="ex2-layer-angle" opacity="0" class="transition-opacity duration-300">
+                                    <path d="M 178 92 A 34 34 0 0 0 227 97" fill="rgba(13, 148, 136, 0.22)" stroke="#0d9488" stroke-width="2.5"/>
+                                    <text x="203" y="122" text-anchor="middle" fill="#0f766e" font-weight="800" font-size="13">92°</text>
+                                </g>
+
+                                <!-- Layer 3: Direct Path AC & Angle BAC ≈ 53.2° -->
+                                <g id="ex2-layer-ac" opacity="0" class="transition-opacity duration-300">
+                                    <line x1="85" y1="165" x2="335" y2="226" stroke="#0d9488" stroke-width="3" stroke-dasharray="7 4"/>
+                                    <path d="M 118 139 A 42 42 0 0 1 126 175" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+                                    <text x="148" y="156" fill="#0f766e" font-weight="700" font-size="12">53.2°</text>
+                                    <text x="205" y="218" text-anchor="middle" fill="#0f766e" font-weight="800" font-size="13" transform="rotate(14 205 218)">AC ≈ 31.3 km</text>
+                                </g>
+
+                                <!-- Yacht Path AB (18 km) & BC (25 km) -->
+                                <line x1="85" y1="165" x2="205" y2="71" stroke="#0f172a" stroke-width="3.2"/>
+                                <line x1="205" y1="71" x2="335" y2="226" stroke="#0f172a" stroke-width="3.2"/>
+
+                                <!-- Given Bearing 052° at A -->
+                                <path d="M 85 131 A 34 34 0 0 1 112 144" fill="none" stroke="#d97706" stroke-width="2.5"/>
+                                <text x="112" y="118" fill="#b45309" font-weight="800" font-size="13">052°</text>
+
+                                <!-- Given Bearing 140° at B -->
+                                <path d="M 205 41 A 30 30 0 0 1 224 94" fill="none" stroke="#d97706" stroke-width="2.5"/>
+                                <text x="242" y="54" fill="#b45309" font-weight="800" font-size="13">140°</text>
+
+                                <!-- Side Labels -->
+                                <text x="135" y="106" text-anchor="middle" fill="#0f172a" font-weight="800" font-size="13" transform="rotate(-38 135 106)">18 km</text>
+                                <text x="284" y="142" text-anchor="start" fill="#0f172a" font-weight="800" font-size="13">25 km</text>
+
+                                <!-- Vertices A, B, C -->
+                                <circle cx="85" cy="165" r="5.5" fill="#0f172a"/>
+                                <text x="73" y="172" text-anchor="end" fill="#0f172a" font-weight="800" font-size="14">Port A</text>
+
+                                <circle cx="205" cy="71" r="5.5" fill="#0f172a"/>
+                                <text x="215" y="34" text-anchor="start" fill="#0f172a" font-weight="800" font-size="14">Buoy B</text>
+
+                                <circle cx="335" cy="226" r="5.5" fill="#0f172a"/>
+                                <text x="335" y="248" text-anchor="middle" fill="#0f172a" font-weight="800" font-size="14">Harbour C</text>
+                            </svg>
+
+                            <!-- Interactive Diagram Overlay Toggles -->
+                            <div class="relative z-10 flex flex-wrap justify-center gap-2 pt-1">
+                                <button type="button" onclick="toggleEx2Layer('parallel')" id="btn-ex2-parallel" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 text-slate-700 border border-slate-300 text-xs font-bold transition shadow-sm cursor-pointer">
+                                    Highlight Parallel North Lines
+                                </button>
+                                <button type="button" onclick="toggleEx2Layer('angle')" id="btn-ex2-angle" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-teal-50 text-slate-700 border border-slate-300 text-xs font-bold transition shadow-sm cursor-pointer">
+                                    Show Interior Angle 92°
+                                </button>
+                                <button type="button" onclick="toggleEx2Layer('ac')" id="btn-ex2-ac" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 text-xs font-bold transition shadow-sm cursor-pointer">
+                                    Show Direct Path AC
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right: IB Problem Prompt & Teacher Whiteboard Trigger -->
+                        <div class="lg:col-span-6 space-y-5 relative z-10">
+                            <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border-l-4 border-amber-500 space-y-3.5 text-slate-800">
+                                <p class="text-base sm:text-lg leading-relaxed">
+                                    A yacht sails $18\text{ km}$ from port $A$ to buoy $B$ on a true bearing of $052^\circ$. From $B$, it sails $25\text{ km}$ to harbour $C$ on a true bearing of $140^\circ$.
+                                </p>
+                                <div class="space-y-2 text-base font-medium text-slate-900 pt-1">
+                                    <p><strong>(a)</strong> Show that $\angle ABC = 92^\circ$. <span class="text-slate-500 text-sm font-normal">[2]</span></p>
+                                    <p><strong>(b)</strong> Calculate the direct distance $AC$. <span class="text-slate-500 text-sm font-normal">[3]</span></p>
+                                    <p><strong>(c)</strong> Find the true bearing of harbour $C$ from port $A$. <span class="text-slate-500 text-sm font-normal">[3]</span></p>
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="toggleWhiteboard('whiteboard-slide-3')" id="btn-whiteboard-slide-3" aria-expanded="false" aria-controls="whiteboard-slide-3" class="relative z-20 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-md transition cursor-pointer">
+                                <svg id="icon-whiteboard-slide-3" class="w-5 h-5 text-amber-400 transition-transform duration-200 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                                <span id="label-whiteboard-slide-3" class="pointer-events-none">Open Teacher Whiteboard</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Teacher Whiteboard 2 (Collapsed by Default) -->
+                    <div id="whiteboard-slide-3" class="whiteboard-collapsible" aria-hidden="true">
+                        <div class="whiteboard-inner">
+                            <div class="teacher-whiteboard rounded-2xl p-6 sm:p-7 space-y-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider">Teacher Whiteboard</span>
+                                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Step-by-Step IB Solution</h3>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="hidden sm:inline text-xs font-semibold text-slate-500">IB Formula Booklet: Cosine Rule &amp; Sine Rule</span>
+                                        <button type="button" onclick="toggleWhiteboard('whiteboard-slide-3', false)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                                            Close Board &times;
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                                    <!-- Part (a) Working -->
+                                    <div class="bg-white/95 rounded-xl p-5 border border-slate-200 shadow-sm space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-extrabold text-indigo-700 text-base">(a) Show $\angle ABC = 92^\circ$</span>
+                                            <span class="text-xs font-mono-num font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded">[2 marks]</span>
+                                        </div>
+                                        <p class="text-sm text-slate-600">
+                                            Use parallel North lines at $A$ and $B$ (co-interior angles) and angles around point $B$:
+                                        </p>
+                                        <div class="space-y-2 text-sm bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div>$$\angle N_B BA = 180^\circ - 52^\circ = 128^\circ$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-mono-num text-xs font-bold shrink-0">M1</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div>$$\angle ABC = 360^\circ - (128^\circ + 140^\circ)$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-mono-num text-xs font-bold shrink-0">M1</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2 text-indigo-800 font-bold">
+                                                <div>$$\angle ABC = 92^\circ \quad (\text{AG})$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono-num text-xs font-bold shrink-0">A1</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Part (b) Working -->
+                                    <div class="bg-white/95 rounded-xl p-5 border border-slate-200 shadow-sm space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-extrabold text-teal-700 text-base">(b) Direct Distance $AC$</span>
+                                            <span class="text-xs font-mono-num font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded">[3 marks]</span>
+                                        </div>
+                                        <p class="text-sm text-slate-600">
+                                            Apply the <strong>Cosine Rule</strong> in $\triangle ABC$ with SAS ($18, 92^\circ, 25$):
+                                        </p>
+                                        <div class="space-y-2 text-sm bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div>$$AC^2 = 18^2 + 25^2 - 2(18)(25)\cos(92^\circ)$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-mono-num text-xs font-bold shrink-0">M1</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div>$$AC = \sqrt{980.4095\dots} = 31.3114\dots$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono-num text-xs font-bold shrink-0">A1</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2 text-teal-800 font-bold">
+                                                <div>$$AC = 31.3\text{ km}\quad (3\text{ s.f.})$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono-num text-xs font-bold shrink-0">A1</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Part (c) Working -->
+                                    <div class="bg-white/95 rounded-xl p-5 border border-slate-200 shadow-sm space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-extrabold text-amber-700 text-base">(c) Bearing of $C$ from $A$</span>
+                                            <span class="text-xs font-mono-num font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded">[3 marks]</span>
+                                        </div>
+                                        <p class="text-sm text-slate-600">
+                                            Use the <strong>Sine Rule</strong> for $\angle BAC$ (using unrounded $AC \approx 31.3115$):
+                                        </p>
+                                        <div class="space-y-2 text-sm bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div>$$\frac{\sin(\angle BAC)}{25} = \frac{\sin(92^\circ)}{31.3115\dots}$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-mono-num text-xs font-bold shrink-0">M1</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div>$$\angle BAC = \arcsin(0.79793\dots) \approx 52.93^\circ$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono-num text-xs font-bold shrink-0">A1</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2 text-amber-800 font-bold">
+                                                <div>$$052^\circ + 52.9^\circ = 104.9^\circ \approx 105^\circ$$</div>
+                                                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono-num text-xs font-bold shrink-0">A1</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Slide Indicator Dots Bar -->
+    <footer class="shrink-0 bg-white border-t border-slate-200 py-2.5 px-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-500">
+            <span class="hidden sm:inline font-medium">IB Diploma Mathematics: Applications &amp; Interpretation SL (Gr 11–12)</span>
+            <div class="flex items-center gap-2 mx-auto sm:mx-0">
+                <button onclick="goToSlide(0)" id="dot-0" class="w-7 h-2.5 rounded-full bg-slate-900 transition-all" aria-label="Go to Slide 1"></button>
+                <button onclick="goToSlide(1)" id="dot-1" class="w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 transition-all" aria-label="Go to Slide 2"></button>
+                <button onclick="goToSlide(2)" id="dot-2" class="w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 transition-all" aria-label="Go to Slide 3"></button>
+            </div>
+            <span id="footerSlideLabel" class="hidden sm:inline font-mono-num font-bold text-slate-700">Slide 1 of 3</span>
+        </div>
+    </footer>
+
+    <!-- Interactive Presentation & Compass JavaScript -->
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 3;
+        let currentBearing = 65;
+        let allBoardsOpen = false;
+
+        const ex1Layers = { components: false, back: false };
+        const ex2Layers = { parallel: false, angle: false, ac: false };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            buildCompassTicks();
+            updateCompass(65);
+            setupCompassDrag();
+            updateSlideUI();
+        });
+
+        // Keyboard Left/Right Arrow Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.key === 'ArrowRight') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        function changeSlide(delta) {
+            const target = currentSlide + delta;
+            if (target >= 0 && target < totalSlides) {
+                goToSlide(target);
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            for (let i = 0; i < totalSlides; i++) {
+                const panel = document.getElementById(`slide-${i}`);
+                if (i === currentSlide) {
+                    panel.classList.add('active');
+                } else {
+                    panel.classList.remove('active');
+                }
+            }
+            // Scroll viewport back to top smoothly when switching slides
+            document.querySelector('main').scrollTop = 0;
+            updateSlideUI();
+        }
+
+        function updateSlideUI() {
+            // Update Navigation Tabs
+            for (let i = 0; i < totalSlides; i++) {
+                const tab = document.getElementById(`tab-${i}`);
+                const dot = document.getElementById(`dot-${i}`);
+                if (i === currentSlide) {
+                    tab.className = 'slide-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-sm';
+                    dot.className = 'w-7 h-2.5 rounded-full bg-slate-900 transition-all';
+                } else {
+                    tab.className = 'slide-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 transition-all';
+                }
+            }
+
+            // Update Previous / Next Disabled States
+            document.getElementById('prevSlideBtn').disabled = currentSlide === 0;
+            document.getElementById('nextSlideBtn').disabled = currentSlide === totalSlides - 1;
+
+            // Update Slide Counters
+            document.getElementById('mobileSlideBadge').textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+            document.getElementById('footerSlideLabel').textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+        }
+
+        // Build 360-degree tick marks on Compass SVG
+        function buildCompassTicks() {
+            const ticksGroup = document.getElementById('compassTicks');
+            const cx = 160, cy = 160, rOuter = 120;
+
+            for (let deg = 0; deg < 360; deg += 10) {
+                const rad = (deg - 90) * (Math.PI / 180);
+                const isMajor = deg % 30 === 0;
+                const rInner = isMajor ? 109 : 114;
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', cx + rInner * Math.cos(rad));
+                line.setAttribute('y1', cy + rInner * Math.sin(rad));
+                line.setAttribute('x2', cx + rOuter * Math.cos(rad));
+                line.setAttribute('y2', cy + rOuter * Math.sin(rad));
+                line.setAttribute('stroke', isMajor ? '#64748b' : '#cbd5e1');
+                line.setAttribute('stroke-width', isMajor ? '2' : '1.2');
+                ticksGroup.appendChild(line);
+            }
+        }
+
+        function formatThreeDigitBearing(deg) {
+            const normalized = ((Math.round(deg) % 360) + 360) % 360;
+            return String(normalized).padStart(3, '0') + '°';
+        }
+
+        function toQuadrantBearing(deg) {
+            const d = ((Math.round(deg) % 360) + 360) % 360;
+            if (d === 0) return 'Due North';
+            if (d === 90) return 'Due East';
+            if (d === 180) return 'Due South';
+            if (d === 270) return 'Due West';
+            if (d > 0 && d < 90) return `N${d}°E`;
+            if (d > 90 && d < 180) return `S${180 - d}°E`;
+            if (d > 180 && d < 270) return `S${d - 180}°W`;
+            return `N${360 - d}°W`;
+        }
+
+        function updateCompass(rawDeg) {
+            const sliderVal = Math.max(0, Math.min(360, Math.round(rawDeg)));
+            document.getElementById('bearingSlider').value = sliderVal;
+
+            currentBearing = ((sliderVal % 360) + 360) % 360;
+            const cx = 160, cy = 160;
+            const rayLen = 110;
+            const arcRadius = 46;
+
+            const rad = (currentBearing - 90) * (Math.PI / 180);
+            const endX = cx + rayLen * Math.cos(rad);
+            const endY = cy + rayLen * Math.sin(rad);
+
+            const bearingRay = document.getElementById('bearingRay');
+            bearingRay.setAttribute('x2', endX);
+            bearingRay.setAttribute('y2', endY);
+
+            document.getElementById('dragHandle').setAttribute('transform', `translate(${endX}, ${endY})`);
+
+            const bearingArc = document.getElementById('bearingArc');
+            const bearingSector = document.getElementById('bearingSector');
+
+            if (currentBearing === 0) {
+                bearingArc.setAttribute('d', '');
+                bearingSector.setAttribute('d', '');
+            } else {
+                const arcStartX = cx;
+                const arcStartY = cy - arcRadius;
+                const arcEndX = cx + arcRadius * Math.cos(rad);
+                const arcEndY = cy + arcRadius * Math.sin(rad);
+                const largeArcFlag = currentBearing > 180 ? 1 : 0;
+
+                bearingArc.setAttribute('d', `M ${arcStartX} ${arcStartY} A ${arcRadius} ${arcRadius} 0 ${largeArcFlag} 1 ${arcEndX} ${arcEndY}`);
+                bearingSector.setAttribute('d', `M ${cx} ${cy} L ${arcStartX} ${arcStartY} A ${arcRadius} ${arcRadius} 0 ${largeArcFlag} 1 ${arcEndX} ${arcEndY} Z`);
+            }
+
+            // Back Bearing Dashed Ray
+            const backBearing = (currentBearing + 180) % 360;
+            const backRad = (backBearing - 90) * (Math.PI / 180);
+            const backRay = document.getElementById('backBearingRay');
+            backRay.setAttribute('x2', cx + 102 * Math.cos(backRad));
+            backRay.setAttribute('y2', cy + 102 * Math.sin(backRad));
+
+            // Update Text Readouts
+            document.getElementById('readoutBearing').textContent = formatThreeDigitBearing(currentBearing);
+            document.getElementById('readoutBackBearing').textContent = formatThreeDigitBearing(backBearing);
+            document.getElementById('readoutCardinal').textContent = toQuadrantBearing(currentBearing);
+        }
+
+        function setupCompassDrag() {
+            const svg = document.getElementById('compassSvg');
+            let isDragging = false;
+
+            function pointerToBearing(clientX, clientY) {
+                const rect = svg.getBoundingClientRect();
+                const x = (clientX - rect.left) * (320 / rect.width) - 160;
+                const y = (clientY - rect.top) * (320 / rect.height) - 160;
+                let angleDeg = Math.atan2(y, x) * (180 / Math.PI) + 90;
+                if (angleDeg < 0) angleDeg += 360;
+                updateCompass(angleDeg);
+            }
+
+            svg.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                svg.setPointerCapture(e.pointerId);
+                pointerToBearing(e.clientX, e.clientY);
+            });
+            svg.addEventListener('pointermove', (e) => {
+                if (isDragging) pointerToBearing(e.clientX, e.clientY);
+            });
+            svg.addEventListener('pointerup', (e) => {
+                isDragging = false;
+                if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
+            });
+        }
+
+        // Slide 2 Diagram Toggles
+        function toggleEx1Layer(key, forceVal = null) {
+            ex1Layers[key] = forceVal !== null ? forceVal : !ex1Layers[key];
+            const layer = document.getElementById(`ex1-layer-${key}`);
+            const btn = document.getElementById(`btn-ex1-${key}`);
+            layer.setAttribute('opacity', ex1Layers[key] ? '1' : '0');
+
+            if (ex1Layers[key]) {
+                btn.classList.add('bg-slate-900', 'text-white', 'border-slate-900');
+                btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300');
+            } else {
+                btn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
+                btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+            }
+        }
+
+        // Slide 3 Diagram Toggles
+        function toggleEx2Layer(key, forceVal = null) {
+            ex2Layers[key] = forceVal !== null ? forceVal : !ex2Layers[key];
+            const layer = document.getElementById(`ex2-layer-${key}`);
+            const btn = document.getElementById(`btn-ex2-${key}`);
+            layer.setAttribute('opacity', ex2Layers[key] ? '1' : '0');
+
+            if (ex2Layers[key]) {
+                btn.classList.add('bg-slate-900', 'text-white', 'border-slate-900');
+                btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300');
+            } else {
+                btn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
+                btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+            }
+        }
+
+        // Individual Collapsible Teacher Whiteboard
+        const WHITEBOARD_IDS = ['whiteboard-slide-2', 'whiteboard-slide-3'];
+
+        function toggleWhiteboard(boardId, forceOpen = null) {
+            const board = document.getElementById(boardId);
+            const btn = document.getElementById(`btn-${boardId}`);
+            const icon = document.getElementById(`icon-${boardId}`);
+            const label = document.getElementById(`label-${boardId}`);
+
+            if (!board || !btn) return;
+
+            const isCurrentlyOpen = board.classList.contains('is-open');
+            const shouldOpen = forceOpen !== null ? Boolean(forceOpen) : !isCurrentlyOpen;
+
+            if (shouldOpen) {
+                board.classList.add('is-open');
+                board.setAttribute('aria-hidden', 'false');
+                btn.setAttribute('aria-expanded', 'true');
+                if (icon) icon.style.transform = 'rotate(180deg)';
+                if (label) label.textContent = 'Close Teacher Whiteboard';
+
+                // Automatically reveal helpful diagram layers when teacher opens the board
+                if (boardId === 'whiteboard-slide-2') {
+                    toggleEx1Layer('components', true);
+                    toggleEx1Layer('back', true);
+                } else if (boardId === 'whiteboard-slide-3') {
+                    toggleEx2Layer('parallel', true);
+                    toggleEx2Layer('angle', true);
+                    toggleEx2Layer('ac', true);
+                }
+            } else {
+                board.classList.remove('is-open');
+                board.setAttribute('aria-hidden', 'true');
+                btn.setAttribute('aria-expanded', 'false');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+                if (label) label.textContent = 'Open Teacher Whiteboard';
+            }
+
+            syncGlobalBoardsButton();
+        }
+
+        function toggleAllBoards() {
+            const anyClosed = WHITEBOARD_IDS.some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('is-open');
+            });
+            const targetState = anyClosed;
+            WHITEBOARD_IDS.forEach(id => toggleWhiteboard(id, targetState));
+        }
+
+        function syncGlobalBoardsButton() {
+            const allOpen = WHITEBOARD_IDS.every(id => {
+                const el = document.getElementById(id);
+                return el && el.classList.contains('is-open');
+            });
+            allBoardsOpen = allOpen;
+
+            const icon = document.getElementById('toggleAllIcon');
+            const text = document.getElementById('toggleAllText');
+            if (allBoardsOpen) {
+                icon.style.transform = 'rotate(180deg)';
+                text.textContent = 'Close All Teacher Boards';
+            } else {
+                icon.style.transform = 'rotate(0deg)';
+                text.textContent = 'Open All Teacher Boards';
+            }
+        }
+    </script>
+</body>
+</html>
