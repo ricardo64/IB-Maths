@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade 11 Mathematics — The Perpendicular Bisector of a Line Segment</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX for crisp mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0f172a;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .mono-font {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Slide transition & layout */
+    .slide {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 5.25rem 2rem 2.5rem 2rem;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Line-by-line progressive reveal */
+    .reveal-line {
+      opacity: 0;
+      transform: translateY(8px);
+      max-height: 0;
+      overflow: hidden;
+      margin: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      border-width: 0 !important;
+      transition: opacity 0.3s ease, transform 0.3s ease, max-height 0.35s ease, padding 0.3s ease, margin 0.3s ease;
+    }
+    .reveal-line.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      max-height: 220px;
+      margin-bottom: 0.65rem !important;
+      padding-top: 0.65rem !important;
+      padding-bottom: 0.65rem !important;
+      border-width: 1px !important;
+    }
+    /* Whiteboard Canvas styling */
+    .wb-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .wb-canvas-plain {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+      background-image: none;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-900 antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- GLOBAL FLOATING TOP-RIGHT TOOLBAR -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+    <!-- Left: Course Badge & Quick Jump Menu -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 font-bold text-sm border border-sky-500/30">
+          $\perp$
+        </span>
+        <span class="hidden md:inline-block text-slate-200 font-semibold text-sm tracking-tight">
+          Gr11 Math • Perpendicular Bisectors
+        </span>
+      </div>
+
+      <!-- Quick Jump Dropdown -->
+      <div class="relative">
+        <select id="slideSelect" aria-label="Jump to slide" onchange="goToSlide(parseInt(this.value, 10))"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium rounded-lg px-3 py-1.5 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer transition">
+          <option value="0">Slide 1: 4-Step Method &amp; Example</option>
+          <option value="1">Slide 2: Worked Example (Line-by-Line)</option>
+          <option value="2">Slide 3: Practice Q1 — Vertical Segment</option>
+          <option value="3">Slide 4: Practice Q2 — Line Intercepts</option>
+          <option value="4">Slide 5: Practice Q3 — Working Backwards</option>
+          <option value="5">Slide 6: Practice Q4 — Bisector &amp; Distance</option>
+          <option value="6">Slide 7: Homework (Q1 &amp; Q2 + DOCX)</option>
+          <option value="7">Slide 8: Investigation (Train Station + docx)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Right: Slide Navigation + Large Whiteboard Button -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center bg-slate-800 rounded-lg p-1 border border-slate-700">
+        <button id="prevBtn" onclick="changeSlide(-1)" title="Previous Slide (Left Arrow)"
+          class="px-2.5 py-1 rounded-md text-slate-200 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-medium transition flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span class="hidden sm:inline">Prev</span>
+        </button>
+        <span id="slideCounter" class="px-3 text-xs sm:text-sm font-semibold text-sky-400 mono-font">
+          1 / 8
+        </span>
+        <button id="nextBtn" onclick="changeSlide(1)" title="Next Slide (Right Arrow)"
+          class="px-2.5 py-1 rounded-md text-slate-200 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-medium transition flex items-center gap-1">
+          <span class="hidden sm:inline">Next</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- Large Whiteboard Toggle Button -->
+      <button onclick="openLargeWhiteboard()"
+        class="bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow-md shadow-amber-500/20 transition flex items-center gap-2 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+        </svg>
+        <span>Large Whiteboard</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FULL-SCREEN OVERLAY WHITEBOARD MODAL -->
+  <div id="largeWhiteboardModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex flex-col p-3 sm:p-5">
+    <div class="bg-slate-900 border border-slate-700 rounded-t-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+        <h2 class="text-white font-bold text-sm sm:text-base">Full-Screen Classroom Whiteboard</h2>
+      </div>
+
+      <!-- Pen Tools -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="setLargeWbTool('pen', '#1d4ed8')" data-lwb-tool="blue"
+          class="lwb-btn ring-2 ring-amber-400 bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-blue-600 border border-white/40"></span> Blue
+        </button>
+        <button onclick="setLargeWbTool('pen', '#0f172a')" data-lwb-tool="black"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-slate-950 border border-white/60"></span> Black
+        </button>
+        <button onclick="setLargeWbTool('pen', '#15803d')" data-lwb-tool="green"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-green-600 border border-white/40"></span> Green
+        </button>
+        <button onclick="setLargeWbTool('pen', '#dc2626')" data-lwb-tool="red"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-red-600 border border-white/40"></span> Red
+        </button>
+        <div class="h-5 w-px bg-slate-700 mx-1"></div>
+        <button onclick="setLargeWbTool('eraser', '#ffffff')" data-lwb-tool="eraser"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Eraser
+        </button>
+        <button onclick="clearLargeWhiteboard()"
+          class="bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          Clear Board
+        </button>
+        <button onclick="closeLargeWhiteboard()"
+          class="bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition ml-1">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+    <div id="largeWbWrapper" class="flex-1 w-full bg-white rounded-b-xl overflow-hidden shadow-2xl relative">
+      <canvas id="largeWbCanvas" class="wb-canvas-plain w-full h-full block"></canvas>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 1: TITLE & 4-STEP METHOD (DOCUMENT 00)                          -->
+  <!-- ===================================================================== -->
+  <section class="slide active bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-slate-100" id="slide-0">
+    <div class="max-w-[1440px] w-full mx-auto flex-1 flex flex-col justify-center">
+      <!-- Slide Header -->
+      <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 text-sm font-bold uppercase tracking-wider mb-2">
+            Grade 11 Mathematics • Analytical Geometry
+          </span>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight">
+            Chapter 4: The Perpendicular Bisector of a Line Segment
+          </h1>
+          <p class="text-slate-300 text-lg sm:text-xl mt-2">
+            A perpendicular bisector cuts a line segment into two equal halves at a $90^\circ$ right angle.
+          </p>
+        </div>
+
+        <button onclick="downloadLessonHandoutDocx()"
+          class="bg-sky-500 hover:bg-sky-400 active:bg-sky-600 text-slate-950 font-bold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg shadow-sky-500/20 transition flex items-center gap-2 cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>Download Lesson Handout (.docx)</span>
+        </button>
+      </div>
+
+      <!-- Two-Column Content Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left Column (7 cols): 4-Step Procedure + Conceptual Diagram -->
+        <div class="lg:col-span-7 bg-white text-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3.5 mb-5">
+              <h2 class="text-2xl sm:text-[26px] font-extrabold text-slate-900">How to Find the Equation of a Perpendicular Bisector</h2>
+              <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-lg">4-Step Method</span>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-center">
+              <!-- Steps 1 to 4 -->
+              <div class="xl:col-span-7 space-y-3.5">
+                <!-- Step 1 -->
+                <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="w-9 h-9 rounded-lg bg-slate-900 text-white font-bold text-base flex items-center justify-center shrink-0 mt-0.5">1</div>
+                  <div>
+                    <h3 class="font-extrabold text-slate-900 text-lg sm:text-xl leading-snug">Find the midpoint</h3>
+                    <p class="text-slate-700 text-base mt-0.5">Halfway between $(x_1, y_1)$ and $(x_2, y_2)$:</p>
+                    <div class="mt-1.5 text-sky-800 font-bold text-base sm:text-lg bg-white px-3 py-1 rounded-lg border border-slate-200 inline-block">
+                      $$M = \left(\frac{x_1 + x_2}{2},\; \frac{y_1 + y_2}{2}\right)$$
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="w-9 h-9 rounded-lg bg-slate-900 text-white font-bold text-base flex items-center justify-center shrink-0 mt-0.5">2</div>
+                  <div>
+                    <h3 class="font-extrabold text-slate-900 text-lg sm:text-xl leading-snug">Find the original gradient</h3>
+                    <p class="text-slate-700 text-base mt-0.5">Steepness of the segment joining endpoints:</p>
+                    <div class="mt-1.5 text-sky-800 font-bold text-base sm:text-lg bg-white px-3 py-1 rounded-lg border border-slate-200 inline-block">
+                      $$m = \frac{y_2 - y_1}{x_2 - x_1}$$
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="w-9 h-9 rounded-lg bg-slate-900 text-white font-bold text-base flex items-center justify-center shrink-0 mt-0.5">3</div>
+                  <div>
+                    <h3 class="font-extrabold text-slate-900 text-lg sm:text-xl leading-snug">Find the perpendicular gradient</h3>
+                    <p class="text-slate-700 text-base mt-0.5">Take the negative reciprocal ($m \times m_{\perp} = -1$):</p>
+                    <div class="mt-1.5 text-sky-800 font-bold text-base sm:text-lg bg-white px-3 py-1 rounded-lg border border-slate-200 inline-block">
+                      $$m_{\perp} = -\frac{1}{m}$$
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-amber-50/80 border border-amber-300">
+                  <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-base flex items-center justify-center shrink-0 mt-0.5">4</div>
+                  <div>
+                    <h3 class="font-extrabold text-slate-900 text-lg sm:text-xl leading-snug">Find the bisector equation</h3>
+                    <p class="text-slate-800 text-base mt-0.5">Plug midpoint $M$ and $m_{\perp}$ into point-gradient form:</p>
+                    <div class="mt-1.5 text-slate-950 font-bold text-base sm:text-lg bg-white px-3 py-1 rounded-lg border border-amber-300 inline-block">
+                      $$y - y_M = m_{\perp}(x - x_M)$$
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Conceptual Diagram for the 4-Step Method -->
+              <div class="xl:col-span-5 flex flex-col items-center justify-center bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Visual Concept</span>
+                <svg viewBox="0 0 320 340" class="w-full max-w-[300px] h-auto rounded-xl bg-white border border-slate-200 shadow-inner">
+                  <!-- Subtle background grid -->
+                  <g stroke="#f1f5f9" stroke-width="1">
+                    <line x1="40" y1="0" x2="40" y2="340"/><line x1="80" y1="0" x2="80" y2="340"/>
+                    <line x1="120" y1="0" x2="120" y2="340"/><line x1="160" y1="0" x2="160" y2="340"/>
+                    <line x1="200" y1="0" x2="200" y2="340"/><line x1="240" y1="0" x2="240" y2="340"/>
+                    <line x1="280" y1="0" x2="280" y2="340"/>
+                    <line x1="0" y1="40" x2="320" y2="40"/><line x1="0" y1="80" x2="320" y2="80"/>
+                    <line x1="0" y1="120" x2="320" y2="120"/><line x1="0" y1="160" x2="320" y2="160"/>
+                    <line x1="0" y1="200" x2="320" y2="200"/><line x1="0" y1="240" x2="320" y2="240"/>
+                    <line x1="0" y1="280" x2="320" y2="280"/><line x1="0" y1="320" x2="320" y2="320"/>
+                  </g>
+
+                  <!-- Geometry math (strictly orthogonal):
+                       A = (70, 210), B = (250, 130) -> vector AB = (180, -80), length = 196.98
+                       Unit u = (0.9138, -0.4061)
+                       Perp unit n = (0.4061, 0.9138)
+                       Midpoint M = (160, 170)
+                       Perp Bisector line from t = -145 to +145:
+                         P1 = (160 - 58.9, 170 - 132.5) = (101.1, 37.5)
+                         P2 = (160 + 58.9, 170 + 132.5) = (218.9, 302.5)
+                  -->
+                  <!-- Perpendicular Bisector Line (Step 3 & 4) -->
+                  <line x1="97" y1="28" x2="223" y2="312" stroke="#0284c7" stroke-width="3.2"/>
+                  <!-- Arrowheads on bisector -->
+                  <polygon points="97,28 106,36 96,41" fill="#0284c7"/>
+                  <polygon points="223,312 214,304 224,299" fill="#0284c7"/>
+
+                  <!-- Original Line Segment AB (Step 2) -->
+                  <line x1="70" y1="210" x2="250" y2="130" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+
+                  <!-- True 90-Degree Right-Angle Square at M(160, 170):
+                       Size s = 18px:
+                       M + s*u = (176.4, 162.7)
+                       M + s*u - s*n = (169.1, 146.2)
+                       M - s*n = (152.7, 153.5)
+                  -->
+                  <polyline points="176.4,162.7 169.1,146.2 152.7,153.5" fill="none" stroke="#d97706" stroke-width="2.5"/>
+                  <circle cx="165.5" cy="157.5" r="2" fill="#d97706"/>
+
+                  <!-- Equal Tick Marks on AM (115, 190) and MB (205, 150) along n = (0.406, 0.914) -->
+                  <line x1="111.5" y1="182" x2="118.5" y2="198" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
+                  <line x1="201.5" y1="142" x2="208.5" y2="158" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
+
+                  <!-- Endpoints A and B -->
+                  <circle cx="70" cy="210" r="5.5" fill="#0f172a"/>
+                  <text x="22" y="232" font-size="14" font-weight="800" fill="#0f172a">A(x₁, y₁)</text>
+
+                  <circle cx="250" cy="130" r="5.5" fill="#0f172a"/>
+                  <text x="234" y="116" font-size="14" font-weight="800" fill="#0f172a">B(x₂, y₂)</text>
+
+                  <!-- Midpoint M -->
+                  <circle cx="160" cy="170" r="6" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+                  <text x="90" y="164" font-size="14" font-weight="800" fill="#b45309">Step 1: M</text>
+
+                  <!-- Callout Badges -->
+                  <rect x="132" y="26" width="166" height="44" rx="8" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.2"/>
+                  <text x="142" y="45" font-size="12.5" font-weight="800" fill="#0369a1">Perpendicular Bisector</text>
+                  <text x="142" y="61" font-size="12" font-weight="700" fill="#0284c7">90° angle &amp; AM = MB</text>
+
+                  <text x="18" y="305" font-size="12.5" font-weight="700" fill="#334155">Step 2: Slope m</text>
+                  <text x="18" y="323" font-size="12.5" font-weight="700" fill="#0369a1">Step 3: Slope m⊥ = −1/m</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (5 cols): Document 00 Worked Example + True 1:1 Isotropic SVG Coordinate Graph -->
+        <div class="lg:col-span-5 bg-white text-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-200 flex flex-col justify-start">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-3.5">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Illustrative Example</h2>
+              <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">$(5,8)$ &amp; $(9,2)$</span>
+            </div>
+
+            <div class="space-y-2.5 text-base sm:text-lg text-slate-800">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-slate-900">1. Midpoint:</span>
+                $M = \left(\frac{5+9}{2}, \frac{8+2}{2}\right) = \mathbf{(7, 5)}$
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-slate-900">2. Original Slope:</span>
+                $m = \frac{2-8}{9-5} = \frac{-6}{4} = \mathbf{-\frac{3}{2}}$
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-slate-900">3. Perpendicular Slope:</span>
+                $m_{\perp} = \mathbf{\frac{2}{3}}$
+              </div>
+              <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-slate-900 leading-relaxed">
+                <span class="font-extrabold">4. Equation:</span>
+                $y - 5 = \frac{2}{3}(x - 7)$<br>
+                <span class="text-sm sm:text-base text-slate-700 font-semibold">General:</span> $\mathbf{2x - 3y + 1 = 0}$ &nbsp;|&nbsp;
+                <span class="text-sm sm:text-base text-slate-700 font-semibold">Slope-int:</span> $\mathbf{y = \frac{2}{3}x + \frac{1}{3}}$
+              </div>
+            </div>
+          </div>
+
+          <!-- Strict 1:1 Isotropic Coordinate Graph positioned directly below Step 4 -->
+          <div class="mt-3 flex flex-col items-center">
+            <svg viewBox="0 0 340 265" class="w-full max-w-[380px] h-auto rounded-xl bg-slate-50 border border-slate-200">
+              <!-- Origin (0,0) = (48, 228); Scale = 24px per 1 unit on BOTH x and y axes -->
+              <!-- Grid lines: x from -1 to 11, y from -1 to 9 -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <!-- Vertical grid lines (every 1 unit = 24px) -->
+                <line x1="24" y1="12" x2="24" y2="252"/><line x1="48" y1="12" x2="48" y2="252"/>
+                <line x1="72" y1="12" x2="72" y2="252"/><line x1="96" y1="12" x2="96" y2="252"/>
+                <line x1="120" y1="12" x2="120" y2="252"/><line x1="144" y1="12" x2="144" y2="252"/>
+                <line x1="168" y1="12" x2="168" y2="252"/><line x1="192" y1="12" x2="192" y2="252"/>
+                <line x1="216" y1="12" x2="216" y2="252"/><line x1="240" y1="12" x2="240" y2="252"/>
+                <line x1="264" y1="12" x2="264" y2="252"/><line x1="288" y1="12" x2="288" y2="252"/>
+                <line x1="312" y1="12" x2="312" y2="252"/>
+                <!-- Horizontal grid lines (every 1 unit = 24px) -->
+                <line x1="16" y1="252" x2="324" y2="252"/><line x1="16" y1="228" x2="324" y2="228"/>
+                <line x1="16" y1="204" x2="324" y2="204"/><line x1="16" y1="180" x2="324" y2="180"/>
+                <line x1="16" y1="156" x2="324" y2="156"/><line x1="16" y1="132" x2="324" y2="132"/>
+                <line x1="16" y1="108" x2="324" y2="108"/><line x1="16" y1="84" x2="324" y2="84"/>
+                <line x1="16" y1="60" x2="324" y2="60"/><line x1="16" y1="36" x2="324" y2="36"/>
+                <line x1="16" y1="12" x2="324" y2="12"/>
+              </g>
+
+              <!-- Axes -->
+              <g stroke="#334155" stroke-width="1.8">
+                <line x1="48" y1="256" x2="48" y2="10"/>
+                <polygon points="48,6 44,14 52,14" fill="#334155" stroke="none"/>
+                <line x1="14" y1="228" x2="328" y2="228"/>
+                <polygon points="332,228 324,224 324,232" fill="#334155" stroke="none"/>
+              </g>
+              <text x="35" y="16" font-size="12" font-style="italic" font-weight="800" fill="#334155">y</text>
+              <text x="324" y="220" font-size="12" font-style="italic" font-weight="800" fill="#334155">x</text>
+
+              <!-- Axis tick numbers -->
+              <g font-size="10" fill="#64748b" font-family="Inter, sans-serif">
+                <text x="93" y="241">2</text><text x="141" y="241">4</text><text x="189" y="241">6</text>
+                <text x="237" y="241">8</text><text x="282" y="241">10</text>
+                <text x="36" y="184">2</text><text x="36" y="136">4</text>
+                <text x="36" y="88">6</text><text x="36" y="40">8</text>
+              </g>
+
+              <!-- Exact 1:1 Coordinates (Origin = (48, 228), scale = 24px/unit):
+                   (5, 8) -> (48 + 5*24, 228 - 8*24) = (168, 36)
+                   (9, 2) -> (48 + 9*24, 228 - 2*24) = (264, 180)
+                   Midpoint M(7, 5) -> (48 + 7*24, 228 - 5*24) = (216, 108)
+                   Perp Bisector y = (2/3)x + 1/3:
+                     At x = -1 -> y = -1/3 -> (24, 236)
+                     At x = 11 -> y = 23/3 = 7.667 -> (312, 44)
+                   Angle of bisector = atan2(-192, 288) = -33.69°
+                   Angle of segment  = atan2(144, 96)   = +56.31°  (Difference = 90.00°!)
+              -->
+              <!-- Perpendicular Bisector Line -->
+              <line x1="24" y1="236" x2="312" y2="44" stroke="#0284c7" stroke-width="2.8"/>
+              <text x="64" y="196" font-size="11.5" font-weight="800" fill="#0284c7" transform="rotate(-33.69 64 196)">2x − 3y + 1 = 0</text>
+
+              <!-- Original Line Segment (5,8) to (9,2) -->
+              <line x1="168" y1="36" x2="264" y2="180" stroke="#0f172a" stroke-width="2.8"/>
+
+              <!-- Exact 90-Degree Right-Angle Square at M(216, 108):
+                   Unit along segment (down-right): u = (96, 144)/173.07 = (0.5547, 0.8321)
+                   Unit along bisector (up-right):  v = (288, -192)/346.13 = (0.8321, -0.5547)
+                   Size s = 14px:
+                     P1 = M + 14*u = (223.8, 119.6)
+                     P2 = M + 14*u + 14*v = (235.4, 111.9)
+                     P3 = M + 14*v = (227.6, 100.2)
+              -->
+              <polyline points="223.8,119.6 235.4,111.9 227.6,100.2" fill="none" stroke="#d97706" stroke-width="2.2"/>
+
+              <!-- Equal tick marks on segment halves -->
+              <line x1="186" y1="76" x2="198" y2="68" stroke="#dc2626" stroke-width="2.2"/>
+              <line x1="234" y1="148" x2="246" y2="140" stroke="#dc2626" stroke-width="2.2"/>
+
+              <!-- Points -->
+              <circle cx="168" cy="36" r="4.5" fill="#0f172a"/>
+              <text x="176" y="34" font-size="12" font-weight="800" fill="#0f172a">(5, 8)</text>
+
+              <circle cx="264" cy="180" r="4.5" fill="#0f172a"/>
+              <text x="272" y="185" font-size="12" font-weight="800" fill="#0f172a">(9, 2)</text>
+
+              <circle cx="216" cy="108" r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+              <text x="234" y="102" font-size="12" font-weight="800" fill="#b45309">M(7, 5)</text>
+
+              <!-- Intercept markers -->
+              <circle cx="48" cy="220" r="3" fill="#0284c7"/>
+              <text x="54" y="216" font-size="10" font-weight="600" fill="#475569">(0, ⅓)</text>
+              <circle cx="36" cy="228" r="3" fill="#0284c7"/>
+              <text x="14" y="243" font-size="10" font-weight="600" fill="#475569">(−½, 0)</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 2: WORKED EXAMPLE WITH LINE-BY-LINE REVEAL (DOCUMENT 01)        -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-1">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <!-- Slide Title -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-sky-600/10 text-sky-700 border border-sky-600/20 text-xs font-bold uppercase tracking-wider mb-1.5">
+            Guided Class Example • Document 01
+          </span>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Worked Example: Line-by-Line Solution
+          </h1>
+        </div>
+
+        <!-- Interactive Reveal Controls -->
+        <div class="flex flex-wrap items-center gap-2.5 bg-white p-2 rounded-xl shadow-sm border border-slate-200">
+          <button id="revealNextBtn" onclick="revealNextExampleLine()"
+            class="bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-bold text-sm px-4 py-2 rounded-lg shadow-sm transition flex items-center gap-2 cursor-pointer">
+            <span>Reveal Next Line</span>
+            <span id="revealProgressBadge" class="bg-sky-800 text-sky-100 text-xs px-2 py-0.5 rounded-full mono-font">0 / 7</span>
+          </button>
+          <button onclick="revealAllExampleLines()"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm px-3.5 py-2 rounded-lg transition cursor-pointer">
+            Reveal All
+          </button>
+          <button onclick="resetExampleLines()"
+            class="bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 font-semibold text-sm px-3.5 py-2 rounded-lg transition cursor-pointer">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left: Question Statement -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="inline-block px-3 py-1 rounded-md bg-slate-900 text-white text-xs font-bold uppercase tracking-wider mb-4">
+              Example Problem
+            </div>
+            <p class="text-lg sm:text-xl font-semibold text-slate-900 mb-6">
+              Consider the points $A(4, 2)$ and $B(8, 8)$.
+            </p>
+
+            <div class="space-y-5 text-base sm:text-lg text-slate-800">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-sky-700">(a)</span> Find the coordinates of $C$, the mid-point of $AB$.
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div><span class="font-bold text-sky-700">(b) (i)</span> Find the gradient of $AB$.</div>
+                <div><span class="font-bold text-sky-700">(ii)</span> Hence, write down the gradient of the straight line perpendicular to $AB$.</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-sky-700">(c)</span> Find the equation of the perpendicular bisector of $AB$, giving the answer in slope-intercept form.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-200 text-xs text-slate-500 flex items-center gap-2">
+            <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Tip: Click <strong>Reveal Next Line</strong> to walk students through each algebraic step one line at a time.</span>
+          </div>
+        </div>
+
+        <!-- Right: Step-by-Step Line-by-Line Solution Panel -->
+        <div class="lg:col-span-7 bg-slate-900 text-slate-100 rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800 flex flex-col">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-5">
+            <h2 class="text-lg font-bold text-amber-400 uppercase tracking-wider">Worked Solution</h2>
+            <span class="text-xs text-slate-400">Uncover line by line</span>
+          </div>
+
+          <div id="exampleLinesContainer" class="flex-1 flex flex-col justify-start">
+            <!-- Line 1 -->
+            <div class="reveal-line bg-slate-800/90 border-slate-700 rounded-xl px-4 text-base sm:text-lg">
+              <span class="font-bold text-sky-400 mr-2">(a)</span>
+              Coordinates of $C = \left(\dfrac{4 + 8}{2},\; \dfrac{2 + 8}{2}\right)$
+            </div>
+
+            <!-- Line 2 -->
+            <div class="reveal-line bg-slate-800/90 border-slate-700 rounded-xl px-4 text-base sm:text-lg">
+              <span class="font-bold text-sky-400 mr-2">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+              $C = \mathbf{(6, 5)}$
+            </div>
+
+            <!-- Line 3 -->
+            <div class="reveal-line bg-slate-800/90 border-slate-700 rounded-xl px-4 text-base sm:text-lg">
+              <span class="font-bold text-sky-400 mr-2">(b)(i)</span>
+              Gradient of $AB = \dfrac{8 - 2}{8 - 4} = \dfrac{6}{4} = \mathbf{\dfrac{3}{2}}$
+            </div>
+
+            <!-- Line 4 -->
+            <div class="reveal-line bg-slate-800/90 border-slate-700 rounded-xl px-4 text-base sm:text-lg">
+              <span class="font-bold text-sky-400 mr-2">(b)(ii)</span>
+              Gradient of perpendicular line $m_{\perp} = \mathbf{-\dfrac{2}{3}}$
+            </div>
+
+            <!-- Line 5 -->
+            <div class="reveal-line bg-slate-800/90 border-slate-700 rounded-xl px-4 text-base sm:text-lg">
+              <span class="font-bold text-sky-400 mr-2">(c)</span>
+              Using $y - y_1 = m(x - x_1)$ with $C(6, 5)$ and $m = -\dfrac{2}{3}$: $\quad y - 5 = -\dfrac{2}{3}(x - 6)$
+            </div>
+
+            <!-- Line 6 -->
+            <div class="reveal-line bg-slate-800/90 border-slate-700 rounded-xl px-4 text-base sm:text-lg">
+              <span class="font-bold text-sky-400 mr-2">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+              $y - 5 = -\dfrac{2}{3}x + 4$
+            </div>
+
+            <!-- Line 7 -->
+            <div class="reveal-line bg-emerald-950/80 border-emerald-500/50 rounded-xl px-4 text-lg sm:text-xl text-emerald-300 font-bold">
+              <span class="font-bold text-emerald-400 mr-2">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+              $y = -\dfrac{2}{3}x + 9$
+            </div>
+          </div>
+
+          <div id="examplePlaceholderHint" class="my-auto text-center py-12 text-slate-500">
+            <p class="text-base font-medium">Solution lines are currently hidden.</p>
+            <p class="text-sm mt-1">Click <span class="text-sky-400 font-semibold">Reveal Next Line</span> above to start.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 3: PRACTICE QUESTION 1 (EXERCISE 33 Q1)                         -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-2">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-600/10 text-indigo-700 border border-indigo-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+            Student Practice Set • (1 of 4)
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Practice Question 1: Vertical Line Segment
+          </h1>
+        </div>
+
+        <!-- Collapse Whiteboard / Show Worked Solution Toggle -->
+        <button id="toggleBtn-p1" onclick="togglePracticeBoard('p1')"
+          class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          <span>Collapse Whiteboard &amp; Show Worked Solution</span>
+        </button>
+      </div>
+
+      <!-- Main Split Container -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+        <!-- Question Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Question 1</div>
+            <p class="text-lg font-semibold text-slate-900 mb-5">
+              Consider the points $A(0, 6)$ and $B(0, 24)$.
+            </p>
+            <div class="space-y-4 text-base text-slate-800">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-indigo-700">(a)</span> Find the coordinates of $C$, the mid-point of $AB$.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-indigo-700">(b)</span> Write down the gradient of the straight line perpendicular to $AB$.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-indigo-700">(c)</span> Write down the equation of the perpendicular bisector of $AB$.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-indigo-700">(d)</span> State the geometric relationship between $A$, $B$ and $D$, where $D$ is a point on the perpendicular bisector of $AB$.
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            Hint: Notice that both $A$ and $B$ have $x$-coordinate $0$. Points $A(0,6)$ and $B(0,24)$ are pre-plotted on the grid.
+          </div>
+        </div>
+
+        <!-- Right Panel: Collapsible Whiteboard OR Worked Solution -->
+        <div class="lg:col-span-7 flex flex-col">
+          <!-- Collapsible Whiteboard (Starts Open, with pre-plotted A(0,6) and B(0,24) grid) -->
+          <div id="wbPanel-p1" class="bg-white rounded-2xl shadow-md border border-slate-200 flex-1 flex flex-col overflow-hidden min-h-[420px]">
+            <div class="bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Interactive Scratchpad (Points A &amp; B Marked)</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setPracticeTool('p1', 'pen', '#1d4ed8')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Blue</button>
+                <button onclick="setPracticeTool('p1', 'pen', '#0f172a')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-950 border border-white/50"></span>Black</button>
+                <button onclick="setPracticeTool('p1', 'pen', '#15803d')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>Green</button>
+                <button onclick="setPracticeTool('p1', 'pen', '#dc2626')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Red</button>
+                <button onclick="setPracticeTool('p1', 'eraser', '#ffffff')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Eraser</button>
+                <button onclick="clearPracticeCanvas('p1')" class="px-2.5 py-1 rounded bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 text-xs font-semibold">Clear</button>
+              </div>
+            </div>
+            <div class="flex-1 relative w-full h-full bg-white">
+              <!-- Underlay SVG showing coordinate grid with A(0, 6) and B(0, 24) pre-marked -->
+              <svg viewBox="0 0 420 340" class="absolute inset-0 w-full h-full pointer-events-none select-none" preserveAspectRatio="xMinYMid meet">
+                <!-- Subtle grid lines (Origin at x=75, y=300; y-scale: 10px per 1 unit -> y=6 at 240, y=24 at 60) -->
+                <g stroke="#e2e8f0" stroke-width="1">
+                  <line x1="75" y1="20" x2="75" y2="310"/><line x1="115" y1="20" x2="115" y2="310"/>
+                  <line x1="155" y1="20" x2="155" y2="310"/><line x1="195" y1="20" x2="195" y2="310"/>
+                  <line x1="235" y1="20" x2="235" y2="310"/>
+                  <line x1="55" y1="300" x2="255" y2="300"/><line x1="55" y1="240" x2="255" y2="240"/>
+                  <line x1="55" y1="180" x2="255" y2="180"/><line x1="55" y1="150" x2="255" y2="150"/>
+                  <line x1="55" y1="120" x2="255" y2="120"/><line x1="55" y1="60" x2="255" y2="60"/>
+                </g>
+                <!-- Axes -->
+                <g stroke="#334155" stroke-width="1.8">
+                  <line x1="75" y1="312" x2="75" y2="16"/>
+                  <polygon points="75,11 71,19 79,19" fill="#334155" stroke="none"/>
+                  <line x1="50" y1="300" x2="260" y2="300"/>
+                  <polygon points="265,300 257,296 257,304" fill="#334155" stroke="none"/>
+                </g>
+                <text x="61" y="18" font-size="12" font-style="italic" font-weight="800" fill="#334155">y</text>
+                <text x="260" y="292" font-size="12" font-style="italic" font-weight="800" fill="#334155">x</text>
+                <text x="60" y="314" font-size="11" font-weight="600" fill="#64748b">0</text>
+
+                <!-- Highlighted Segment AB along y-axis -->
+                <line x1="75" y1="240" x2="75" y2="60" stroke="#0284c7" stroke-width="3.2"/>
+
+                <!-- Pre-plotted Point A(0, 6) -->
+                <circle cx="75" cy="240" r="5.5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+                <text x="85" y="244" font-size="13" font-weight="800" fill="#0369a1">A(0, 6)</text>
+
+                <!-- Pre-plotted Point B(0, 24) -->
+                <circle cx="75" cy="60" r="5.5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+                <text x="85" y="64" font-size="13" font-weight="800" fill="#0369a1">B(0, 24)</text>
+              </svg>
+              <!-- Transparent drawing canvas layered directly over the grid -->
+              <canvas id="canvas-p1" class="relative z-10 w-full h-full block touch-none cursor-crosshair bg-transparent"></canvas>
+            </div>
+          </div>
+
+          <!-- Worked Solution (Appears when Whiteboard is Collapsed) -->
+          <div id="solPanel-p1" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800 flex-1 flex flex-col justify-center">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-5">
+              <h2 class="text-lg font-bold text-emerald-400 uppercase tracking-wider">Worked Solution — Question 1</h2>
+              <span class="text-xs bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-md font-semibold">Complete Steps</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              <div class="md:col-span-8 space-y-3.5 text-base">
+                <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+                  <span class="font-bold text-sky-400">(a) Midpoint $C$:</span><br>
+                  $$C = \left(\frac{0 + 0}{2},\; \frac{6 + 24}{2}\right) = \mathbf{(0, 15)}$$
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+                  <span class="font-bold text-sky-400">(b) Perpendicular Gradient:</span><br>
+                  Since $A(0,6)$ and $B(0,24)$ lie on the vertical line $x = 0$, any perpendicular line is horizontal with gradient $\mathbf{0}$.
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+                  <span class="font-bold text-sky-400">(c) Equation of Perpendicular Bisector:</span><br>
+                  A horizontal line passing through $C(0, 15)$ has equation $\mathbf{y = 15}$.
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-200">
+                  <span class="font-bold text-emerald-400">(d) Geometric Relationship:</span><br>
+                  Point $D$ is <strong>equidistant</strong> from $A$ and $B$ ($AD = BD$), so $\triangle ABD$ is an <strong>isosceles triangle</strong>.
+                </div>
+              </div>
+              <!-- Worked Solution Diagram with A(0,6), B(0,24), C(0,15), and y = 15 -->
+              <div class="md:col-span-4 flex justify-center">
+                <svg viewBox="0 0 220 290" class="w-full max-w-[210px] h-auto rounded-xl bg-slate-800 border border-slate-700">
+                  <g stroke="#94a3b8" stroke-width="1.6">
+                    <line x1="55" y1="265" x2="55" y2="18"/>
+                    <line x1="25" y1="250" x2="200" y2="250"/>
+                  </g>
+                  <text x="43" y="22" font-size="11" font-style="italic" font-weight="700" fill="#cbd5e1">y</text>
+                  <text x="194" y="242" font-size="11" font-style="italic" font-weight="700" fill="#cbd5e1">x</text>
+                  <!-- Segment AB -->
+                  <line x1="55" y1="205" x2="55" y2="45" stroke="#38bdf8" stroke-width="3.2"/>
+                  <!-- Horizontal Perpendicular Bisector y = 15 -->
+                  <line x1="22" y1="125" x2="195" y2="125" stroke="#fbbf24" stroke-width="2.5"/>
+                  <polyline points="55,113 67,113 67,125" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
+                  <text x="115" y="117" font-size="11.5" font-weight="800" fill="#fbbf24">y = 15</text>
+                  <!-- Points A, B, C -->
+                  <circle cx="55" cy="205" r="4.5" fill="#38bdf8"/>
+                  <text x="64" y="209" font-size="11.5" font-weight="700" fill="#f8fafc">A(0, 6)</text>
+                  <circle cx="55" cy="45" r="4.5" fill="#38bdf8"/>
+                  <text x="64" y="49" font-size="11.5" font-weight="700" fill="#f8fafc">B(0, 24)</text>
+                  <circle cx="55" cy="125" r="4.5" fill="#34d399"/>
+                  <text x="64" y="142" font-size="11.5" font-weight="800" fill="#34d399">C(0, 15)</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 4: PRACTICE QUESTION 2 (EXERCISE 33 Q2)                         -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-3">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-600/10 text-indigo-700 border border-indigo-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+            Student Practice Set • (2 of 4)
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Practice Question 2: Line Intercepts
+          </h1>
+        </div>
+
+        <button id="toggleBtn-p2" onclick="togglePracticeBoard('p2')"
+          class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          <span>Collapse Whiteboard &amp; Show Worked Solution</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+        <!-- Question Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Question 2</div>
+            <p class="text-lg font-semibold text-slate-900 mb-5">
+              Consider the straight line $x + 2y = 100$, with the $x$-intercept and the $y$-intercept at $A$ and $B$ respectively.
+            </p>
+            <div class="space-y-4 text-base text-slate-800">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div><span class="font-bold text-indigo-700">(a) (i)</span> Write down the coordinates of $A$.</div>
+                <div><span class="font-bold text-indigo-700">&nbsp;&nbsp;&nbsp;&nbsp;(ii)</span> Write down the coordinates of $B$.</div>
+                <div><span class="font-bold text-indigo-700">&nbsp;&nbsp;&nbsp;&nbsp;(iii)</span> Hence, find the coordinates of $C$, the mid-point of $AB$.</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-indigo-700">(b)</span> The gradient of $AB$ is $-0.5$. Write down the gradient of the straight line perpendicular to $AB$.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-indigo-700">(c)</span> Find the equation of the perpendicular bisector of $AB$, giving the answer in slope-intercept form.
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            Hint: Set $y = 0$ for the $x$-intercept and $x = 0$ for the $y$-intercept.
+          </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="lg:col-span-7 flex flex-col">
+          <div id="wbPanel-p2" class="bg-white rounded-2xl shadow-md border border-slate-200 flex-1 flex flex-col overflow-hidden min-h-[420px]">
+            <div class="bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Interactive Scratchpad</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setPracticeTool('p2', 'pen', '#1d4ed8')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Blue</button>
+                <button onclick="setPracticeTool('p2', 'pen', '#0f172a')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-950 border border-white/50"></span>Black</button>
+                <button onclick="setPracticeTool('p2', 'pen', '#15803d')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>Green</button>
+                <button onclick="setPracticeTool('p2', 'pen', '#dc2626')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Red</button>
+                <button onclick="setPracticeTool('p2', 'eraser', '#ffffff')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Eraser</button>
+                <button onclick="clearPracticeCanvas('p2')" class="px-2.5 py-1 rounded bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 text-xs font-semibold">Clear</button>
+              </div>
+            </div>
+            <div class="flex-1 relative w-full h-full">
+              <canvas id="canvas-p2" class="wb-canvas-plain w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <div id="solPanel-p2" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800 flex-1 flex flex-col justify-center">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-5">
+              <h2 class="text-lg font-bold text-emerald-400 uppercase tracking-wider">Worked Solution — Question 2</h2>
+              <span class="text-xs bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-md font-semibold">Complete Steps</span>
+            </div>
+            <div class="space-y-4 text-base sm:text-lg">
+              <div class="p-4 rounded-xl bg-slate-800/80 border border-slate-700">
+                <span class="font-bold text-sky-400">(a) Intercepts &amp; Midpoint:</span><br>
+                (i) When $y = 0 \implies x = 100 \implies \mathbf{A(100, 0)}$<br>
+                (ii) When $x = 0 \implies 2y = 100 \implies \mathbf{B(0, 50)}$<br>
+                (iii) $C = \left(\dfrac{100 + 0}{2},\; \dfrac{0 + 50}{2}\right) = \mathbf{(50, 25)}$
+              </div>
+              <div class="p-4 rounded-xl bg-slate-800/80 border border-slate-700">
+                <span class="font-bold text-sky-400">(b) Perpendicular Gradient:</span><br>
+                $$m_{\perp} = -\frac{1}{-0.5} = \mathbf{2}$$
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-200">
+                <span class="font-bold text-emerald-400">(c) Equation of Perpendicular Bisector:</span><br>
+                $$y - 25 = 2(x - 50)$$
+                $$y - 25 = 2x - 100 \implies \mathbf{y = 2x - 75}$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 5: PRACTICE QUESTION 3 (EXERCISE 33 Q3)                         -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-4">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-600/10 text-indigo-700 border border-indigo-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+            Student Practice Set • (3 of 4)
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Practice Question 3: Working Backwards from the Bisector
+          </h1>
+        </div>
+
+        <button id="toggleBtn-p3" onclick="togglePracticeBoard('p3')"
+          class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          <span>Collapse Whiteboard &amp; Show Worked Solution</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+        <!-- Question Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Question 3</div>
+            <p class="text-lg font-semibold text-slate-900 mb-5">
+              The equation of the perpendicular bisector of two points $A$ and $B$ is $y = -\dfrac{4}{3}x + 35$, where the coordinates of $B$ are $(12, -6)$.
+            </p>
+            <div class="space-y-4 text-base text-slate-800">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div><span class="font-bold text-indigo-700">(a) (i)</span> Write down the gradient of $AB$.</div>
+                <div><span class="font-bold text-indigo-700">&nbsp;&nbsp;&nbsp;&nbsp;(ii)</span> Hence, find the equation of $AB$, giving the answer in slope-intercept form.</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-indigo-700">(b)</span> Find the coordinates of the point of intersection of $AB$ and the perpendicular bisector of $AB$.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-indigo-700">(c)</span> Find the coordinates of $A$.
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            Hint: The intersection of $AB$ and its perpendicular bisector is the midpoint $M$ of $AB$.
+          </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="lg:col-span-7 flex flex-col">
+          <div id="wbPanel-p3" class="bg-white rounded-2xl shadow-md border border-slate-200 flex-1 flex flex-col overflow-hidden min-h-[420px]">
+            <div class="bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Interactive Scratchpad</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setPracticeTool('p3', 'pen', '#1d4ed8')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Blue</button>
+                <button onclick="setPracticeTool('p3', 'pen', '#0f172a')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-950 border border-white/50"></span>Black</button>
+                <button onclick="setPracticeTool('p3', 'pen', '#15803d')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>Green</button>
+                <button onclick="setPracticeTool('p3', 'pen', '#dc2626')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Red</button>
+                <button onclick="setPracticeTool('p3', 'eraser', '#ffffff')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Eraser</button>
+                <button onclick="clearPracticeCanvas('p3')" class="px-2.5 py-1 rounded bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 text-xs font-semibold">Clear</button>
+              </div>
+            </div>
+            <div class="flex-1 relative w-full h-full">
+              <canvas id="canvas-p3" class="wb-canvas-plain w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <div id="solPanel-p3" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800 flex-1 flex flex-col justify-center">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-5">
+              <h2 class="text-lg font-bold text-emerald-400 uppercase tracking-wider">Worked Solution — Question 3</h2>
+              <span class="text-xs bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-md font-semibold">Complete Steps</span>
+            </div>
+            <div class="space-y-4 text-base">
+              <div class="p-4 rounded-xl bg-slate-800/80 border border-slate-700">
+                <span class="font-bold text-sky-400">(a) Gradient &amp; Equation of $AB$:</span><br>
+                (i) $m_{AB} = \mathbf{\dfrac{3}{4}}$<br>
+                (ii) Using $B(12, -6)$: $\quad y - (-6) = \dfrac{3}{4}(x - 12) \implies y + 6 = \dfrac{3}{4}x - 9 \implies \mathbf{y = \dfrac{3}{4}x - 15}$
+              </div>
+              <div class="p-4 rounded-xl bg-slate-800/80 border border-slate-700">
+                <span class="font-bold text-sky-400">(b) Point of Intersection (Midpoint $M$):</span><br>
+                $$\frac{3}{4}x - 15 = -\frac{4}{3}x + 35 \implies \left(\frac{3}{4} + \frac{4}{3}\right)x = 50 \implies \frac{25}{12}x = 50 \implies x = 24$$
+                $$y = \frac{3}{4}(24) - 15 = 18 - 15 = 3 \implies \mathbf{M(24, 3)}$$
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-200">
+                <span class="font-bold text-emerald-400">(c) Coordinates of $A$:</span><br>
+                $$\left(\frac{x_A + 12}{2},\; \frac{y_A - 6}{2}\right) = (24, 3) \implies x_A + 12 = 48 \Rightarrow x_A = 36, \quad y_A - 6 = 6 \Rightarrow y_A = 12$$
+                $$\mathbf{A(36, 12)}$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 6: PRACTICE QUESTION 4 (EXERCISE 33 Q4)                         -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-5">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-600/10 text-indigo-700 border border-indigo-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+            Student Practice Set • (4 of 4)
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Practice Question 4: Bisector Properties &amp; Distance
+          </h1>
+        </div>
+
+        <button id="toggleBtn-p4" onclick="togglePracticeBoard('p4')"
+          class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          <span>Collapse Whiteboard &amp; Show Worked Solution</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+        <!-- Question Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Question 4</div>
+            <p class="text-base sm:text-lg font-semibold text-slate-900 mb-4">
+              The equation of $L$, the perpendicular bisector of two points $A$ and $B$, has gradient $-\dfrac{3}{4}$, where the coordinates of $A$ are $(0, 20)$.
+            </p>
+            <div class="space-y-3.5 text-sm sm:text-base text-slate-800">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div><span class="font-bold text-indigo-700">(a) (i)</span> Write down the gradient of $AB$.</div>
+                <div><span class="font-bold text-indigo-700">&nbsp;&nbsp;&nbsp;&nbsp;(ii)</span> Hence, find the equation of $AB$, giving the answer in slope-intercept form.</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-indigo-700">(b)</span> Let $b$ be the $x$-coordinate of $B$, where $b$ is a positive constant. Write down the $y$-coordinate of $B$ in terms of $b$.
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <p class="font-medium text-slate-900">The point $C(25, 20)$ lies on $L$.</p>
+                <div><span class="font-bold text-indigo-700">(c) (i)</span> Write down the length of $AC$.</div>
+                <div><span class="font-bold text-indigo-700">&nbsp;&nbsp;&nbsp;&nbsp;(ii)</span> Hence, find the value of $b$.</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            Hint: Because $C$ lies on the perpendicular bisector of $AB$, $BC = AC$.
+          </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="lg:col-span-7 flex flex-col">
+          <div id="wbPanel-p4" class="bg-white rounded-2xl shadow-md border border-slate-200 flex-1 flex flex-col overflow-hidden min-h-[420px]">
+            <div class="bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Interactive Scratchpad</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setPracticeTool('p4', 'pen', '#1d4ed8')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Blue</button>
+                <button onclick="setPracticeTool('p4', 'pen', '#0f172a')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-950 border border-white/50"></span>Black</button>
+                <button onclick="setPracticeTool('p4', 'pen', '#15803d')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>Green</button>
+                <button onclick="setPracticeTool('p4', 'pen', '#dc2626')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Red</button>
+                <button onclick="setPracticeTool('p4', 'eraser', '#ffffff')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Eraser</button>
+                <button onclick="clearPracticeCanvas('p4')" class="px-2.5 py-1 rounded bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 text-xs font-semibold">Clear</button>
+              </div>
+            </div>
+            <div class="flex-1 relative w-full h-full">
+              <canvas id="canvas-p4" class="wb-canvas-plain w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <div id="solPanel-p4" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800 flex-1 flex flex-col justify-center">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+              <h2 class="text-lg font-bold text-emerald-400 uppercase tracking-wider">Worked Solution — Question 4</h2>
+              <span class="text-xs bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-md font-semibold">Complete Steps</span>
+            </div>
+            <div class="space-y-3.5 text-sm sm:text-base">
+              <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+                <span class="font-bold text-sky-400">(a) Gradient &amp; Equation of $AB$:</span><br>
+                (i) $m_{AB} = \mathbf{\dfrac{4}{3}}$ $\quad$ (ii) Since $A(0, 20)$ is the $y$-intercept: $\mathbf{y = \dfrac{4}{3}x + 20}$
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+                <span class="font-bold text-sky-400">(b) $y$-coordinate of $B$:</span><br>
+                Substitute $x = b$ into line $AB$: $\quad \mathbf{y_B = \dfrac{4}{3}b + 20}$
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-200">
+                <span class="font-bold text-emerald-400">(c) Length $AC$ &amp; Value of $b$:</span><br>
+                (i) $A(0, 20)$ and $C(25, 20)$ share $y = 20 \implies AC = 25 - 0 = \mathbf{25}$.<br>
+                (ii) Since $C$ lies on perpendicular bisector $L$, $BC = AC = 25$:
+                $$(b - 25)^2 + \left(\frac{4}{3}b + 20 - 20\right)^2 = 25^2 \implies b^2 - 50b + 625 + \frac{16}{9}b^2 = 625$$
+                $$\frac{25}{9}b^2 - 50b = 0 \implies b\left(\frac{25}{9}b - 50\right) = 0 \implies \mathbf{b = 18} \quad (\text{since } b &gt; 0)$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 7: HOMEWORK QUESTIONS Q1 & Q2 (DOCUMENT 02) + DOCX DOWNLOAD     -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-6">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <!-- Header + DOCX Download Button -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-800 border border-amber-500/30 text-xs font-bold uppercase tracking-wider mb-1">
+            Independent Practice
+          </span>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">
+            Homework Assignment
+          </h1>
+        </div>
+
+        <button onclick="downloadHomeworkDocx()"
+          class="bg-blue-700 hover:bg-blue-600 active:bg-blue-800 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-lg shadow-blue-700/20 transition flex items-center gap-2.5 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>Download Homework (.docx)</span>
+        </button>
+      </div>
+
+      <!-- Two Homework Cards Side-by-Side -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <!-- Homework Q1 Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+              <span class="text-sm font-extrabold uppercase tracking-wider text-sky-700">Homework • Q1</span>
+              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">[7 marks]</span>
+            </div>
+
+            <p class="text-base sm:text-lg text-slate-900 font-medium mb-4">
+              The points $A(2, 1)$ and $B(6, 3)$ are shown in the diagram below. Let $L$ be the perpendicular bisector of the line segment $[AB]$.
+            </p>
+
+            <!-- Clean SVG Coordinate Grid for Q1 -->
+            <div class="my-4 flex justify-center">
+              <svg viewBox="0 0 360 310" class="w-full max-w-[340px] h-auto rounded-xl border border-slate-200 bg-slate-50">
+                <!-- Grid: Origin (0,0) at x=50, y=270; 1 unit = 28px (x: -1..9, y: -1..9) -->
+                <g stroke="#cbd5e1" stroke-width="0.9">
+                  <!-- Vertical lines x = -1 to 9 -->
+                  <line x1="22" y1="15" x2="22" y2="295"/><line x1="50" y1="15" x2="50" y2="295"/>
+                  <line x1="78" y1="15" x2="78" y2="295"/><line x1="106" y1="15" x2="106" y2="295"/>
+                  <line x1="134" y1="15" x2="134" y2="295"/><line x1="162" y1="15" x2="162" y2="295"/>
+                  <line x1="190" y1="15" x2="190" y2="295"/><line x1="218" y1="15" x2="218" y2="295"/>
+                  <line x1="246" y1="15" x2="246" y2="295"/><line x1="274" y1="15" x2="274" y2="295"/>
+                  <line x1="302" y1="15" x2="302" y2="295"/>
+                  <!-- Horizontal lines y = -1 to 9 -->
+                  <line x1="20" y1="298" x2="320" y2="298"/><line x1="20" y1="270" x2="320" y2="270"/>
+                  <line x1="20" y1="242" x2="320" y2="242"/><line x1="20" y1="214" x2="320" y2="214"/>
+                  <line x1="20" y1="186" x2="320" y2="186"/><line x1="20" y1="158" x2="320" y2="158"/>
+                  <line x1="20" y1="130" x2="320" y2="130"/><line x1="20" y1="102" x2="320" y2="102"/>
+                  <line x1="20" y1="74" x2="320" y2="74"/><line x1="20" y1="46" x2="320" y2="46"/>
+                  <line x1="20" y1="18" x2="320" y2="18"/>
+                </g>
+                <!-- Axes -->
+                <g stroke="#0f172a" stroke-width="1.8">
+                  <line x1="50" y1="302" x2="50" y2="12"/>
+                  <polygon points="50,8 46,16 54,16" fill="#0f172a" stroke="none"/>
+                  <line x1="15" y1="270" x2="332" y2="270"/>
+                  <polygon points="336,270 328,266 328,274" fill="#0f172a" stroke="none"/>
+                </g>
+                <!-- Labels -->
+                <g font-size="11" fill="#334155" font-family="Inter, sans-serif">
+                  <text x="36" y="16" font-weight="700" font-style="italic">y</text>
+                  <text x="334" y="262" font-weight="700" font-style="italic">x</text>
+                  <text x="75" y="284">1</text><text x="103" y="284">2</text><text x="131" y="284">3</text>
+                  <text x="159" y="284">4</text><text x="187" y="284">5</text><text x="215" y="284">6</text>
+                  <text x="243" y="284">7</text><text x="271" y="284">8</text><text x="299" y="284">9</text>
+                  <text x="37" y="246">1</text><text x="37" y="218">2</text><text x="37" y="190">3</text>
+                  <text x="37" y="162">4</text><text x="37" y="134">5</text><text x="37" y="106">6</text>
+                  <text x="37" y="78">7</text><text x="37" y="50">8</text><text x="37" y="22">9</text>
+                </g>
+                <!-- Points A(2,1) -> (106, 242) and B(6,3) -> (218, 186) -->
+                <circle cx="106" cy="242" r="5" fill="#0284c7"/>
+                <text x="112" y="255" font-size="12" font-weight="700" fill="#0f172a">A(2, 1)</text>
+                <circle cx="218" cy="186" r="5" fill="#0284c7"/>
+                <text x="224" y="182" font-size="12" font-weight="700" fill="#0f172a">B(6, 3)</text>
+              </svg>
+            </div>
+
+            <div class="space-y-2.5 text-base text-slate-800 mt-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-sky-700">(a)</span> Find the equation of $L$.
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-sky-700">(b)</span> Write down the $y$-intercept of $L$ and draw an accurate line for $L$ on the diagram above.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Homework Q2 Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+              <span class="text-sm font-extrabold uppercase tracking-wider text-sky-700">Homework • Q2</span>
+              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">[10 marks]</span>
+            </div>
+
+            <p class="text-base sm:text-lg text-slate-900 font-medium mb-5">
+              Consider the points $A(-2, 5)$ and $B(4, 9)$.
+            </p>
+
+            <div class="space-y-3.5 text-base text-slate-800">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-sky-700">(a)</span> Find the gradient of the line $L$ passing through $A$ and $B$.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-sky-700">(b)</span> Find the coordinates of the midpoint $M$ between $A$ and $B$.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-sky-700">(c)</span> Find the equation of the line which is perpendicular to $L$ and passes through the point $M$ (i.e. the perpendicular bisector of the line segment $[AB]$).
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-sky-700">(d)</span> Find the distance between the points $A$ and $B$.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-sky-700">(e)</span> Write down the distance between $M$ and $B$, in the form $\sqrt{a}$, where $a \in \mathbb{Z}$.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            Click <strong>Download Homework (.docx)</strong> at the top right for a printable Word worksheet with working boxes.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 8: OPTIONAL INVESTIGATION (DOCUMENT 8) + PDF DOWNLOAD           -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-7">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col">
+      <!-- Header + Action Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-600/10 text-emerald-800 border border-emerald-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+            Optional Extension • Document 8
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Investigation: Planning a New Train Station
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="downloadInvestigationPdf()"
+            class="bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-rose-600/20 transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span>Download Investigation (.docx)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scenario Banner Above -->
+      <div class="bg-white border-l-4 border-sky-600 rounded-xl p-4 shadow-sm border border-slate-200 mb-4">
+        <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+          <strong class="text-slate-900">Scenario:</strong> Two towns, $C$ and $D$, are to be serviced by a new railroad. Town $C$ has coordinates $(2, 10)$, town $D$ has coordinates $(10, 14)$, and the new railroad line $L$ has equation $y = 2x + 3$.
+        </p>
+      </div>
+
+      <!-- Passcode-Protected Teacher Solutions Panel -->
+      <div id="invPasscodeBox" class="bg-slate-900 text-slate-100 rounded-xl p-4 shadow-md border border-slate-800 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-amber-400">Teacher Solutions Locked</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              To unlock the Teacher Solutions, take a photo of your completed written work on your smartphone and email it to
+              <a href="mailto:r.stevenson@bis-school.com" class="text-sky-400 underline hover:text-sky-300 font-semibold">r.stevenson@bis-school.com</a>
+              to receive the 4-digit access code.
+            </p>
+            <p id="invPasscodeError" class="hidden text-xs font-semibold text-rose-400 mt-1.5">
+              Incorrect 4-digit access code. Please check your email from r.stevenson@bis-school.com and try again.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <input id="invPasscodeInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit code"
+            aria-label="Enter 4-digit access code"
+            onkeydown="if(event.key === 'Enter') unlockInvestigationSolutions()"
+            class="w-32 bg-slate-800 text-white placeholder-slate-400 text-center tracking-widest mono-font font-bold text-sm px-3 py-2 rounded-lg border border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400"/>
+          <button onclick="unlockInvestigationSolutions()"
+            class="bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition cursor-pointer">
+            Unlock Solutions
+          </button>
+        </div>
+      </div>
+
+      <!-- Unlocked Status Banner (Hidden until code 2705 is entered) -->
+      <div id="invUnlockedBanner" class="hidden bg-emerald-950 text-emerald-100 rounded-xl px-4 py-3 border border-emerald-500/40 mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-sm font-semibold">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span>Teacher Solutions Unlocked — Worked answers and full solution diagram are now displayed below.</span>
+        </div>
+        <button onclick="lockInvestigationSolutions()"
+          class="text-xs font-bold bg-emerald-900 hover:bg-emerald-800 text-emerald-200 px-3 py-1.5 rounded-lg border border-emerald-600/40 transition cursor-pointer">
+          Lock Solutions
+        </button>
+      </div>
+
+      <!-- Two-Column Body: Large Graph on Left, Questions 1-9 on Right -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-start">
+        <!-- Left (5 cols): Large Coordinate Grid -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200 flex flex-col items-center">
+          <svg id="investigationSvg" viewBox="0 0 460 390" class="w-full h-auto rounded-lg border border-slate-300 bg-[#fcfaf0]">
+            <!-- Grid: Origin (0,0) at x=55, y=345; 1 x-unit = 33px; 1 y-unit = 15.5px -->
+            <g stroke="#d6d3c9" stroke-width="1">
+              <line x1="55" y1="25" x2="55" y2="345"/><line x1="88" y1="25" x2="88" y2="345"/>
+              <line x1="121" y1="25" x2="121" y2="345"/><line x1="154" y1="25" x2="154" y2="345"/>
+              <line x1="187" y1="25" x2="187" y2="345"/><line x1="220" y1="25" x2="220" y2="345"/>
+              <line x1="253" y1="25" x2="253" y2="345"/><line x1="286" y1="25" x2="286" y2="345"/>
+              <line x1="319" y1="25" x2="319" y2="345"/><line x1="352" y1="25" x2="352" y2="345"/>
+              <line x1="385" y1="25" x2="385" y2="345"/><line x1="418" y1="25" x2="418" y2="345"/>
+              <line x1="40" y1="345" x2="425" y2="345"/><line x1="40" y1="314" x2="425" y2="314"/>
+              <line x1="40" y1="283" x2="425" y2="283"/><line x1="40" y1="252" x2="425" y2="252"/>
+              <line x1="40" y1="221" x2="425" y2="221"/><line x1="40" y1="190" x2="425" y2="190"/>
+              <line x1="40" y1="159" x2="425" y2="159"/><line x1="40" y1="128" x2="425" y2="128"/>
+              <line x1="40" y1="97" x2="425" y2="97"/><line x1="40" y1="66" x2="425" y2="66"/>
+              <line x1="40" y1="35" x2="425" y2="35"/>
+            </g>
+            <!-- Axes -->
+            <g stroke="#1e293b" stroke-width="1.6">
+              <line x1="55" y1="360" x2="55" y2="18"/>
+              <polygon points="55,14 51,22 59,22" fill="#1e293b" stroke="none"/>
+              <line x1="38" y1="345" x2="434" y2="345"/>
+              <polygon points="438,345 430,341 430,349" fill="#1e293b" stroke="none"/>
+            </g>
+            <!-- Axis Labels -->
+            <g font-family="Inter, Arial, sans-serif" font-size="12" fill="#1e293b">
+              <text x="41" y="18" font-style="italic" font-weight="700">y</text>
+              <text x="441" y="349" font-style="italic" font-weight="700">x</text>
+              <text x="42" y="362">0</text>
+              <text x="84" y="365">1</text><text x="117" y="365">2</text><text x="150" y="365">3</text>
+              <text x="183" y="365">4</text><text x="216" y="365">5</text><text x="249" y="365">6</text>
+              <text x="282" y="365">7</text><text x="315" y="365">8</text><text x="348" y="365">9</text>
+              <text x="377" y="365">10</text><text x="410" y="365">11</text>
+              <text x="38" y="318">2</text><text x="38" y="287">4</text><text x="38" y="256">6</text>
+              <text x="38" y="225">8</text><text x="31" y="194">10</text><text x="31" y="163">12</text>
+              <text x="31" y="132">14</text><text x="31" y="101">16</text><text x="31" y="70">18</text>
+              <text x="31" y="39">20</text>
+            </g>
+            <!-- Railroad Line L: y = 2x + 3 -->
+            <line x1="40.15" y1="312.45" x2="335.5" y2="35" stroke="#0284c7" stroke-width="2.8"/>
+            <text x="292" y="62" font-family="Inter, Arial, sans-serif" font-size="14" font-style="italic" font-weight="700" fill="#0284c7">L</text>
+
+            <!-- Optional Teacher Solution Overlay on SVG -->
+            <g id="invSvgSolutionOverlay" class="hidden">
+              <!-- Segment CD: (121, 190) to (385, 128) -->
+              <line x1="121" y1="190" x2="385" y2="128" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+              <!-- Line N: y = -2x + 24; at x=2 -> y=20 (121, 35); at x=11 -> y=2 (418, 314) -->
+              <line x1="121" y1="35" x2="418" y2="314" stroke="#d97706" stroke-width="2.4"/>
+              <text x="365" y="255" font-size="13" font-weight="700" fill="#b45309">N</text>
+              <!-- Point E(4, 11) -> x=187, y=174.5 -->
+              <circle cx="187" cy="174.5" r="4.5" fill="#7c3aed"/>
+              <text x="193" y="185" font-size="12" font-weight="700" fill="#7c3aed">E(4, 11)</text>
+              <!-- Midpoint M(6, 12) -> x=253, y=159 -->
+              <circle cx="253" cy="159" r="4.5" fill="#059669"/>
+              <text x="259" y="170" font-size="12" font-weight="700" fill="#059669">M(6, 12)</text>
+              <!-- Station T(5.25, 13.5) -> x=228.25, y=135.75 -->
+              <circle cx="228.25" cy="135.75" r="5" fill="#dc2626"/>
+              <text x="172" y="128" font-size="12" font-weight="700" fill="#dc2626">T(5.25, 13.5)</text>
+            </g>
+
+            <!-- Point C(2, 10) -->
+            <circle cx="121" cy="190" r="4.5" fill="#0284c7"/>
+            <text x="127" y="182" font-family="Inter, Arial, sans-serif" font-size="14" font-style="italic" font-weight="700" fill="#0284c7">C(2,10)</text>
+
+            <!-- Point D(10, 14) -->
+            <circle cx="385" cy="128" r="4.5" fill="#0284c7"/>
+            <text x="335" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-style="italic" font-weight="700" fill="#0284c7">D(10,14)</text>
+          </svg>
+          <p class="text-xs text-slate-500 mt-2.5 text-center">
+            Figure 1: Towns $C(2, 10)$ and $D(10, 14)$ with railroad line $L: y = 2x + 3$.
+          </p>
+        </div>
+
+        <!-- Right (7 cols): Investigation Questions 1 to 9 (Scrollable Panel) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-200 max-h-[540px] overflow-y-auto space-y-3 text-sm sm:text-base">
+          <div class="border-b border-slate-200 pb-2 mb-2 flex items-center justify-between">
+            <h2 class="font-bold text-slate-900">Investigation Questions (1–9)</h2>
+            <span class="text-xs text-slate-500">Scroll to view all 9 steps</span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-sky-700">1.</span> Connect points $C$ and $D$. Write down the equation of line $CD$.
+            <div class="inv-answer hidden mt-2 pt-2 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Answer: $m_{CD} = \frac{14-10}{10-2} = \frac{1}{2} \implies y - 10 = \frac{1}{2}(x - 2) \implies y = \frac{1}{2}x + 9$.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-sky-700">2.</span> Line $CD$ intersects the railroad line $L$ at point $E$. Label point $E$ on your graph.
+            <div class="inv-answer hidden mt-2 pt-2 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Answer: Plotted at intersection $E(4, 11)$ (toggle Answer Key to display on grid).
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-sky-700">3.</span> Find the coordinates of $E$.
+            <div class="inv-answer hidden mt-2 pt-2 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Answer: $2x + 3 = \frac{1}{2}x + 9 \implies \frac{3}{2}x = 6 \implies x = 4, \; y = 11 \implies E(4, 11)$.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-sky-700">4.</span> A committee is considering point $E$ on railroad line $L$ for a train station servicing both towns. Give one reason why $E$ would be a good choice and one reason why $E$ would be a bad choice.
+            <div class="inv-answer hidden mt-2 pt-2 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Answer: <em>Good:</em> Lies directly on railroad $L$ and minimizes total straight-line distance $CE + ED$. <em>Bad:</em> Much closer to Town $C$ ($CE = \sqrt{5} \approx 2.24$) than Town $D$ ($ED = \sqrt{45} \approx 6.71$), so it is unfair to Town $D$.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-sky-700">5.</span> Next, the committee examines point $M$, the midpoint of $CD$, as a possible location. Find the coordinates of $M$. Would point $M$ be a suitable location for the train station? Explain.
+            <div class="inv-answer hidden mt-2 pt-2 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Answer: $M = \left(\frac{2+10}{2}, \frac{10+14}{2}\right) = (6, 12)$. <em>Unsuitable:</em> $M$ is equally distant from $C$ and $D$, but does not lie on railroad $L$ (since $2(6)+3 = 15 \neq 12$).
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
+            <span class="font-bold text-sky-700">6.</span> Let $P(x, y)$ be any point that is equally distant from $C(2, 10)$ and $D(10, 14)$. Using the distance formula, set up an equation where distance $PC$ equals distance $PD$, and simplify it to find a relationship between $x$ and $y$. Give the coordinates of a few points that fulfil this criterion. Would any of them be suitable for the train station?
+            <div class="inv-answer hidden mt-2 pt-2 border-t border-sky-200 text-emerald-700 font-semibold text-sm">
+              Answer: $\sqrt{(x-2)^2 + (y-10)^2} = \sqrt{(x-10)^2 + (y-14)^2} \implies -4x + 4 - 20y + 100 = -20x + 100 - 28y + 196 \implies 16x + 8y = 192 \implies y = -2x + 24$. Sample points: $(5, 14), (6, 12), (7, 10)$. None of these integer samples lie on $L$, but the point where this line intersects $L$ will be suitable.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-sky-700">7.</span> All points equally distant from $C$ and $D$ lie on a line $N$. Using $M$, the midpoint of $CD$, find the equation of this line.
+            <div class="inv-answer hidden mt-2 pt-2 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Answer: $m_{\perp} = -2$ through $M(6, 12) \implies y - 12 = -2(x - 6) \implies y = -2x + 24$ (the perpendicular bisector of $CD$).
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-sky-700">8.</span> Determine the intersection point $T$ of line $L$ and line $N$. Explain why point $T$ is equally distant from town $C$ and town $D$ and also lies on the railroad line.
+            <div class="inv-answer hidden mt-2 pt-2 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Answer: $2x + 3 = -2x + 24 \implies 4x = 21 \implies x = 5.25, \; y = 13.5 \implies T(5.25, 13.5)$. Because $T$ lies on perpendicular bisector $N$, $TC = TD$; because $T$ also lies on $L$, it is directly on the railroad.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-sky-700">9.</span> Is $T$ the only point satisfying the conditions for the train station location? Are there others?
+            <div class="inv-answer hidden mt-2 pt-2 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Answer: Yes, $T(5.25, 13.5)$ is the <strong>unique</strong> solution because two non-parallel straight lines ($L$ with gradient $2$ and $N$ with gradient $-2$) intersect at exactly one point.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white border border-slate-700 px-4 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">File downloaded!</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SLIDE NAVIGATION & STATE MANAGEMENT
+       ========================================================================= */
+    let currentSlide = 0;
+    const totalSlides = 8;
+
+    function updateSlideUI() {
+      const slides = document.querySelectorAll('.slide');
+      slides.forEach((slide, idx) => {
+        if (idx === currentSlide) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      const counterEl = document.getElementById('slideCounter');
+      if (counterEl) {
+        counterEl.textContent = `${currentSlide + 1} / ${totalSlides}`;
+      }
+
+      const selectEl = document.getElementById('slideSelect');
+      if (selectEl) {
+        selectEl.value = String(currentSlide);
+      }
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      if (prevBtn) prevBtn.disabled = currentSlide === 0;
+      if (nextBtn) nextBtn.disabled = currentSlide === totalSlides - 1;
+
+      if (currentSlide >= 2 && currentSlide <= 5) {
+        requestAnimationFrame(() => resizePracticeCanvas(`p${currentSlide - 1}`));
+      }
+    }
+
+    function changeSlide(delta) {
+      const next = currentSlide + delta;
+      if (next >= 0 && next < totalSlides) {
+        currentSlide = next;
+        updateSlideUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentSlide = index;
+        updateSlideUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeTag === 'INPUT' || activeTag === 'SELECT' || activeTag === 'TEXTAREA') return;
+
+      const modal = document.getElementById('largeWhiteboardModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeLargeWhiteboard();
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft') {
+        changeSlide(-1);
+      }
+    });
+
+    /* =========================================================================
+       2. SLIDE 2: LINE-BY-LINE SOLUTION REVEAL
+       ========================================================================= */
+    let revealedCount = 0;
+
+    function updateExampleRevealUI() {
+      const lines = document.querySelectorAll('#exampleLinesContainer .reveal-line');
+      const total = lines.length;
+      lines.forEach((line, idx) => {
+        if (idx < revealedCount) {
+          line.classList.add('revealed');
+        } else {
+          line.classList.remove('revealed');
+        }
+      });
+
+      const badge = document.getElementById('revealProgressBadge');
+      if (badge) badge.textContent = `${revealedCount} / ${total}`;
+
+      const hint = document.getElementById('examplePlaceholderHint');
+      if (hint) {
+        if (revealedCount === 0) {
+          hint.classList.remove('hidden');
+        } else {
+          hint.classList.add('hidden');
+        }
+      }
+    }
+
+    function revealNextExampleLine() {
+      const total = document.querySelectorAll('#exampleLinesContainer .reveal-line').length;
+      if (revealedCount < total) {
+        revealedCount++;
+        updateExampleRevealUI();
+      }
+    }
+
+    function revealAllExampleLines() {
+      revealedCount = document.querySelectorAll('#exampleLinesContainer .reveal-line').length;
+      updateExampleRevealUI();
+    }
+
+    function resetExampleLines() {
+      revealedCount = 0;
+      updateExampleRevealUI();
+    }
+
+    /* =========================================================================
+       3. PRACTICE WHITEBOARDS & LARGE OVERLAY WHITEBOARD ENGINE
+       ========================================================================= */
+    const practiceStates = {
+      p1: { mode: 'pen', color: '#1d4ed8', size: 3, collapsed: false },
+      p2: { mode: 'pen', color: '#1d4ed8', size: 3, collapsed: false },
+      p3: { mode: 'pen', color: '#1d4ed8', size: 3, collapsed: false },
+      p4: { mode: 'pen', color: '#1d4ed8', size: 3, collapsed: false }
+    };
+
+    const largeWbState = { mode: 'pen', color: '#1d4ed8', size: 3.5 };
+
+    function initCanvasDrawing(canvas, stateObj) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      function getCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startDraw(e) {
+        if (e.cancelable) e.preventDefault();
+        drawing = true;
+        const pos = getCoords(e);
+        lastX = pos.x;
+        lastY = pos.y;
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        if (e.cancelable) e.preventDefault();
+        const pos = getCoords(e);
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (stateObj.mode === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = 22;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = stateObj.color;
+          ctx.lineWidth = stateObj.size || 3;
+        }
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        ctx.restore();
+
+        lastX = pos.x;
+        lastY = pos.y;
+      }
+
+      function endDraw() {
+        drawing = false;
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+    }
+
+    function resizePracticeCanvas(pid) {
+      const canvas = document.getElementById(`canvas-${pid}`);
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      if (!parent) return;
+
+      const rect = parent.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+
+      if (canvas.width === targetW && canvas.height === targetH) return;
+
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = canvas.width;
+      tempCanvas.height = canvas.height;
+      const tempCtx = tempCanvas.getContext('2d');
+      if (canvas.width > 0 && canvas.height > 0) {
+        tempCtx.drawImage(canvas, 0, 0);
+      }
+
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      if (tempCanvas.width > 0 && tempCanvas.height > 0) {
+        ctx.drawImage(tempCanvas, 0, 0, tempCanvas.width / dpr, tempCanvas.height / dpr);
+      }
+    }
+
+    function setPracticeTool(pid, mode, color) {
+      if (!practiceStates[pid]) return;
+      practiceStates[pid].mode = mode;
+      practiceStates[pid].color = color;
+    }
+
+    function clearPracticeCanvas(pid) {
+      const canvas = document.getElementById(`canvas-${pid}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    function togglePracticeBoard(pid) {
+      const state = practiceStates[pid];
+      if (!state) return;
+      state.collapsed = !state.collapsed;
+
+      const wbPanel = document.getElementById(`wbPanel-${pid}`);
+      const solPanel = document.getElementById(`solPanel-${pid}`);
+      const btn = document.getElementById(`toggleBtn-${pid}`);
+
+      if (state.collapsed) {
+        if (wbPanel) wbPanel.classList.add('hidden');
+        if (solPanel) solPanel.classList.remove('hidden');
+        if (btn) {
+          btn.innerHTML = `
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+            <span>Re-open Whiteboard</span>
+          `;
+        }
+      } else {
+        if (solPanel) solPanel.classList.add('hidden');
+        if (wbPanel) wbPanel.classList.remove('hidden');
+        if (btn) {
+          btn.innerHTML = `
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            <span>Collapse Whiteboard &amp; Show Worked Solution</span>
+          `;
+        }
+        requestAnimationFrame(() => resizePracticeCanvas(pid));
+      }
+    }
+
+    function openLargeWhiteboard() {
+      const modal = document.getElementById('largeWhiteboardModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        const wrapper = document.getElementById('largeWbWrapper');
+        const canvas = document.getElementById('largeWbCanvas');
+        if (!wrapper || !canvas) return;
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          const temp = document.createElement('canvas');
+          temp.width = canvas.width;
+          temp.height = canvas.height;
+          if (canvas.width > 0 && canvas.height > 0) {
+            temp.getContext('2d').drawImage(canvas, 0, 0);
+          }
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          if (temp.width > 0 && temp.height > 0) {
+            ctx.drawImage(temp, 0, 0, temp.width / dpr, temp.height / dpr);
+          }
+        }
+      });
+    }
+
+    function closeLargeWhiteboard() {
+      const modal = document.getElementById('largeWhiteboardModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function setLargeWbTool(mode, color) {
+      largeWbState.mode = mode;
+      largeWbState.color = color;
+
+      document.querySelectorAll('.lwb-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-amber-400');
+      });
+
+      const colorMap = {
+        '#1d4ed8': 'blue',
+        '#0f172a': 'black',
+        '#15803d': 'green',
+        '#dc2626': 'red'
+      };
+      const targetKey = mode === 'eraser' ? 'eraser' : colorMap[color];
+      const activeBtn = document.querySelector(`.lwb-btn[data-lwb-tool="${targetKey}"]`);
+      if (activeBtn) {
+        activeBtn.classList.add('ring-2', 'ring-amber-400');
+      }
+    }
+
+    function clearLargeWhiteboard() {
+      const canvas = document.getElementById('largeWbCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       4. SLIDE 8: PASSCODE-PROTECTED TEACHER SOLUTIONS (CODE: 2705)
+       ========================================================================= */
+    function unlockInvestigationSolutions() {
+      const input = document.getElementById('invPasscodeInput');
+      const errorEl = document.getElementById('invPasscodeError');
+      const code = (input ? input.value.trim() : '');
+
+      if (code === '2705') {
+        if (errorEl) errorEl.classList.add('hidden');
+        document.getElementById('invPasscodeBox').classList.add('hidden');
+        document.getElementById('invUnlockedBanner').classList.remove('hidden');
+
+        document.querySelectorAll('.inv-answer').forEach(el => el.classList.remove('hidden'));
+        const svgOverlay = document.getElementById('invSvgSolutionOverlay');
+        if (svgOverlay) svgOverlay.classList.remove('hidden');
+
+        showToast('Teacher Solutions unlocked!');
+      } else {
+        if (errorEl) errorEl.classList.remove('hidden');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+      }
+    }
+
+    function lockInvestigationSolutions() {
+      document.getElementById('invUnlockedBanner').classList.add('hidden');
+      document.getElementById('invPasscodeBox').classList.remove('hidden');
+      const input = document.getElementById('invPasscodeInput');
+      if (input) input.value = '';
+
+      document.querySelectorAll('.inv-answer').forEach(el => el.classList.add('hidden'));
+      const svgOverlay = document.getElementById('invSvgSolutionOverlay');
+      if (svgOverlay) svgOverlay.classList.add('hidden');
+    }
+
+    /* =========================================================================
+       5. PURE VANILLA JS ZIP + VALID OOXML (.DOCX) GENERATOR (ZERO CDN DEPS)
+       ========================================================================= */
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 1) ? ((crc >>> 1) ^ 0xEDB88320) : (crc >>> 1);
+        }
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function createZipBlob(files) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const file of files) {
+        const nameBytes = encoder.encode(file.name);
+        const dataBytes = typeof file.content === 'string' ? encoder.encode(file.content) : file.content;
+        const crc = crc32(dataBytes);
+
+        // Local file header (30 bytes + name)
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true); // Store (no compression)
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        // Central directory header (46 bytes + name)
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      }
+
+      const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+      const endRecord = new Uint8Array(22);
+      const ev = new DataView(endRecord.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, endRecord], {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
+    }
+
+    function xmlEscape(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* Native Word OMML (<m:oMath>) Equation Builders for crisp math formatting in .docx */
+    function mRun(text, opts = {}) {
+      const italic = opts.italic !== false;
+      const bold = opts.bold === true;
+      const colorXml = opts.color ? `<w:color w:val="${opts.color}"/>` : '';
+      const sizeXml = opts.size ? `<w:sz w:val="${opts.size}"/><w:szCs w:val="${opts.size}"/>` : '<w:sz w:val="22"/><w:szCs w:val="22"/>';
+      const boldXml = bold ? '<w:b/><w:bCs/>' : '';
+      const sty = italic ? (bold ? '<m:sty m:val="bi"/>' : '') : (bold ? '<m:sty m:val="b"/>' : '<m:sty m:val="p"/>');
+      return `<m:r><m:rPr>${sty}</m:rPr><w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>${boldXml}${colorXml}${sizeXml}</w:rPr><m:t>${xmlEscape(text)}</m:t></m:r>`;
+    }
+
+    function mFrac(numXml, denXml) {
+      return `<m:f><m:num>${numXml}</m:num><m:den>${denXml}</m:den></m:f>`;
+    }
+
+    function mSub(baseXml, subXml) {
+      return `<m:sSub><m:e>${baseXml}</m:e><m:sub>${subXml}</m:sub></m:sSub>`;
+    }
+
+    function mSup(baseXml, supXml) {
+      return `<m:sSup><m:e>${baseXml}</m:e><m:sup>${supXml}</m:sup></m:sSup>`;
+    }
+
+    function mSqrt(radicandXml) {
+      return `<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>${radicandXml}</m:e></m:rad>`;
+    }
+
+    function mParen(innerXml) {
+      return `<m:d><m:dPr><m:begChr m:val="("/><m:endChr m:val=")"/></m:dPr><m:e>${innerXml}</m:e></m:d>`;
+    }
+
+    function mMath(innerXml) {
+      return `<m:oMath>${innerXml}</m:oMath>`;
+    }
+
+    /* Rich Paragraph builder supporting interleaved normal text runs and native OMML math nodes */
+    function docxRichParagraph(segments, opts = {}) {
+      const spaceAfter = opts.spaceAfter !== undefined ? opts.spaceAfter : 100;
+      const spaceBefore = opts.spaceBefore !== undefined ? opts.spaceBefore : 0;
+      const alignXml = opts.align ? `<w:jc w:val="${opts.align}"/>` : '';
+      const defaultSize = opts.size || 22;
+      const defaultColor = opts.color || '0F172A';
+
+      const content = segments.map(seg => {
+        if (typeof seg === 'string') {
+          return `<w:r><w:rPr><w:color w:val="${defaultColor}"/><w:sz w:val="${defaultSize}"/><w:szCs w:val="${defaultSize}"/></w:rPr><w:t xml:space="preserve">${xmlEscape(seg)}</w:t></w:r>`;
+        }
+        if (seg.omath) {
+          return seg.omath;
+        }
+        const bold = seg.bold ? '<w:b/><w:bCs/>' : '';
+        const italic = seg.italic ? '<w:i/><w:iCs/>' : '';
+        const color = seg.color || defaultColor;
+        const size = seg.size || defaultSize;
+        return `<w:r><w:rPr>${bold}${italic}<w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xmlEscape(seg.t)}</w:t></w:r>`;
+      }).join('');
+
+      return `<w:p><w:pPr><w:spacing w:before="${spaceBefore}" w:after="${spaceAfter}"/>${alignXml}</w:pPr>${content}</w:p>`;
+    }
+
+    function docxParagraph(text, opts = {}) {
+      return docxRichParagraph([{ t: text, bold: opts.bold, italic: opts.italic, color: opts.color, size: opts.size }], opts);
+    }
+
+    function docxWorkingBox(lines = 5) {
+      let inner = '';
+      for (let i = 0; i < lines; i++) {
+        inner += '<w:p><w:pPr><w:spacing w:after="150"/></w:pPr></w:p>';
+      }
+      return `<w:tbl>
+        <w:tblPr>
+          <w:tblW w:w="9360" w:type="dxa"/>
+          <w:tblBorders>
+            <w:top w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+            <w:left w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+            <w:bottom w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+            <w:right w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+          </w:tblBorders>
+        </w:tblPr>
+        <w:tr><w:tc><w:tcPr><w:tcW w:w="9360" w:type="dxa"/></w:tcPr>${inner}</w:tc></w:tr>
+      </w:tbl><w:p><w:pPr><w:spacing w:after="100"/></w:pPr></w:p>`;
+    }
+
+    function docxSolutionCallout(paragraphsXml, borderColor = '0284C7', fillHex = 'F8FAFC') {
+      return `<w:tbl>
+        <w:tblPr>
+          <w:tblW w:w="9360" w:type="dxa"/>
+          <w:tblBorders>
+            <w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+            <w:left w:val="single" w:sz="18" w:space="0" w:color="${borderColor}"/>
+            <w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+            <w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          </w:tblBorders>
+        </w:tblPr>
+        <w:tr><w:tc>
+          <w:tcPr>
+            <w:tcW w:w="9360" w:type="dxa"/>
+            <w:shd w:val="clear" w:color="auto" w:fill="${fillHex}"/>
+            <w:tcMar>
+              <w:top w:w="80" w:type="dxa"/>
+              <w:bottom w:w="80" w:type="dxa"/>
+              <w:left w:w="140" w:type="dxa"/>
+              <w:right w:w="140" w:type="dxa"/>
+            </w:tcMar>
+          </w:tcPr>
+          ${paragraphsXml}
+        </w:tc></w:tr>
+      </w:tbl><w:p><w:pPr><w:spacing w:after="80"/></w:pPr></w:p>`;
+    }
+
+    function downloadHomeworkDocx() {
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const bodyXml = [
+        docxParagraph('GRADE 11 MATHEMATICS — HOMEWORK ASSIGNMENT', { bold: true, color: '0284C7', size: 20, spaceAfter: 60 }),
+        docxParagraph('Perpendicular Bisectors of Line Segments (Q1 & Q2)', { bold: true, color: '0F172A', size: 32, spaceAfter: 100 }),
+        docxParagraph('Name: _______________________________________      Date: ______________________', { color: '475569', size: 21, spaceAfter: 240 }),
+
+        docxParagraph('Q1', { bold: true, color: '0284C7', size: 26, spaceAfter: 80 }),
+        docxRichParagraph([
+          'The points ', { omath: mMath(mRun('A') + mParen(mRun('2, 1', { italic: false }))) },
+          ' and ', { omath: mMath(mRun('B') + mParen(mRun('6, 3', { italic: false }))) },
+          ' form the line segment ', { omath: mMath(mRun('[AB]', { italic: false })) },
+          '. Let ', { omath: mMath(mRun('L')) },
+          ' be the perpendicular bisector of the line segment ', { omath: mMath(mRun('[AB]', { italic: false })) }, '.'
+        ], { spaceAfter: 100 }),
+        docxRichParagraph([
+          { t: '(a) ', bold: true }, 'Find the equation of ', { omath: mMath(mRun('L')) }, '.'
+        ], { spaceAfter: 80 }),
+        docxWorkingBox(5),
+        docxRichParagraph([
+          { t: '(b) ', bold: true }, 'Write down the ', { omath: mMath(mRun('y')) },
+          '-intercept of ', { omath: mMath(mRun('L')) },
+          ' and sketch an accurate graph showing ', { omath: mMath(mRun('A')) }, ', ',
+          { omath: mMath(mRun('B')) }, ', and ', { omath: mMath(mRun('L')) }, '.'
+        ], { spaceAfter: 80 }),
+        docxWorkingBox(5),
+
+        docxParagraph('Q2', { bold: true, color: '0284C7', size: 26, spaceAfter: 80 }),
+        docxRichParagraph([
+          'Consider the points ', { omath: mMath(mRun('A') + mParen(mRun('−2, 5', { italic: false }))) },
+          ' and ', { omath: mMath(mRun('B') + mParen(mRun('4, 9', { italic: false }))) }, '.'
+        ], { spaceAfter: 100 }),
+        docxRichParagraph([
+          { t: '(a) ', bold: true }, 'Find the gradient of the line ', { omath: mMath(mRun('L')) },
+          ' passing through ', { omath: mMath(mRun('A')) }, ' and ', { omath: mMath(mRun('B')) }, '.'
+        ], { spaceAfter: 60 }),
+        docxWorkingBox(3),
+        docxRichParagraph([
+          { t: '(b) ', bold: true }, 'Find the coordinates of the midpoint ', { omath: mMath(mRun('M')) },
+          ' between ', { omath: mMath(mRun('A')) }, ' and ', { omath: mMath(mRun('B')) }, '.'
+        ], { spaceAfter: 60 }),
+        docxWorkingBox(3),
+        docxRichParagraph([
+          { t: '(c) ', bold: true }, 'Find the equation of the line which is perpendicular to ', { omath: mMath(mRun('L')) },
+          ' and passes through the point ', { omath: mMath(mRun('M')) },
+          ' (the perpendicular bisector of ', { omath: mMath(mRun('[AB]', { italic: false })) }, ').'
+        ], { spaceAfter: 60 }),
+        docxWorkingBox(4),
+        docxRichParagraph([
+          { t: '(d) ', bold: true }, 'Find the distance between the points ', { omath: mMath(mRun('A')) },
+          ' and ', { omath: mMath(mRun('B')) }, '.'
+        ], { spaceAfter: 60 }),
+        docxWorkingBox(3),
+        docxRichParagraph([
+          { t: '(e) ', bold: true }, 'Write down the distance between ', { omath: mMath(mRun('M')) },
+          ' and ', { omath: mMath(mRun('B')) }, ', in the form ',
+          { omath: mMath(mSqrt(mRun('a'))) }, ', where ',
+          { omath: mMath(mRun('a ∈ ℤ', { italic: false })) }, '.'
+        ], { spaceAfter: 60 }),
+        docxWorkingBox(3)
+      ].join('');
+
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+  <w:body>
+    ${bodyXml}
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+      const zipBlob = createZipBlob([
+        { name: '[Content_Types].xml', content: contentTypes },
+        { name: '_rels/.rels', content: rels },
+        { name: 'word/document.xml', content: documentXml }
+      ]);
+
+      triggerDownload(zipBlob, '03_Perpendicular_Bisector_Homework.docx');
+      showToast('Homework (.docx) downloaded!');
+    }
+
+    function docxPageBreak() {
+      return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    }
+
+    function docxStepCard(stepNum, title, descSegments, formulaOmath) {
+      return `<w:tbl>
+        <w:tblPr>
+          <w:tblW w:w="9360" w:type="dxa"/>
+          <w:tblBorders>
+            <w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+            <w:left w:val="single" w:sz="18" w:space="0" w:color="0284C7"/>
+            <w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+            <w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          </w:tblBorders>
+        </w:tblPr>
+        <w:tr><w:tc>
+          <w:tcPr>
+            <w:tcW w:w="9360" w:type="dxa"/>
+            <w:shd w:val="clear" w:color="auto" w:fill="F8FAFC"/>
+            <w:tcMar>
+              <w:top w:w="70" w:type="dxa"/>
+              <w:bottom w:w="70" w:type="dxa"/>
+              <w:left w:w="140" w:type="dxa"/>
+              <w:right w:w="140" w:type="dxa"/>
+            </w:tcMar>
+          </w:tcPr>
+          ${docxParagraph(`Step ${stepNum}: ${title}`, { bold: true, color: '0F172A', size: 23, spaceAfter: 35 })}
+          ${docxRichParagraph(descSegments, { color: '334155', size: 21, spaceAfter: 50 })}
+          ${docxRichParagraph([{ omath: formulaOmath }], { spaceAfter: 30 })}
+        </w:tc></w:tr>
+      </w:tbl><w:p><w:pPr><w:spacing w:after="70"/></w:pPr></w:p>`;
+    }
+
+    function downloadLessonHandoutDocx() {
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      // OMML Equations for the 4-Step Method
+      const eqStep1 = mMath(
+        mRun('M = ', { bold: true, color: '0369A1', size: 24 }) +
+        mParen(
+          mFrac(mSub(mRun('x', { bold: true, color: '0369A1' }), mRun('1', { italic: false, bold: true, color: '0369A1' })) + mRun(' + ', { italic: false, bold: true, color: '0369A1' }) + mSub(mRun('x', { bold: true, color: '0369A1' }), mRun('2', { italic: false, bold: true, color: '0369A1' })), mRun('2', { italic: false, bold: true, color: '0369A1' })) +
+          mRun(',  ', { italic: false, bold: true, color: '0369A1' }) +
+          mFrac(mSub(mRun('y', { bold: true, color: '0369A1' }), mRun('1', { italic: false, bold: true, color: '0369A1' })) + mRun(' + ', { italic: false, bold: true, color: '0369A1' }) + mSub(mRun('y', { bold: true, color: '0369A1' }), mRun('2', { italic: false, bold: true, color: '0369A1' })), mRun('2', { italic: false, bold: true, color: '0369A1' }))
+        )
+      );
+
+      const eqStep2 = mMath(
+        mRun('m = ', { bold: true, color: '0369A1', size: 24 }) +
+        mFrac(
+          mSub(mRun('y', { bold: true, color: '0369A1' }), mRun('2', { italic: false, bold: true, color: '0369A1' })) + mRun(' − ', { italic: false, bold: true, color: '0369A1' }) + mSub(mRun('y', { bold: true, color: '0369A1' }), mRun('1', { italic: false, bold: true, color: '0369A1' })),
+          mSub(mRun('x', { bold: true, color: '0369A1' }), mRun('2', { italic: false, bold: true, color: '0369A1' })) + mRun(' − ', { italic: false, bold: true, color: '0369A1' }) + mSub(mRun('x', { bold: true, color: '0369A1' }), mRun('1', { italic: false, bold: true, color: '0369A1' }))
+        )
+      );
+
+      const eqStep3 = mMath(
+        mSub(mRun('m', { bold: true, color: '0369A1', size: 24 }), mRun('⊥', { italic: false, bold: true, color: '0369A1' })) +
+        mRun(' = −', { italic: false, bold: true, color: '0369A1', size: 24 }) +
+        mFrac(mRun('1', { italic: false, bold: true, color: '0369A1' }), mRun('m', { bold: true, color: '0369A1' }))
+      );
+
+      const eqStep4 = mMath(
+        mRun('y', { bold: true, color: '0369A1', size: 24 }) +
+        mRun(' − ', { italic: false, bold: true, color: '0369A1', size: 24 }) +
+        mSub(mRun('y', { bold: true, color: '0369A1', size: 24 }), mRun('M', { bold: true, color: '0369A1' })) +
+        mRun(' = ', { italic: false, bold: true, color: '0369A1', size: 24 }) +
+        mSub(mRun('m', { bold: true, color: '0369A1', size: 24 }), mRun('⊥', { italic: false, bold: true, color: '0369A1' })) +
+        mParen(
+          mRun('x', { bold: true, color: '0369A1', size: 24 }) +
+          mRun(' − ', { italic: false, bold: true, color: '0369A1', size: 24 }) +
+          mSub(mRun('x', { bold: true, color: '0369A1', size: 24 }), mRun('M', { bold: true, color: '0369A1' }))
+        )
+      );
+
+      // PAGE 1: 4-Step Method + Illustrative Example with Solution Shown Below Each Part
+      const page1Xml = [
+        docxParagraph('GRADE 11 MATHEMATICS — ANALYTICAL GEOMETRY', { bold: true, color: '0284C7', size: 20, spaceAfter: 40 }),
+        docxParagraph('Chapter 4: The Perpendicular Bisector of a Line Segment', { bold: true, color: '0F172A', size: 30, spaceAfter: 70 }),
+        docxParagraph('Name: _______________________________________      Date: ______________________', { color: '475569', size: 21, spaceAfter: 140 }),
+
+        docxParagraph('How to Find the Equation of a Perpendicular Bisector (4-Step Method)', { bold: true, color: '0F172A', size: 24, spaceAfter: 90 }),
+        docxStepCard('1', 'Find the midpoint', [
+          'Halfway between endpoints ',
+          { omath: mMath(mParen(mSub(mRun('x'), mRun('1', { italic: false })) + mRun(', ', { italic: false }) + mSub(mRun('y'), mRun('1', { italic: false })))) },
+          ' and ',
+          { omath: mMath(mParen(mSub(mRun('x'), mRun('2', { italic: false })) + mRun(', ', { italic: false }) + mSub(mRun('y'), mRun('2', { italic: false })))) },
+          ':'
+        ], eqStep1),
+        docxStepCard('2', 'Find the original gradient', [
+          'Steepness of the line segment joining the two endpoints:'
+        ], eqStep2),
+        docxStepCard('3', 'Find the perpendicular gradient', [
+          'Take the negative reciprocal (',
+          { omath: mMath(mRun('m × ') + mSub(mRun('m'), mRun('⊥', { italic: false })) + mRun(' = −1', { italic: false })) },
+          '):'
+        ], eqStep3),
+        docxStepCard('4', 'Find the bisector equation', [
+          'Substitute midpoint ',
+          { omath: mMath(mRun('M') + mParen(mSub(mRun('x'), mRun('M')) + mRun(', ', { italic: false }) + mSub(mRun('y'), mRun('M')))) },
+          ' and perpendicular gradient ',
+          { omath: mMath(mSub(mRun('m'), mRun('⊥', { italic: false }))) },
+          ' into point-gradient form:'
+        ], eqStep4),
+
+        docxParagraph('Illustrative Example (with Step-by-Step Solution)', { bold: true, color: '0284C7', size: 24, spaceBefore: 60, spaceAfter: 50 }),
+        docxRichParagraph([
+          { t: 'Problem: ', bold: true },
+          'Find the equation of the perpendicular bisector of the line segment joining ',
+          { omath: mMath(mParen(mRun('5, 8', { italic: false }))) },
+          ' and ',
+          { omath: mMath(mParen(mRun('9, 2', { italic: false }))) },
+          '.'
+        ], { spaceAfter: 70 }),
+
+        docxSolutionCallout([
+          docxRichParagraph([
+            { t: '1. Midpoint:   ', bold: true, color: '0F172A' },
+            { omath: mMath(
+              mRun('M = ') +
+              mParen(
+                mFrac(mRun('5 + 9', { italic: false }), mRun('2', { italic: false })) +
+                mRun(', ', { italic: false }) +
+                mFrac(mRun('8 + 2', { italic: false }), mRun('2', { italic: false }))
+              ) +
+              mRun(' = ') +
+              mParen(mRun('7, 5', { italic: false, bold: true, color: '047857' }))
+            ) }
+          ], { spaceAfter: 55 }),
+
+          docxRichParagraph([
+            { t: '2. Original Slope:   ', bold: true, color: '0F172A' },
+            { omath: mMath(
+              mRun('m = ') +
+              mFrac(mRun('2 − 8', { italic: false }), mRun('9 − 5', { italic: false })) +
+              mRun(' = ', { italic: false }) +
+              mFrac(mRun('−6', { italic: false }), mRun('4', { italic: false })) +
+              mRun(' = −', { italic: false }) +
+              mFrac(mRun('3', { italic: false, bold: true, color: '047857' }), mRun('2', { italic: false, bold: true, color: '047857' }))
+            ) }
+          ], { spaceAfter: 55 }),
+
+          docxRichParagraph([
+            { t: '3. Perpendicular Slope:   ', bold: true, color: '0F172A' },
+            { omath: mMath(
+              mSub(mRun('m'), mRun('⊥', { italic: false })) +
+              mRun(' = ', { italic: false }) +
+              mFrac(mRun('2', { italic: false, bold: true, color: '047857' }), mRun('3', { italic: false, bold: true, color: '047857' }))
+            ) }
+          ], { spaceAfter: 55 }),
+
+          docxRichParagraph([
+            { t: '4. Equation:   ', bold: true, color: '0F172A' },
+            { omath: mMath(
+              mRun('y − 5 = ') +
+              mFrac(mRun('2', { italic: false }), mRun('3', { italic: false })) +
+              mParen(mRun('x − 7'))
+            ) },
+            '     |     ',
+            { t: 'General: ', bold: true, color: '334155' },
+            { omath: mMath(mRun('2x − 3y + 1 = 0', { bold: true, color: '047857' })) },
+            '     |     ',
+            { t: 'Slope-intercept: ', bold: true, color: '334155' },
+            { omath: mMath(
+              mRun('y = ', { bold: true, color: '047857' }) +
+              mFrac(mRun('2', { italic: false, bold: true, color: '047857' }), mRun('3', { italic: false, bold: true, color: '047857' })) +
+              mRun('x + ', { bold: true, color: '047857' }) +
+              mFrac(mRun('1', { italic: false, bold: true, color: '047857' }), mRun('3', { italic: false, bold: true, color: '047857' }))
+            ) }
+          ], { spaceAfter: 20 })
+        ].join(''), '059669', 'F0FDF4')
+      ].join('');
+
+      // PAGE 2: Worked Example (Student Workspace Boxes Only — Students Complete Themselves)
+      const page2Xml = [
+        docxPageBreak(),
+        docxParagraph('GRADE 11 MATHEMATICS — GUIDED CLASS EXAMPLE', { bold: true, color: '0284C7', size: 20, spaceAfter: 40 }),
+        docxParagraph('Worked Example', { bold: true, color: '0F172A', size: 30, spaceAfter: 90 }),
+        docxRichParagraph([
+          'Consider the points ',
+          { omath: mMath(mRun('A') + mParen(mRun('4, 2', { italic: false }))) },
+          ' and ',
+          { omath: mMath(mRun('B') + mParen(mRun('8, 8', { italic: false }))) },
+          '. Complete each part in the boxes below.'
+        ], { spaceAfter: 160 }),
+
+        docxRichParagraph([
+          { t: '(a) ', bold: true, color: '0284C7' },
+          'Find the coordinates of ', { omath: mMath(mRun('C')) },
+          ', the mid-point of ', { omath: mMath(mRun('AB')) }, '.'
+        ], { spaceAfter: 70 }),
+        docxWorkingBox(5),
+
+        docxRichParagraph([
+          { t: '(b) (i) ', bold: true, color: '0284C7' },
+          'Find the gradient of ', { omath: mMath(mRun('AB')) }, '.'
+        ], { spaceAfter: 70 }),
+        docxWorkingBox(4),
+
+        docxRichParagraph([
+          { t: '(b) (ii) ', bold: true, color: '0284C7' },
+          'Hence, write down the gradient of the straight line perpendicular to ', { omath: mMath(mRun('AB')) }, '.'
+        ], { spaceAfter: 70 }),
+        docxWorkingBox(3),
+
+        docxRichParagraph([
+          { t: '(c) ', bold: true, color: '0284C7' },
+          'Find the equation of the perpendicular bisector of ', { omath: mMath(mRun('AB')) },
+          ', giving the answer in slope-intercept form.'
+        ], { spaceAfter: 70 }),
+        docxWorkingBox(7)
+      ].join('');
+
+      // PAGE 3: Practice Questions 1 & 2 (2 per page with OMML math)
+      const page3Xml = [
+        docxPageBreak(),
+        docxParagraph('GRADE 11 MATHEMATICS — STUDENT PRACTICE SET (EXERCISE 33)', { bold: true, color: '0284C7', size: 20, spaceAfter: 40 }),
+        docxParagraph('Practice Questions 1 & 2', { bold: true, color: '0F172A', size: 28, spaceAfter: 120 }),
+
+        docxParagraph('Question 1', { bold: true, color: '0284C7', size: 24, spaceAfter: 50 }),
+        docxRichParagraph([
+          { t: 'Consider the points ', bold: true },
+          { omath: mMath(mRun('A', { bold: true }) + mParen(mRun('0, 6', { italic: false, bold: true }))) },
+          { t: ' and ', bold: true },
+          { omath: mMath(mRun('B', { bold: true }) + mParen(mRun('0, 24', { italic: false, bold: true }))) },
+          { t: '.', bold: true }
+        ], { spaceAfter: 50 }),
+        docxRichParagraph([
+          '(a) Find the coordinates of ', { omath: mMath(mRun('C')) }, ', the mid-point of ', { omath: mMath(mRun('AB')) }, '.'
+        ], { size: 21, spaceAfter: 35 }),
+        docxRichParagraph([
+          '(b) Write down the gradient of the straight line perpendicular to ', { omath: mMath(mRun('AB')) }, '.'
+        ], { size: 21, spaceAfter: 35 }),
+        docxRichParagraph([
+          '(c) Write down the equation of the perpendicular bisector of ', { omath: mMath(mRun('AB')) }, '.'
+        ], { size: 21, spaceAfter: 35 }),
+        docxRichParagraph([
+          '(d) State the geometric relationship between ', { omath: mMath(mRun('A')) }, ', ', { omath: mMath(mRun('B')) },
+          ' and ', { omath: mMath(mRun('D')) }, ', where ', { omath: mMath(mRun('D')) },
+          ' is a point on the perpendicular bisector of ', { omath: mMath(mRun('AB')) }, '.'
+        ], { size: 21, spaceAfter: 70 }),
+        docxWorkingBox(9),
+
+        docxParagraph('Question 2', { bold: true, color: '0284C7', size: 24, spaceAfter: 50 }),
+        docxRichParagraph([
+          { t: 'Consider the straight line ', bold: true },
+          { omath: mMath(mRun('x + 2y = 100', { bold: true })) },
+          { t: ', with the ', bold: true },
+          { omath: mMath(mRun('x', { bold: true })) },
+          { t: '-intercept and the ', bold: true },
+          { omath: mMath(mRun('y', { bold: true })) },
+          { t: '-intercept at ', bold: true },
+          { omath: mMath(mRun('A', { bold: true })) },
+          { t: ' and ', bold: true },
+          { omath: mMath(mRun('B', { bold: true })) },
+          { t: ' respectively.', bold: true }
+        ], { spaceAfter: 50 }),
+        docxRichParagraph([
+          '(a) (i) Write down the coordinates of ', { omath: mMath(mRun('A')) },
+          '.   (ii) Write down the coordinates of ', { omath: mMath(mRun('B')) },
+          '.   (iii) Hence, find the coordinates of ', { omath: mMath(mRun('C')) }, ', the mid-point of ', { omath: mMath(mRun('AB')) }, '.'
+        ], { size: 21, spaceAfter: 35 }),
+        docxRichParagraph([
+          '(b) The gradient of ', { omath: mMath(mRun('AB')) }, ' is ', { omath: mMath(mRun('−0.5', { italic: false })) },
+          '. Write down the gradient of the straight line perpendicular to ', { omath: mMath(mRun('AB')) }, '.'
+        ], { size: 21, spaceAfter: 35 }),
+        docxRichParagraph([
+          '(c) Find the equation of the perpendicular bisector of ', { omath: mMath(mRun('AB')) }, ', giving the answer in slope-intercept form.'
+        ], { size: 21, spaceAfter: 70 }),
+        docxWorkingBox(9)
+      ].join('');
+
+      // PAGE 4: Practice Questions 3 & 4 (2 per page with OMML math)
+      const page4Xml = [
+        docxPageBreak(),
+        docxParagraph('GRADE 11 MATHEMATICS — STUDENT PRACTICE SET (EXERCISE 33)', { bold: true, color: '0284C7', size: 20, spaceAfter: 40 }),
+        docxParagraph('Practice Questions 3 & 4', { bold: true, color: '0F172A', size: 28, spaceAfter: 120 }),
+
+        docxParagraph('Question 3', { bold: true, color: '0284C7', size: 24, spaceAfter: 50 }),
+        docxRichParagraph([
+          { t: 'The equation of the perpendicular bisector of two points ', bold: true },
+          { omath: mMath(mRun('A', { bold: true })) },
+          { t: ' and ', bold: true },
+          { omath: mMath(mRun('B', { bold: true })) },
+          { t: ' is ', bold: true },
+          { omath: mMath(mRun('y = −', { bold: true }) + mFrac(mRun('4', { italic: false, bold: true }), mRun('3', { italic: false, bold: true })) + mRun('x + 35', { bold: true })) },
+          { t: ', where the coordinates of ', bold: true },
+          { omath: mMath(mRun('B', { bold: true })) },
+          { t: ' are ', bold: true },
+          { omath: mMath(mParen(mRun('12, −6', { italic: false, bold: true }))) },
+          { t: '.', bold: true }
+        ], { spaceAfter: 50 }),
+        docxRichParagraph([
+          '(a) (i) Write down the gradient of ', { omath: mMath(mRun('AB')) },
+          '.   (ii) Hence, find the equation of ', { omath: mMath(mRun('AB')) }, ', giving the answer in slope-intercept form.'
+        ], { size: 21, spaceAfter: 35 }),
+        docxRichParagraph([
+          '(b) Find the coordinates of the point of intersection of ', { omath: mMath(mRun('AB')) },
+          ' and the perpendicular bisector of ', { omath: mMath(mRun('AB')) }, '.'
+        ], { size: 21, spaceAfter: 35 }),
+        docxRichParagraph([
+          '(c) Find the coordinates of ', { omath: mMath(mRun('A')) }, '.'
+        ], { size: 21, spaceAfter: 70 }),
+        docxWorkingBox(9),
+
+        docxParagraph('Question 4', { bold: true, color: '0284C7', size: 24, spaceAfter: 50 }),
+        docxRichParagraph([
+          { t: 'The equation of ', bold: true },
+          { omath: mMath(mRun('L', { bold: true })) },
+          { t: ', the perpendicular bisector of two points ', bold: true },
+          { omath: mMath(mRun('A', { bold: true })) },
+          { t: ' and ', bold: true },
+          { omath: mMath(mRun('B', { bold: true })) },
+          { t: ', has gradient ', bold: true },
+          { omath: mMath(mRun('−', { italic: false, bold: true }) + mFrac(mRun('3', { italic: false, bold: true }), mRun('4', { italic: false, bold: true }))) },
+          { t: ', where the coordinates of ', bold: true },
+          { omath: mMath(mRun('A', { bold: true })) },
+          { t: ' are ', bold: true },
+          { omath: mMath(mParen(mRun('0, 20', { italic: false, bold: true }))) },
+          { t: '.', bold: true }
+        ], { spaceAfter: 50 }),
+        docxRichParagraph([
+          '(a) (i) Write down the gradient of ', { omath: mMath(mRun('AB')) },
+          '.   (ii) Hence, find the equation of ', { omath: mMath(mRun('AB')) }, ', giving the answer in slope-intercept form.'
+        ], { size: 21, spaceAfter: 35 }),
+        docxRichParagraph([
+          '(b) Let ', { omath: mMath(mRun('b')) }, ' be the ', { omath: mMath(mRun('x')) },
+          '-coordinate of ', { omath: mMath(mRun('B')) }, ', where ', { omath: mMath(mRun('b')) },
+          ' is a positive constant. Write down the ', { omath: mMath(mRun('y')) },
+          '-coordinate of ', { omath: mMath(mRun('B')) }, ' in terms of ', { omath: mMath(mRun('b')) }, '.'
+        ], { size: 21, spaceAfter: 35 }),
+        docxRichParagraph([
+          '(c) The point ', { omath: mMath(mRun('C') + mParen(mRun('25, 20', { italic: false }))) },
+          ' lies on ', { omath: mMath(mRun('L')) },
+          '.   (i) Write down the length of ', { omath: mMath(mRun('AC')) },
+          '.   (ii) Hence, find the value of ', { omath: mMath(mRun('b')) }, '.'
+        ], { size: 21, spaceAfter: 70 }),
+        docxWorkingBox(9)
+      ].join('');
+
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+  <w:body>
+    ${page1Xml}
+    ${page2Xml}
+    ${page3Xml}
+    ${page4Xml}
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="1008" w:right="1008" w:bottom="1008" w:left="1008"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+      const zipBlob = createZipBlob([
+        { name: '[Content_Types].xml', content: contentTypes },
+        { name: '_rels/.rels', content: rels },
+        { name: 'word/document.xml', content: documentXml }
+      ]);
+
+      triggerDownload(zipBlob, '02_Perpendicular_Bisector_Lesson_Handout.docx');
+      showToast('Lesson Handout (.docx) downloaded!');
+    }
+
+    /* =========================================================================
+       6. PURE VANILLA JS PDF GENERATOR FOR INVESTIGATION (ZERO CDN DEPS)
+       ========================================================================= */
+    function pdfEscape(str) {
+      return str.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+    }
+
+    function wrapPdfText(text, maxChars) {
+      const words = text.split(' ');
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        if ((current + ' ' + word).trim().length <= maxChars) {
+          current = (current + ' ' + word).trim();
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function downloadInvestigationPdf() {
+      // Build a clean 2-page A4 PDF (595.28 x 841.89 pt) with vector coordinate grid & questions 1-9
+      const page1Ops = [];
+      const page2Ops = [];
+
+      function addText(ops, x, y, size, font, text, r = 0.06, g = 0.09, b = 0.16) {
+        ops.push(`BT /${font} ${size} Tf ${r} ${g} ${b} rg ${x.toFixed(1)} ${y.toFixed(1)} Td (${pdfEscape(text)}) Tj ET`);
+      }
+
+      // --- PAGE 1: Header, Scenario, Vector Coordinate Grid, Q1-Q3 ---
+      addText(page1Ops, 50, 795, 9, 'F2', 'GRADE 11 MATHEMATICS — OPTIONAL INVESTIGATION', 0.01, 0.52, 0.78);
+      addText(page1Ops, 50, 774, 18, 'F2', 'Perpendicular Bisectors: Planning a Train Station', 0.06, 0.09, 0.16);
+      addText(page1Ops, 50, 754, 10, 'F1', 'Name: ____________________________________      Date: ____________________', 0.28, 0.33, 0.41);
+
+      // Scenario box
+      page1Ops.push('0.96 0.98 1.0 rg 50 708 495 36 re f');
+      page1Ops.push('0.01 0.52 0.78 RG 2 w 50 708 m 50 744 l S');
+      addText(page1Ops, 60, 731, 9.5, 'F1', 'Scenario: Two towns, C and D, are to be serviced by a new railroad. Town C has coordinates (2, 10),', 0.12, 0.16, 0.23);
+      addText(page1Ops, 60, 717, 9.5, 'F1', 'town D has coordinates (10, 14), and the new railroad line L has equation y = 2x + 3.', 0.12, 0.16, 0.23);
+
+      // Vector Coordinate Grid (Origin (0,0) at x=120, y=455; 1 x-unit = 32px; 1 y-unit = 11.5px -> y=20 at 685)
+      const ox = 120, oy = 455, sx = 32, sy = 11.5;
+      page1Ops.push('0.99 0.98 0.94 rg 95 435 405 262 re f');
+      page1Ops.push('0.84 0.83 0.79 RG 0.5 w');
+      for (let gx = 0; gx <= 11; gx++) {
+        const px = ox + gx * sx;
+        page1Ops.push(`${px} ${oy} m ${px} ${oy + 20 * sy} l S`);
+        addText(page1Ops, px - 3, oy - 12, 8, 'F1', String(gx), 0.2, 0.25, 0.33);
+      }
+      for (let gy = 0; gy <= 20; gy += 2) {
+        const py = oy + gy * sy;
+        page1Ops.push(`${ox - 8} ${py} m ${ox + 11 * sx} ${py} l S`);
+        if (gy > 0) addText(page1Ops, ox - 22, py - 3, 8, 'F1', String(gy), 0.2, 0.25, 0.33);
+      }
+      // Axes
+      page1Ops.push('0.12 0.16 0.23 RG 1.3 w');
+      page1Ops.push(`${ox} ${oy - 8} m ${ox} ${oy + 20 * sy + 10} l S`);
+      page1Ops.push(`${ox - 10} ${oy} m ${ox + 11 * sx + 12} ${oy} l S`);
+      addText(page1Ops, ox - 12, oy + 20 * sy + 6, 9, 'F2', 'y');
+      addText(page1Ops, ox + 11 * sx + 15, oy - 3, 9, 'F2', 'x');
+
+      // Railroad Line L: y = 2x + 3 (from x=0, y=3 to x=8.5, y=20)
+      page1Ops.push('0.01 0.52 0.78 RG 2 w');
+      page1Ops.push(`${ox} ${oy + 3 * sy} m ${ox + 8.5 * sx} ${oy + 20 * sy} l S`);
+      addText(page1Ops, ox + 7.4 * sx, oy + 18.6 * sy, 10, 'F2', 'L: y = 2x + 3', 0.01, 0.52, 0.78);
+
+      // Points C(2,10) and D(10,14)
+      const cx = ox + 2 * sx, cy = oy + 10 * sy;
+      const dx = ox + 10 * sx, dy = oy + 14 * sy;
+      page1Ops.push('0.01 0.52 0.78 rg');
+      page1Ops.push(`${cx - 3} ${cy - 3} 6 6 re f`);
+      page1Ops.push(`${dx - 3} ${dy - 3} 6 6 re f`);
+      addText(page1Ops, cx + 6, cy + 4, 9.5, 'F2', 'C(2, 10)', 0.01, 0.52, 0.78);
+      addText(page1Ops, dx - 38, dy + 6, 9.5, 'F2', 'D(10, 14)', 0.01, 0.52, 0.78);
+
+      // Questions 1 - 3 on Page 1
+      const p1Questions = [
+        { num: '1.', text: 'Connect points C and D on the grid above. Write down the equation of line CD.', boxH: 48 },
+        { num: '2.', text: 'Line CD intersects the railroad line L at point E. Label point E on your graph.', boxH: 26 },
+        { num: '3.', text: 'Find the coordinates of E algebraically.', boxH: 54 }
+      ];
+
+      let curY = 412;
+      for (const q of p1Questions) {
+        const lines = wrapPdfText(`${q.num} ${q.text}`, 92);
+        for (const line of lines) {
+          addText(page1Ops, 50, curY, 10, 'F2', line);
+          curY -= 14;
+        }
+        page1Ops.push(`0.58 0.64 0.72 RG 0.7 w 50 ${curY - q.boxH + 8} 495 ${q.boxH} re S`);
+        curY -= (q.boxH + 10);
+      }
+      addText(page1Ops, 50, 28, 8.5, 'F1', 'Grade 11 Mathematics — Perpendicular Bisectors Investigation', 0.4, 0.45, 0.52);
+      addText(page1Ops, 500, 28, 8.5, 'F1', 'Page 1 of 2', 0.4, 0.45, 0.52);
+
+      // --- PAGE 2: Questions 4 - 9 with Unlined Workspace Boxes ---
+      addText(page2Ops, 50, 795, 9, 'F2', 'GRADE 11 MATHEMATICS — OPTIONAL INVESTIGATION (CONTINUED)', 0.01, 0.52, 0.78);
+      const p2Questions = [
+        { num: '4.', text: 'A committee is considering point E on railroad line L for a train station servicing both towns. Give one reason why E would be a good choice and one reason why E would be a bad choice.', boxH: 56 },
+        { num: '5.', text: 'Next, the committee examines point M, the midpoint of CD, as a possible location. Find the coordinates of M. Would point M be a suitable location for the train station? Explain.', boxH: 58 },
+        { num: '6.', text: 'Let P(x, y) be any point equally distant from C(2, 10) and D(10, 14). Using the distance formula, set up an equation where distance PC equals distance PD, and simplify it to find a relationship between x and y. Give coordinates of a few points fulfilling this criterion. Would any be suitable?', boxH: 88 },
+        { num: '7.', text: 'All points equally distant from C and D lie on a line N. Using M, the midpoint of CD, find the equation of line N.', boxH: 58 },
+        { num: '8.', text: 'Determine the intersection point T of line L and line N. Explain why point T is equally distant from town C and town D and also lies on the railroad line.', boxH: 64 },
+        { num: '9.', text: 'Is T the only point satisfying the conditions for the train station location? Are there others?', boxH: 46 }
+      ];
+
+      let curY2 = 768;
+      for (const q of p2Questions) {
+        const lines = wrapPdfText(`${q.num} ${q.text}`, 94);
+        for (const line of lines) {
+          addText(page2Ops, 50, curY2, 9.8, 'F2', line);
+          curY2 -= 13;
+        }
+        page2Ops.push(`0.58 0.64 0.72 RG 0.7 w 50 ${curY2 - q.boxH + 8} 495 ${q.boxH} re S`);
+        curY2 -= (q.boxH + 9);
+      }
+      addText(page2Ops, 50, 28, 8.5, 'F1', 'Grade 11 Mathematics — Perpendicular Bisectors Investigation', 0.4, 0.45, 0.52);
+      addText(page2Ops, 500, 28, 8.5, 'F1', 'Page 2 of 2', 0.4, 0.45, 0.52);
+
+      // Assemble valid PDF binary
+      const stream1 = page1Ops.join('\n');
+      const stream2 = page2Ops.join('\n');
+
+      const objects = [
+        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+        '2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj',
+        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 7 0 R >> endobj',
+        '4 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 8 0 R >> endobj',
+        '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
+        '6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj',
+        `7 0 obj << /Length ${stream1.length} >> stream\n${stream1}\nendstream endobj`,
+        `8 0 obj << /Length ${stream2.length} >> stream\n${stream2}\nendstream endobj`
+      ];
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdf.length);
+        pdf += obj + '\n';
+      }
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i <= objects.length; i++) {
+        pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      }
+      pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      const pdfBlob = new Blob([pdf], { type: 'application/pdf' });
+      triggerDownload(pdfBlob, '04_Perpendicular_Bisector_Investigation.docx');
+      showToast('Investigation (.docx) downloaded!');
+    }
+
+    /* =========================================================================
+       7. DOWNLOAD HELPER & INITIALIZATION
+       ========================================================================= */
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSlideUI();
+      ['p1', 'p2', 'p3', 'p4'].forEach(pid => {
+        const canvas = document.getElementById(`canvas-${pid}`);
+        initCanvasDrawing(canvas, practiceStates[pid]);
+      });
+      initCanvasDrawing(document.getElementById('largeWbCanvas'), largeWbState);
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentSlide >= 2 && currentSlide <= 5) {
+        resizePracticeCanvas(`p${currentSlide - 1}`);
+      }
+    });
+  </script>
+</body>
+</html>
