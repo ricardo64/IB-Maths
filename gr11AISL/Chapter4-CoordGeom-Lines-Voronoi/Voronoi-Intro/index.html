@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade 11 Mathematics — Introduction to Voronoi Diagrams</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX for crisp mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0f172a;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .mono-font { font-family: 'JetBrains Mono', monospace; }
+    .slide {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 5.25rem 2rem 2.5rem 2rem;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .wb-canvas-plain {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+      background-image: none;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-900 antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- GLOBAL FLOATING TOP TOOLBAR -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 font-bold text-sm border border-sky-500/30">
+          V
+        </span>
+        <span class="hidden md:inline-block text-slate-200 font-semibold text-sm tracking-tight">
+          Gr11 Math • Voronoi Diagrams Intro
+        </span>
+      </div>
+
+      <!-- Quick Jump Dropdown -->
+      <div class="relative">
+        <select id="slideSelect" aria-label="Jump to slide" onchange="goToSlide(parseInt(this.value, 10))"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium rounded-lg px-3 py-1.5 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer transition">
+          <option value="0">Slide 1: Voronoi Diagrams — Introduction</option>
+          <option value="1">Slide 2: Equidistant Locations (Q4)</option>
+          <option value="2">Slide 3: Take a Guess...</option>
+          <option value="3">Slide 4: Test Your Guess &amp; Sketch</option>
+          <option value="4">Slide 5: How Does Your Sketch Compare?</option>
+          <option value="5">Slide 6: Voronoi Vocabulary &amp; Fire Stations</option>
+          <option value="6">Slide 7: Interactive Voronoi Diagram Builder</option>
+          <option value="7">Slide 8: Voronoi Diagrams - Mitch Campbell</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Right Controls: Slide Nav + Large Whiteboard -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center bg-slate-800 rounded-lg p-1 border border-slate-700">
+        <button id="prevBtn" onclick="changeSlide(-1)" title="Previous Slide (Left Arrow)"
+          class="px-2.5 py-1 rounded-md text-slate-200 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-medium transition flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span class="hidden sm:inline">Prev</span>
+        </button>
+        <span id="slideCounter" class="px-3 text-xs sm:text-sm font-semibold text-sky-400 mono-font">
+          1 / 8
+        </span>
+        <button id="nextBtn" onclick="changeSlide(1)" title="Next Slide (Right Arrow)"
+          class="px-2.5 py-1 rounded-md text-slate-200 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-medium transition flex items-center gap-1">
+          <span class="hidden sm:inline">Next</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <button onclick="openLargeWhiteboard()"
+        class="bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-lg shadow-md shadow-amber-500/20 transition flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+        </svg>
+        <span>Whiteboard</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FULL-SCREEN OVERLAY WHITEBOARD MODAL -->
+  <div id="largeWhiteboardModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex flex-col p-3 sm:p-5">
+    <div class="bg-slate-900 border border-slate-700 rounded-t-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+        <h2 class="text-white font-bold text-sm sm:text-base">Full-Screen Classroom Whiteboard</h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="setLargeWbTool('pen', '#1d4ed8')" data-lwb-tool="blue"
+          class="lwb-btn ring-2 ring-amber-400 bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-blue-600 border border-white/40"></span> Blue
+        </button>
+        <button onclick="setLargeWbTool('pen', '#0f172a')" data-lwb-tool="black"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-slate-950 border border-white/60"></span> Black
+        </button>
+        <button onclick="setLargeWbTool('pen', '#15803d')" data-lwb-tool="green"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-green-600 border border-white/40"></span> Green
+        </button>
+        <button onclick="setLargeWbTool('pen', '#dc2626')" data-lwb-tool="red"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-red-600 border border-white/40"></span> Red
+        </button>
+        <div class="h-5 w-px bg-slate-700 mx-1"></div>
+        <button onclick="setLargeWbTool('eraser', '#ffffff')" data-lwb-tool="eraser"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          Eraser
+        </button>
+        <button onclick="clearLargeWhiteboard()"
+          class="bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          Clear Board
+        </button>
+        <button onclick="closeLargeWhiteboard()"
+          class="bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition ml-1">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+    <div id="largeWbWrapper" class="flex-1 w-full bg-white rounded-b-xl overflow-hidden shadow-2xl relative">
+      <canvas id="largeWbCanvas" class="wb-canvas-plain w-full h-full block"></canvas>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 1: INTERACTIVE FIRE STATIONS                                    -->
+  <!-- ===================================================================== -->
+  <section class="slide active bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-slate-100" id="slide-0">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 text-sm font-bold uppercase tracking-wider mb-2">
+            Grade 11 Mathematics • Chapter 4 (p. 190)
+          </span>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight">
+            Voronoi Diagrams — Introduction
+          </h1>
+          <h2 class="text-xl sm:text-2xl font-bold text-amber-400 mt-1.5">
+            Nearest Fire Station Dispatch
+          </h2>
+          <p class="text-slate-300 text-lg sm:text-xl mt-2">
+            Partitioning a plane into regions based on distance to a specific set of points (sites).
+          </p>
+        </div>
+        <button onclick="resetFireStationQuestions()"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer shrink-0">
+          Reset Questions
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-md border border-slate-200 flex flex-col items-center">
+          <svg id="fireGridSvg1" viewBox="0 0 420 420" class="w-full max-w-[420px] h-auto rounded-xl border border-slate-300 bg-white">
+            <g stroke="#cbd5e1" stroke-width="1">
+              <line x1="42" y1="18" x2="42" y2="382"/><line x1="84" y1="18" x2="84" y2="382"/>
+              <line x1="126" y1="18" x2="126" y2="382"/><line x1="168" y1="18" x2="168" y2="382"/>
+              <line x1="210" y1="18" x2="210" y2="382"/><line x1="252" y1="18" x2="252" y2="382"/>
+              <line x1="294" y1="18" x2="294" y2="382"/><line x1="336" y1="18" x2="336" y2="382"/>
+              <line x1="378" y1="18" x2="378" y2="382"/>
+              <line x1="34" y1="382" x2="405" y2="382"/><line x1="34" y1="340" x2="405" y2="340"/>
+              <line x1="34" y1="298" x2="405" y2="298"/><line x1="34" y1="256" x2="405" y2="256"/>
+              <line x1="34" y1="214" x2="405" y2="214"/><line x1="34" y1="172" x2="405" y2="172"/>
+              <line x1="34" y1="130" x2="405" y2="130"/><line x1="34" y1="88" x2="405" y2="88"/>
+              <line x1="34" y1="46" x2="405" y2="46"/>
+            </g>
+            <g stroke="#0f172a" stroke-width="1.8">
+              <line x1="42" y1="392" x2="42" y2="14"/>
+              <line x1="32" y1="382" x2="408" y2="382"/>
+            </g>
+            <g font-size="12" fill="#334155">
+              <text x="80" y="398">1</text><text x="122" y="398">2</text><text x="164" y="398">3</text>
+              <text x="206" y="398">4</text><text x="248" y="398">5</text><text x="290" y="398">6</text>
+              <text x="332" y="398">7</text><text x="374" y="398">8</text>
+              <text x="24" y="344">1</text><text x="24" y="302">2</text><text x="24" y="260">3</text>
+              <text x="24" y="218">4</text><text x="24" y="176">5</text><text x="24" y="134">6</text>
+              <text x="24" y="92">7</text><text x="24" y="50">8</text>
+            </g>
+
+            <g id="fsQueryMarker1" class="hidden">
+              <circle id="fsQueryDot1" cx="294" cy="256" r="6" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
+              <text id="fsQueryLabel1" x="302" y="252" font-size="12" font-weight="800" fill="#0f172a">Taylor Swift (6, 3)</text>
+            </g>
+
+            <circle cx="84" cy="130" r="5" fill="#dc2626"/>
+            <text x="68" y="119" font-size="15" font-weight="700" fill="#dc2626">A</text>
+
+            <circle cx="252" cy="46" r="5" fill="#2563eb"/>
+            <text x="236" y="64" font-size="15" font-weight="700" fill="#2563eb">B</text>
+
+            <circle cx="336" cy="298" r="5" fill="#15803d"/>
+            <text x="320" y="287" font-size="15" font-weight="700" fill="#15803d">C</text>
+
+            <circle cx="84" cy="298" r="5" fill="#7c3aed"/>
+            <text x="68" y="287" font-size="15" font-weight="700" fill="#7c3aed">D</text>
+          </svg>
+        </div>
+
+        <div class="lg:col-span-6 space-y-4 max-h-[560px] overflow-y-auto pr-1">
+          <!-- QUESTION 1 -->
+          <div id="fsQ1Card" class="bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+            <p class="text-base sm:text-lg text-slate-800 mb-3">
+              When a fire starts in the city, it is important that the nearest fire station is alerted.
+            </p>
+            <p class="text-base sm:text-lg font-bold text-slate-900 mb-2">
+              1) Which fire station is closest to Taylor Swift's apartment which is at location $(6,3)$?
+            </p>
+            <div class="text-xl mb-3">🤔</div>
+            <div class="space-y-2.5 text-base text-slate-800" id="fsQ1Options">
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="radio" name="fsq1" value="A" class="w-4 h-4 accent-pink-700"> <span>fire station A</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="radio" name="fsq1" value="B" class="w-4 h-4 accent-pink-700"> <span>fire station B</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="radio" name="fsq1" value="C" class="w-4 h-4 accent-pink-700"> <span>fire station C</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="radio" name="fsq1" value="D" class="w-4 h-4 accent-pink-700"> <span>fire station D</span>
+              </label>
+            </div>
+            <div id="fsQ1Feedback" class="hidden mt-3 p-3 rounded-xl text-sm font-semibold"></div>
+            <div class="mt-4 flex items-center gap-3">
+              <button id="fsQ1SubmitBtn" onclick="submitFsQ1()"
+                class="bg-pink-700 hover:bg-pink-600 text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow transition cursor-pointer">
+                Submit
+              </button>
+              <button id="fsQ1EditBtn" onclick="editFsQ1()"
+                class="hidden border-2 border-pink-700 text-slate-900 font-bold text-sm px-4 py-2 rounded-lg hover:bg-pink-50 transition cursor-pointer">
+                Edit my response
+              </button>
+            </div>
+          </div>
+
+          <!-- QUESTION 2 -->
+          <div id="fsQ2Card" class="hidden bg-white rounded-2xl p-6 shadow-md border border-slate-200 animate-[fadeSlideIn_0.25s_ease-out]">
+            <p class="text-base sm:text-lg font-bold text-slate-900 mb-2">
+              2) Which fire station is closest to TBLS which is at location $(4,6)$?
+            </p>
+            <div class="text-xl mb-3">🤔</div>
+            <div class="space-y-2.5 text-base text-slate-800" id="fsQ2Options">
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="radio" name="fsq2" value="A" class="w-4 h-4 accent-pink-700"> <span>fire station A</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="radio" name="fsq2" value="B" class="w-4 h-4 accent-pink-700"> <span>fire station B</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="radio" name="fsq2" value="C" class="w-4 h-4 accent-pink-700"> <span>fire station C</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="radio" name="fsq2" value="D" class="w-4 h-4 accent-pink-700"> <span>fire station D</span>
+              </label>
+            </div>
+            <div id="fsQ2Feedback" class="hidden mt-3 p-3 rounded-xl text-sm font-semibold"></div>
+            <div class="mt-4 flex items-center gap-3">
+              <button id="fsQ2SubmitBtn" onclick="submitFsQ2()"
+                class="bg-pink-700 hover:bg-pink-600 text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow transition cursor-pointer">
+                Submit
+              </button>
+              <button id="fsQ2EditBtn" onclick="editFsQ2()"
+                class="hidden border-2 border-pink-700 text-slate-900 font-bold text-sm px-4 py-2 rounded-lg hover:bg-pink-50 transition cursor-pointer">
+                Edit my response
+              </button>
+            </div>
+          </div>
+
+          <!-- QUESTION 3 -->
+          <div id="fsQ3Card" class="hidden bg-white rounded-2xl p-6 shadow-md border border-slate-200 animate-[fadeSlideIn_0.25s_ease-out]">
+            <p class="text-base sm:text-lg font-bold text-slate-900 mb-2">
+              3) The McDonald's at location $(1,4)$ is special. Which fire station is closest??
+            </p>
+            <div class="text-xl mb-1">🤔</div>
+            <p class="text-sm italic text-slate-600 mb-3">(Select all that apply.)</p>
+            <div class="space-y-2.5 text-base text-slate-800" id="fsQ3Options">
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" name="fsq3" value="A" class="w-4 h-4 accent-pink-700"> <span>fire station A</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" name="fsq3" value="B" class="w-4 h-4 accent-pink-700"> <span>fire station B</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" name="fsq3" value="C" class="w-4 h-4 accent-pink-700"> <span>fire station C</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" name="fsq3" value="D" class="w-4 h-4 accent-pink-700"> <span>fire station D</span>
+              </label>
+            </div>
+            <div id="fsQ3Feedback" class="hidden mt-3 p-3 rounded-xl text-sm font-semibold"></div>
+            <div class="mt-4 flex items-center gap-3">
+              <button id="fsQ3SubmitBtn" onclick="submitFsQ3()"
+                class="bg-pink-700 hover:bg-pink-600 text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow transition cursor-pointer">
+                Submit
+              </button>
+              <button id="fsQ3NextSlideBtn" onclick="changeSlide(1)"
+                class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow transition cursor-pointer">
+                Continue to Slide 2 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 2: EQUIDISTANT LOCATIONS                                        -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-1">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <div class="text-center mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-sky-600/10 text-sky-700 border border-sky-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+          Interactive Discovery • Activity 2
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          This map shows the locations of 4 fire stations in a city.
+        </h1>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-md border border-slate-200 flex flex-col items-center">
+          <svg id="fireGridSvg2" viewBox="0 0 420 420" onclick="plotEquidistantClick(event)"
+            class="w-full max-w-[420px] h-auto rounded-xl border border-slate-300 bg-white cursor-crosshair">
+            <g stroke="#cbd5e1" stroke-width="1">
+              <line x1="42" y1="18" x2="42" y2="382"/><line x1="84" y1="18" x2="84" y2="382"/>
+              <line x1="126" y1="18" x2="126" y2="382"/><line x1="168" y1="18" x2="168" y2="382"/>
+              <line x1="210" y1="18" x2="210" y2="382"/><line x1="252" y1="18" x2="252" y2="382"/>
+              <line x1="294" y1="18" x2="294" y2="382"/><line x1="336" y1="18" x2="336" y2="382"/>
+              <line x1="378" y1="18" x2="378" y2="382"/>
+              <line x1="34" y1="382" x2="405" y2="382"/><line x1="34" y1="340" x2="405" y2="340"/>
+              <line x1="34" y1="298" x2="405" y2="298"/><line x1="34" y1="256" x2="405" y2="256"/>
+              <line x1="34" y1="214" x2="405" y2="214"/><line x1="34" y1="172" x2="405" y2="172"/>
+              <line x1="34" y1="130" x2="405" y2="130"/><line x1="34" y1="88" x2="405" y2="88"/>
+              <line x1="34" y1="46" x2="405" y2="46"/>
+            </g>
+            <g stroke="#0f172a" stroke-width="1.8">
+              <line x1="42" y1="392" x2="42" y2="14"/>
+              <line x1="32" y1="382" x2="408" y2="382"/>
+            </g>
+            <g font-size="12" fill="#334155">
+              <text x="80" y="398">1</text><text x="122" y="398">2</text><text x="164" y="398">3</text>
+              <text x="206" y="398">4</text><text x="248" y="398">5</text><text x="290" y="398">6</text>
+              <text x="332" y="398">7</text><text x="374" y="398">8</text>
+              <text x="24" y="344">1</text><text x="24" y="302">2</text><text x="24" y="260">3</text>
+              <text x="24" y="218">4</text><text x="24" y="176">5</text><text x="24" y="134">6</text>
+              <text x="24" y="92">7</text><text x="24" y="50">8</text>
+            </g>
+
+            <g id="eqTestMarker" class="hidden">
+              <circle id="eqTestCircle" cx="210" cy="298" r="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+              <text id="eqTestText" x="218" y="294" font-size="12" font-weight="800" fill="#0f172a">(4, 2)</text>
+            </g>
+
+            <circle cx="84" cy="130" r="5" fill="#dc2626"/>
+            <text x="68" y="119" font-size="15" font-weight="700" fill="#dc2626">A</text>
+            <circle cx="252" cy="46" r="5" fill="#2563eb"/>
+            <text x="236" y="64" font-size="15" font-weight="700" fill="#2563eb">B</text>
+            <circle cx="336" cy="298" r="5" fill="#15803d"/>
+            <text x="320" y="287" font-size="15" font-weight="700" fill="#15803d">C</text>
+            <circle cx="84" cy="298" r="5" fill="#7c3aed"/>
+            <text x="68" y="287" font-size="15" font-weight="700" fill="#7c3aed">D</text>
+          </svg>
+          <p class="text-xs text-slate-500 mt-2">Tip: Click anywhere on the grid to test a coordinate and check its distance to A, B, C, and D!</p>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+          <p class="text-base sm:text-lg font-bold text-slate-900 mb-4">
+            4) What are the coordinates of another point somewhere in the city that is equally close to two different fire stations? How do you know?
+          </p>
+
+          <div class="rounded-xl border border-slate-300 overflow-hidden bg-white shadow-inner">
+            <div class="p-4 space-y-3">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Another coordinate equally close to two different fire stations is...</label>
+                <input id="q4CoordInput" type="text" placeholder="e.g., (4, 2) or (3, 7) or (4, 5)"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-600 text-base font-medium"/>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">I know this because...</label>
+                <textarea id="q4ReasonInput" rows="3" placeholder="Explain using midpoint, equal distances, or perpendicular bisector..."
+                  class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-600 text-base"></textarea>
+              </div>
+            </div>
+            <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex items-center justify-between">
+              <span class="text-xs text-slate-500">Examples: $(4,2)$, $(3,7)$, $(4,5)$, $(2,4)$</span>
+              <button onclick="submitQ4Response()"
+                class="bg-pink-700 hover:bg-pink-600 text-white font-bold text-sm px-5 py-2 rounded-lg shadow transition cursor-pointer">
+                Submit
+              </button>
+            </div>
+          </div>
+
+          <div id="q4Feedback" class="hidden mt-4 p-4 rounded-xl text-sm sm:text-base font-medium"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 3: TAKE A GUESS...                                              -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-2">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <div class="text-center mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-indigo-600/10 text-indigo-700 border border-indigo-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+          Visual Estimation • Activity 3
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Take a guess...
+        </h1>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-md border border-slate-200 flex justify-center">
+          <svg id="guessSvg" viewBox="0 0 460 360" class="w-full max-w-[460px] h-auto rounded-xl border border-slate-300 bg-white">
+            <circle id="guessMinRadius" cx="204" cy="186" r="94.9" fill="none" stroke="#15803d" stroke-width="2" stroke-dasharray="6,4" class="hidden"/>
+            <circle cx="111" cy="167" r="8" fill="#86efac" stroke="#15803d" stroke-width="2.5"/>
+            <circle cx="135" cy="252" r="8" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2.5"/>
+            <circle cx="303" cy="135" r="8" fill="#c4b5fd" stroke="#6d28d9" stroke-width="2.5"/>
+            <circle cx="321" cy="272" r="8" fill="#fca5a5" stroke="#dc2626" stroke-width="2.5"/>
+            <circle cx="204" cy="186" r="8" fill="#94a3b8" stroke="#0f172a" stroke-width="2.8"/>
+          </svg>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+          <p class="text-lg font-bold text-slate-900 mb-4">
+            The black dot is closest to...
+          </p>
+          <div class="space-y-3 text-base text-slate-800">
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="guessDot" value="green" class="w-4 h-4 accent-pink-700"> <span>the green dot</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="guessDot" value="blue" class="w-4 h-4 accent-pink-700"> <span>the blue dot</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="guessDot" value="purple" class="w-4 h-4 accent-pink-700"> <span>the purple dot</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="guessDot" value="red" class="w-4 h-4 accent-pink-700"> <span>the red dot</span>
+            </label>
+          </div>
+
+          <div id="guessFeedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-semibold"></div>
+
+          <div class="mt-5 flex items-center gap-3">
+            <button onclick="submitGuessDot()"
+              class="bg-pink-700 hover:bg-pink-600 text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow transition cursor-pointer">
+              Submit
+            </button>
+            <button id="guessNextBtn" onclick="changeSlide(1)"
+              class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow transition cursor-pointer">
+              Test your guess →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 4: TEST YOUR GUESS & SKETCH BOUNDARIES                          -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-3">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <div class="text-center mb-4">
+        <span class="inline-block px-3 py-1 rounded-full bg-indigo-600/10 text-indigo-700 border border-indigo-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+          Interactive Exploration • Activity 4
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Test your guess
+        </h1>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-md border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-base font-semibold text-slate-800">
+              Drag the middle point around, and pay attention to the color. What do you notice?
+            </p>
+            <div class="flex items-center gap-2">
+              <button id="testModeDragBtn" onclick="setTestCanvasMode('drag')"
+                class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                Drag Point Mode
+              </button>
+              <button id="testModeSketchBtn" onclick="setTestCanvasMode('sketch')"
+                class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                Sketch Boundaries
+              </button>
+              <button onclick="clearTestSketch()"
+                class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                Clear Sketch
+              </button>
+            </div>
+          </div>
+
+          <div class="relative w-full max-w-[520px] mx-auto rounded-xl border border-slate-300 overflow-hidden bg-white">
+            <canvas id="testGuessCanvas" width="520" height="390" class="w-full h-auto block touch-none cursor-grab"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-md border border-slate-200 space-y-4">
+          <h2 class="text-lg font-extrabold text-slate-900 border-b border-slate-200 pb-2">
+            Explore &amp; Sketch the Regions
+          </h2>
+          <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sm sm:text-base text-slate-800 space-y-2">
+            <p><strong>1. Drag Mode:</strong> Drag the middle dot across the box. Its color automatically changes to match whichever of the 4 dots is closest!</p>
+            <p><strong>2. Sketch Mode:</strong> Switch to <strong>Sketch Boundaries</strong> and draw the lines where the color changes from one dot to another.</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-slate-800 mb-1.5">What do you notice as you drag the point?</label>
+            <textarea id="testNoticeInput" rows="3" placeholder="Write your observation here..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm sm:text-base"></textarea>
+          </div>
+
+          <button onclick="goToCompareSlide()"
+            class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm py-3 rounded-xl shadow transition cursor-pointer">
+            Compare My Sketch with Exact Boundaries →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 5: HOW DOES YOUR SKETCH COMPARE?                                -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-4">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <div class="text-center mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-600/10 text-emerald-800 border border-emerald-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+          Self-Reflection • Activity 5
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          How does your sketch compare?
+        </h1>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-md border border-slate-200 flex flex-col items-center">
+          <div class="w-full max-w-[460px] rounded-xl border border-slate-300 overflow-hidden bg-white">
+            <div class="bg-slate-100 border-b border-slate-300 px-3 py-1.5 flex items-center gap-3 text-slate-600 text-xs">
+              <span class="px-2 py-1 bg-white border border-slate-300 rounded font-bold text-slate-900">↖</span>
+              <span>•</span><span>╱</span><span>⊙</span><span>∠</span><span>⬠</span>
+              <span class="ml-auto font-semibold text-slate-500">Exact Voronoi Boundaries</span>
+            </div>
+            <canvas id="compareCanvas" width="520" height="390" class="w-full h-auto block"></canvas>
+          </div>
+          <label class="mt-3 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer">
+            <input id="toggleStudentSketchCheck" type="checkbox" checked onchange="renderCompareCanvas()" class="w-4 h-4 accent-indigo-600">
+            <span>Overlay my rough sketch from Slide 4</span>
+          </label>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-md border border-slate-200 space-y-4">
+          <p class="text-base sm:text-lg text-slate-800">
+            To the left, you can see a mathematically precise version of the boundaries you just sketched.
+          </p>
+          <p class="text-base sm:text-lg font-bold text-slate-900">
+            How does your rough sketch compare? Were there any problematic areas in your sketch? Explain after you choose a rating for yourself:
+          </p>
+
+          <div class="space-y-2.5 text-base text-slate-800">
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="sketchRating" value="nailed" onchange="showRatingBox()" class="w-4 h-4 accent-pink-700">
+              <span>Nailed it.</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="sketchRating" value="close" onchange="showRatingBox()" class="w-4 h-4 accent-pink-700">
+              <span>Mine is pretty close, I guess.</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="sketchRating" value="different" onchange="showRatingBox()" class="w-4 h-4 accent-pink-700">
+              <span>Wow, mine is <em>*very*</em> different.</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="sketchRating" value="whoa" onchange="showRatingBox()" class="w-4 h-4 accent-pink-700">
+              <span>Whoa...it was supposed to look like <em>*that*</em>? Seriously?</span>
+            </label>
+          </div>
+
+          <div id="ratingExplainBox" class="hidden pt-2 space-y-3">
+            <textarea rows="2" placeholder="Explain any problematic areas in your sketch..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm sm:text-base"></textarea>
+            <button onclick="changeSlide(1)"
+              class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow transition cursor-pointer">
+              Continue to Voronoi Vocabulary →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 6: VORONOI VOCABULARY & FIRE STATIONS                           -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-slate-100" id="slide-5">
+    <div class="max-w-[1440px] w-full mx-auto flex-1 flex flex-col justify-center">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-6 bg-white text-slate-900 rounded-2xl p-6 sm:p-7 shadow-xl border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-4">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Real-World Context: Four Fire Stations</h2>
+              <button id="fireBisectorsBtn" onclick="toggleFireBisectors()"
+                class="text-xs font-bold uppercase tracking-wider text-white bg-sky-600 hover:bg-sky-500 px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer">
+                Show All ⊥ Bisectors
+              </button>
+            </div>
+
+            <svg id="fireVoronoiSvg" viewBox="0 0 460 285" class="w-full h-auto rounded-xl border-2 border-slate-800 overflow-hidden shadow-sm">
+              <polygon points="42,14 138,14 247.7,142 234,154 42,154" fill="#fee2e2" stroke="#1e293b" stroke-width="2"
+                class="hover:opacity-85 transition cursor-pointer"
+                onclick="highlightFireInfo('Fire Station A (1, 6): Every location in this red cell is closer to Fire Station A than to any other station.')"/>
+
+              <polygon points="138,14 426,14 426,107.33 247.7,142" fill="#dbeafe" stroke="#1e293b" stroke-width="2"
+                class="hover:opacity-85 transition cursor-pointer"
+                onclick="highlightFireInfo('Fire Station B (5, 8): Every location in this blue cell is closer to Fire Station B than to any other station.')"/>
+
+              <polygon points="42,154 234,154 234,266 42,266" fill="#ede9fe" stroke="#1e293b" stroke-width="2"
+                class="hover:opacity-85 transition cursor-pointer"
+                onclick="highlightFireInfo('Fire Station D (1, 2): Every location in this purple cell is closer to Fire Station D than to any other station.')"/>
+
+              <polygon points="234,154 247.7,142 426,107.33 426,266 234,266" fill="#dcfce7" stroke="#1e293b" stroke-width="2"
+                class="hover:opacity-85 transition cursor-pointer"
+                onclick="highlightFireInfo('Fire Station C (7, 2): Every location in this green cell is closer to Fire Station C than to any other station.')"/>
+
+              <g stroke="#0f172a" stroke-opacity="0.1" stroke-width="1" pointer-events="none">
+                <line x1="90" y1="14" x2="90" y2="266"/><line x1="138" y1="14" x2="138" y2="266"/>
+                <line x1="186" y1="14" x2="186" y2="266"/><line x1="234" y1="14" x2="234" y2="266"/>
+                <line x1="282" y1="14" x2="282" y2="266"/><line x1="330" y1="14" x2="330" y2="266"/>
+                <line x1="378" y1="14" x2="378" y2="266"/>
+                <line x1="42" y1="42" x2="426" y2="42"/><line x1="42" y1="70" x2="426" y2="70"/>
+                <line x1="42" y1="98" x2="426" y2="98"/><line x1="42" y1="126" x2="426" y2="126"/>
+                <line x1="42" y1="154" x2="426" y2="154"/><line x1="42" y1="182" x2="426" y2="182"/>
+                <line x1="42" y1="210" x2="426" y2="210"/><line x1="42" y1="238" x2="426" y2="238"/>
+              </g>
+
+              <g id="fireAllBisectorsGroup" class="hidden" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="6,4" pointer-events="none">
+                <line x1="247.7" y1="142" x2="354" y2="266"/>
+                <line x1="234" y1="154" x2="426" y2="154"/>
+                <line x1="234" y1="14" x2="234" y2="154"/>
+                <line x1="106" y1="266" x2="234" y2="154"/>
+                <line x1="247.7" y1="142" x2="394" y2="14"/>
+                <line x1="42" y1="182" x2="247.7" y2="142"/>
+                <line x1="42" y1="70" x2="426" y2="219.33"/>
+              </g>
+
+              <g font-size="10" fill="#334155">
+                <text x="87" y="278">1</text><text x="135" y="278">2</text><text x="183" y="278">3</text>
+                <text x="231" y="278">4</text><text x="279" y="278">5</text><text x="327" y="278">6</text>
+                <text x="375" y="278">7</text><text x="421" y="278">8</text>
+                <text x="28" y="241">1</text><text x="28" y="213">2</text><text x="28" y="185">3</text>
+                <text x="28" y="157">4</text><text x="28" y="129">5</text><text x="28" y="101">6</text>
+                <text x="28" y="73">7</text><text x="28" y="45">8</text>
+              </g>
+
+              <circle cx="234" cy="154" r="4.5" fill="#dc2626"/>
+              <circle cx="247.7" cy="142" r="4.5" fill="#dc2626"/>
+
+              <circle cx="90" cy="98" r="4.5" fill="#0f172a"/>
+              <text x="54" y="88" font-size="13" font-weight="700" fill="#0f172a">Station A (1,6)</text>
+
+              <circle cx="282" cy="42" r="4.5" fill="#0f172a"/>
+              <text x="242" y="31" font-size="13" font-weight="700" fill="#0f172a">Station B (5,8)</text>
+
+              <circle cx="378" cy="210" r="4.5" fill="#0f172a"/>
+              <text x="328" y="230" font-size="13" font-weight="700" fill="#0f172a">Station C (7,2)</text>
+
+              <circle cx="90" cy="210" r="4.5" fill="#0f172a"/>
+              <text x="54" y="230" font-size="13" font-weight="700" fill="#0f172a">Station D (1,2)</text>
+            </svg>
+
+            <div id="fireClickFeedback" class="mt-3 p-3 rounded-xl bg-slate-100 border border-slate-200 text-sm sm:text-base font-medium text-slate-800">
+              <strong>Discussion Prompt:</strong> What can this diagram be used for? (e.g., emergency fire dispatch zones, ambulance response districts, nearest service catchments).
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white text-slate-900 rounded-2xl p-6 sm:p-7 shadow-xl border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="border-b border-slate-200 pb-3 mb-4">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Essential Voronoi Vocabulary</h2>
+            </div>
+
+            <div class="space-y-3 text-base sm:text-lg">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-sky-700">Sites:</span> The given reference points (e.g., the 4 fire stations).
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-sky-700">Cells:</span> Regions containing all points closest to a specific site.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-sky-700">Boundaries / Edges:</span> Lines separating cells. Points on an edge are <strong>equidistant from two (or more) sites</strong>.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-rose-600">Vertices:</span> Intersections where edges meet. A vertex is <strong>equidistant from at least three sites</strong>.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 p-4 rounded-xl bg-amber-50 border-2 border-amber-300 flex items-center gap-4">
+            <svg viewBox="0 0 120 100" class="w-28 h-24 shrink-0 bg-white rounded-lg border border-amber-200">
+              <line x1="20" y1="22" x2="100" y2="78" stroke="#0f172a" stroke-width="2" stroke-dasharray="4,3"/>
+              <line x1="32" y1="90" x2="88" y2="10" stroke="#0284c7" stroke-width="2.5"/>
+              <polyline points="66,41 72,45 68,51" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+              <circle cx="20" cy="22" r="3.5" fill="#0f172a"/>
+              <text x="8" y="20" font-size="11" font-weight="700">A</text>
+              <circle cx="100" cy="78" r="3.5" fill="#0f172a"/>
+              <text x="103" y="88" font-size="11" font-weight="700">B</text>
+            </svg>
+            <div class="text-sm sm:text-base text-slate-900">
+              <span class="font-extrabold text-amber-900 block mb-0.5">Remember from last lesson...</span>
+              All points equidistant from $A$ and $B$ lie on the <strong>perpendicular bisector</strong> of segment $AB$. Every Voronoi edge is a segment of a perpendicular bisector!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 7: INTERACTIVE VORONOI DIAGRAM GENERATOR                        -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-6">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-600/10 text-indigo-700 border border-indigo-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+            Interactive Sandbox • Activity 6
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Build Your Own Voronoi Diagram
+          </h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="loadSampleVoronoiSites()"
+            class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer">
+            Load Sample Points
+          </button>
+          <button onclick="clearCustomVoronoiSites()"
+            class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-md border border-slate-200 space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">1. Enter Site Coordinates</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Type pairs of coordinates $(x, y)$ within the grid range $0 \le x \le 10$ and $0 \le y \le 10$, or click directly on the grid!
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="flex-1">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">x-coordinate</label>
+              <input id="customSiteX" type="number" step="0.5" min="0" max="10" placeholder="e.g. 2"
+                onkeydown="if(event.key === 'Enter') addCustomVoronoiSite()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base font-semibold mono-font"/>
+            </div>
+            <div class="flex-1">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">y-coordinate</label>
+              <input id="customSiteY" type="number" step="0.5" min="0" max="10" placeholder="e.g. 7"
+                onkeydown="if(event.key === 'Enter') addCustomVoronoiSite()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base font-semibold mono-font"/>
+            </div>
+            <div class="pt-5">
+              <button onclick="addCustomVoronoiSite()"
+                class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
+                + Add
+              </button>
+            </div>
+          </div>
+
+          <div id="customSiteError" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Added Sites (<span id="customSiteCount">0</span>)</span>
+              <span class="text-xs text-slate-400">Minimum 2 points needed</span>
+            </div>
+            <div id="customSitesList" class="min-h-[120px] max-h-[210px] overflow-y-auto p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap gap-2 content-start">
+              <span class="text-sm text-slate-400 italic">No coordinates added yet...</span>
+            </div>
+          </div>
+
+          <button onclick="generateCustomVoronoiDiagram()"
+            class="w-full bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-extrabold text-base py-3.5 rounded-xl shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+            </svg>
+            <span>Create Completed Voronoi Diagram</span>
+          </button>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-md border border-slate-200 flex flex-col items-center">
+          <div class="w-full max-w-[460px] rounded-xl border border-slate-300 overflow-hidden bg-white">
+            <canvas id="customVoronoiCanvas" width="460" height="460" onclick="handleCustomCanvasClick(event)"
+              class="w-full h-auto block cursor-crosshair"></canvas>
+          </div>
+          <p class="text-xs text-slate-500 mt-3 text-center">
+            Tip: You can also click anywhere on the $10 \times 10$ coordinate grid to place a point, then click <strong>Create Completed Voronoi Diagram</strong>!
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 8: EMBEDDED VIDEO TUTORIAL — VORONOI DIAGRAMS - MITCH CAMPBELL  -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-slate-100" id="slide-7">
+    <div class="max-w-4xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 text-xs font-bold uppercase tracking-wider mb-1.5">
+            Video Guide • GeoGebra &amp; Voronoi Walkthrough
+          </span>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
+            Voronoi Diagrams - Mitch Campbell
+          </h1>
+        </div>
+
+        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-2">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          <span>Preview Local .mp4</span>
+          <input type="file" accept="video/mp4,video/*" onchange="previewLocalIntroVideo(event)" class="hidden"/>
+        </label>
+      </div>
+
+      <!-- Single Centered Video Card -->
+      <div class="bg-slate-950 rounded-2xl p-3 sm:p-4 shadow-2xl border border-slate-800">
+        <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-800">
+          <video id="mitchCampbellVideo" controls preload="metadata" playsinline
+            onerror="handleIntroVideoError()"
+            class="w-full h-full object-contain">
+            <source src="Intro_Voronoi_Diagrams_Mitch_Campbell.mp4" type="video/mp4">
+            Your browser does not support HTML5 video playback.
+          </video>
+        </div>
+        <div id="introVideoStatusBanner" class="mt-3 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-slate-300 flex flex-wrap items-center justify-between gap-2">
+          <span><strong>Source file:</strong> <code class="mono-font text-sky-400">Intro_Voronoi_Diagrams_Mitch_Campbell.mp4</code> (plays directly when placed in the same GitHub folder as this presentation)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white border border-slate-700 px-4 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Updated!</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SLIDE NAVIGATION
+       ========================================================================= */
+    let currentSlide = 0;
+    const totalSlides = 8;
+
+    function updateSlideUI() {
+      document.querySelectorAll('.slide').forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentSlide);
+      });
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+      document.getElementById('slideSelect').value = String(currentSlide);
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+      // Pause video automatically when leaving Slide 8
+      const mitchVideo = document.getElementById('mitchCampbellVideo');
+      if (mitchVideo && currentSlide !== 7 && !mitchVideo.paused) {
+        mitchVideo.pause();
+      }
+
+      if (currentSlide === 3) drawTestGuessCanvas();
+      if (currentSlide === 4) renderCompareCanvas();
+      if (currentSlide === 6) drawCustomVoronoiCanvas();
+    }
+
+    function changeSlide(delta) {
+      const next = currentSlide + delta;
+      if (next >= 0 && next < totalSlides) {
+        currentSlide = next;
+        updateSlideUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentSlide = index;
+        updateSlideUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      const modal = document.getElementById('largeWhiteboardModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeLargeWhiteboard();
+        return;
+      }
+      if (e.key === 'ArrowRight') changeSlide(1);
+      else if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    /* =========================================================================
+       2. SLIDE 1: PROGRESSIVE FIRE STATION QUESTIONS (Q1 -> Q2 -> Q3)
+       ========================================================================= */
+    function showMapQueryPoint(x, y, label) {
+      const marker = document.getElementById('fsQueryMarker1');
+      const dot = document.getElementById('fsQueryDot1');
+      const txt = document.getElementById('fsQueryLabel1');
+      const px = 42 + x * 42;
+      const py = 382 - y * 42;
+      dot.setAttribute('cx', px);
+      dot.setAttribute('cy', py);
+      txt.setAttribute('x', px + 9);
+      txt.setAttribute('y', py - 5);
+      txt.textContent = label;
+      marker.classList.remove('hidden');
+    }
+
+    function submitFsQ1() {
+      const selected = document.querySelector('input[name="fsq1"]:checked');
+      const fb = document.getElementById('fsQ1Feedback');
+      fb.classList.remove('hidden');
+      if (!selected) {
+        fb.className = 'mt-3 p-3 rounded-xl text-sm font-semibold bg-amber-50 border border-amber-300 text-amber-900';
+        fb.textContent = 'Please select a fire station first!';
+        return;
+      }
+      if (selected.value === 'C') {
+        fb.className = 'mt-3 p-3 rounded-xl text-sm font-semibold bg-emerald-50 border border-emerald-300 text-emerald-900';
+        fb.textContent = 'Correct! Fire station C is closest to Mr. Lao\'s apartment at (6, 3).';
+        document.getElementById('fsQ1SubmitBtn').classList.add('hidden');
+        document.getElementById('fsQ1EditBtn').classList.remove('hidden');
+        document.getElementById('fsQ2Card').classList.remove('hidden');
+        showMapQueryPoint(6, 3, 'Mr. Lao (6,3)');
+      } else {
+        fb.className = 'mt-3 p-3 rounded-xl text-sm font-semibold bg-rose-50 border border-rose-300 text-rose-800';
+        fb.textContent = 'This is incorrect, please try again!';
+      }
+    }
+
+    function editFsQ1() {
+      document.getElementById('fsQ1SubmitBtn').classList.remove('hidden');
+      document.getElementById('fsQ1EditBtn').classList.add('hidden');
+    }
+
+    function submitFsQ2() {
+      const selected = document.querySelector('input[name="fsq2"]:checked');
+      const fb = document.getElementById('fsQ2Feedback');
+      fb.classList.remove('hidden');
+      if (!selected) {
+        fb.className = 'mt-3 p-3 rounded-xl text-sm font-semibold bg-amber-50 border border-amber-300 text-amber-900';
+        fb.textContent = 'Please select a fire station first!';
+        return;
+      }
+      if (selected.value === 'B') {
+        fb.className = 'mt-3 p-3 rounded-xl text-sm font-semibold bg-emerald-50 border border-emerald-300 text-emerald-900';
+        fb.textContent = 'Correct! Fire station B is closest to TBLS at (4, 6) (distance √5 ≈ 2.24 vs 3 units to A).';
+        document.getElementById('fsQ2SubmitBtn').classList.add('hidden');
+        document.getElementById('fsQ2EditBtn').classList.remove('hidden');
+        document.getElementById('fsQ3Card').classList.remove('hidden');
+        showMapQueryPoint(4, 6, 'TBLS (4,6)');
+      } else {
+        fb.className = 'mt-3 p-3 rounded-xl text-sm font-semibold bg-rose-50 border border-rose-300 text-rose-800';
+        fb.textContent = 'This is incorrect, please try again!';
+      }
+    }
+
+    function editFsQ2() {
+      document.getElementById('fsQ2SubmitBtn').classList.remove('hidden');
+      document.getElementById('fsQ2EditBtn').classList.add('hidden');
+    }
+
+    function submitFsQ3() {
+      const checked = Array.from(document.querySelectorAll('input[name="fsq3"]:checked')).map(cb => cb.value).sort();
+      const fb = document.getElementById('fsQ3Feedback');
+      fb.classList.remove('hidden');
+      if (checked.length === 2 && checked[0] === 'A' && checked[1] === 'D') {
+        fb.className = 'mt-3 p-3 rounded-xl text-sm font-semibold bg-emerald-50 border border-emerald-300 text-emerald-900';
+        fb.textContent = 'Correct! McDonald\'s at (1, 4) is equally close (2 units) to BOTH fire station A and fire station D!';
+        document.getElementById('fsQ3SubmitBtn').classList.add('hidden');
+        document.getElementById('fsQ3NextSlideBtn').classList.remove('hidden');
+        showMapQueryPoint(1, 4, "McDonald's (1,4)");
+      } else {
+        fb.className = 'mt-3 p-3 rounded-xl text-sm font-semibold bg-rose-50 border border-rose-300 text-rose-800';
+        fb.textContent = 'This is incorrect, please try again! (Hint: Check the distance from (1, 4) to both A and D.)';
+      }
+    }
+
+    function resetFireStationQuestions() {
+      ['fsq1', 'fsq2', 'fsq3'].forEach(name => {
+        document.querySelectorAll(`input[name="${name}"]`).forEach(el => el.checked = false);
+      });
+      ['fsQ1Feedback', 'fsQ2Feedback', 'fsQ3Feedback', 'fsQ2Card', 'fsQ3Card', 'fsQ1EditBtn', 'fsQ2EditBtn', 'fsQ3NextSlideBtn', 'fsQueryMarker1'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      ['fsQ1SubmitBtn', 'fsQ2SubmitBtn', 'fsQ3SubmitBtn'].forEach(id => {
+        document.getElementById(id).classList.remove('hidden');
+      });
+    }
+
+    /* =========================================================================
+       3. SLIDE 2: EQUIDISTANT POINT CHECKER (Q4)
+       ========================================================================= */
+    const stations = [
+      { name: 'A', x: 1, y: 6 },
+      { name: 'B', x: 5, y: 8 },
+      { name: 'C', x: 7, y: 2 },
+      { name: 'D', x: 1, y: 2 }
+    ];
+
+    function checkPointDistances(x, y) {
+      const dists = stations.map(s => ({
+        name: s.name,
+        d2: Math.round(((x - s.x) ** 2 + (y - s.y) ** 2) * 1000) / 1000
+      })).sort((a, b) => a.d2 - b.d2);
+      const isEquidistant = Math.abs(dists[0].d2 - dists[1].d2) < 0.05;
+      return { dists, isEquidistant };
+    }
+
+    function plotEquidistantClick(e) {
+      const svg = document.getElementById('fireGridSvg2');
+      const rect = svg.getBoundingClientRect();
+      const svgX = ((e.clientX - rect.left) / rect.width) * 420;
+      const svgY = ((e.clientY - rect.top) / rect.height) * 420;
+      const gx = Math.round(((svgX - 42) / 42) * 2) / 2;
+      const gy = Math.round(((382 - svgY) / 42) * 2) / 2;
+      if (gx < 0 || gx > 8 || gy < 0 || gy > 8) return;
+
+      const marker = document.getElementById('eqTestMarker');
+      const circle = document.getElementById('eqTestCircle');
+      const text = document.getElementById('eqTestText');
+      circle.setAttribute('cx', 42 + gx * 42);
+      circle.setAttribute('cy', 382 - gy * 42);
+      text.setAttribute('x', 42 + gx * 42 + 8);
+      text.setAttribute('y', 382 - gy * 42 - 5);
+      text.textContent = `(${gx}, ${gy})`;
+      marker.classList.remove('hidden');
+
+      const { dists, isEquidistant } = checkPointDistances(gx, gy);
+      const fb = document.getElementById('q4Feedback');
+      fb.classList.remove('hidden');
+      if (isEquidistant) {
+        fb.className = 'mt-4 p-4 rounded-xl text-sm sm:text-base font-medium bg-emerald-50 border border-emerald-300 text-emerald-900';
+        fb.innerHTML = `<strong>Nice find!</strong> Point <strong>(${gx}, ${gy})</strong> is equally close to <strong>Station ${dists[0].name}</strong> and <strong>Station ${dists[1].name}</strong>!`;
+        document.getElementById('q4CoordInput').value = `(${gx}, ${gy})`;
+      } else {
+        fb.className = 'mt-4 p-4 rounded-xl text-sm sm:text-base font-medium bg-slate-100 border border-slate-300 text-slate-800';
+        fb.innerHTML = `At <strong>(${gx}, ${gy})</strong>, Station <strong>${dists[0].name}</strong> is closest (d² = ${dists[0].d2}), while Station <strong>${dists[1].name}</strong> has d² = ${dists[1].d2}. Keep looking for a tie!`;
+      }
+    }
+
+    function submitQ4Response() {
+      const coordStr = document.getElementById('q4CoordInput').value.trim();
+      const reasonStr = document.getElementById('q4ReasonInput').value.trim();
+      const fb = document.getElementById('q4Feedback');
+      fb.classList.remove('hidden');
+
+      const match = coordStr.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+      if (!match) {
+        fb.className = 'mt-4 p-4 rounded-xl text-sm sm:text-base font-medium bg-amber-50 border border-amber-300 text-amber-900';
+        fb.textContent = 'Please enter coordinates in the form (x, y), for example (4, 2).';
+        return;
+      }
+      const x = parseFloat(match[1]);
+      const y = parseFloat(match[2]);
+      const { dists, isEquidistant } = checkPointDistances(x, y);
+
+      if (isEquidistant && !(x === 1 && y === 4)) {
+        fb.className = 'mt-4 p-4 rounded-xl text-sm sm:text-base font-medium bg-emerald-50 border border-emerald-300 text-emerald-900';
+        fb.innerHTML = `<strong>Great job!</strong> (${x}, ${y}) is equidistant from Station <strong>${dists[0].name}</strong> and Station <strong>${dists[1].name}</strong>.${reasonStr ? '' : ' Don\'t forget to add your reasoning!'}`;
+      } else if (x === 1 && y === 4) {
+        fb.className = 'mt-4 p-4 rounded-xl text-sm sm:text-base font-medium bg-amber-50 border border-amber-300 text-amber-900';
+        fb.textContent = '(1, 4) was McDonald\'s from Question 3! Try finding another point (like (4, 2) or (3, 7)).';
+      } else {
+        fb.className = 'mt-4 p-4 rounded-xl text-sm sm:text-base font-medium bg-rose-50 border border-rose-300 text-rose-800';
+        fb.textContent = `At (${x}, ${y}), Station ${dists[0].name} is closer than Station ${dists[1].name}. This is incorrect, please try again!`;
+      }
+    }
+
+    /* =========================================================================
+       4. SLIDE 3: TAKE A GUESS...
+       ========================================================================= */
+    function submitGuessDot() {
+      const selected = document.querySelector('input[name="guessDot"]:checked');
+      const fb = document.getElementById('guessFeedback');
+      fb.classList.remove('hidden');
+      if (!selected) {
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-semibold bg-amber-50 border border-amber-300 text-amber-900';
+        fb.textContent = 'Select a color first!';
+        return;
+      }
+      document.getElementById('guessMinRadius').classList.remove('hidden');
+      document.getElementById('guessNextBtn').classList.remove('hidden');
+      if (selected.value === 'green') {
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-semibold bg-emerald-50 border border-emerald-300 text-emerald-900';
+        fb.textContent = 'Spot on! The green dot is slightly closer than the purple dot. Let\'s test it interactively on the next slide!';
+      } else {
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-semibold bg-sky-50 border border-sky-300 text-sky-900';
+        fb.textContent = 'Good guess! As shown by the dashed circle, the green dot is actually the closest. Let\'s explore why on the next slide!';
+      }
+    }
+
+    /* =========================================================================
+       5. SLIDE 4 & SLIDE 5: INTERACTIVE DRAG + SKETCH + COMPARE VORONOI
+       ========================================================================= */
+    const testSites = [
+      { name: 'green', x: 126, y: 181, fill: '#86efac', stroke: '#15803d' },
+      { name: 'blue', x: 153, y: 273, fill: '#93c5fd', stroke: '#1d4ed8' },
+      { name: 'purple', x: 342, y: 146, fill: '#c4b5fd', stroke: '#6d28d9' },
+      { name: 'red', x: 363, y: 295, fill: '#fca5a5', stroke: '#dc2626' }
+    ];
+    let probePoint = { x: 230, y: 202 };
+    let testCanvasMode = 'drag';
+    let isDraggingProbe = false;
+    let isSketchingBoundary = false;
+    let studentSketchStrokes = [];
+    let currentStroke = [];
+
+    function getClosestTestSite(px, py) {
+      let best = testSites[0];
+      let minDist = Infinity;
+      for (const s of testSites) {
+        const d = (px - s.x) ** 2 + (py - s.y) ** 2;
+        if (d < minDist) {
+          minDist = d;
+          best = s;
+        }
+      }
+      return best;
+    }
+
+    function setTestCanvasMode(mode) {
+      testCanvasMode = mode;
+      const dragBtn = document.getElementById('testModeDragBtn');
+      const sketchBtn = document.getElementById('testModeSketchBtn');
+      const canvas = document.getElementById('testGuessCanvas');
+      if (mode === 'drag') {
+        dragBtn.className = 'bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer';
+        sketchBtn.className = 'bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer';
+        canvas.style.cursor = 'grab';
+      } else {
+        sketchBtn.className = 'bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer';
+        dragBtn.className = 'bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer';
+        canvas.style.cursor = 'crosshair';
+      }
+    }
+
+    function clearTestSketch() {
+      studentSketchStrokes = [];
+      drawTestGuessCanvas();
+    }
+
+    function drawTestGuessCanvas() {
+      const canvas = document.getElementById('testGuessCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.lineCap = 'round';
+      for (const stroke of studentSketchStrokes) {
+        if (stroke.length < 2) continue;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i].x, stroke[i].y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      for (const s of testSites) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 10, 0, Math.PI * 2);
+        ctx.fillStyle = s.fill;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = s.stroke;
+        ctx.setLineDash([7, 4]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const nearest = getClosestTestSite(probePoint.x, probePoint.y);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(probePoint.x, probePoint.y, 13, 0, Math.PI * 2);
+      ctx.fillStyle = nearest.fill;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(probePoint.x, probePoint.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = nearest.stroke;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function initTestGuessInteractions() {
+      const canvas = document.getElementById('testGuessCanvas');
+      if (!canvas) return;
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((cx - rect.left) / rect.width) * canvas.width,
+          y: ((cy - rect.top) / rect.height) * canvas.height
+        };
+      }
+
+      function onDown(e) {
+        if (e.cancelable) e.preventDefault();
+        const pos = getPos(e);
+        if (testCanvasMode === 'drag') {
+          isDraggingProbe = true;
+          probePoint = pos;
+          drawTestGuessCanvas();
+        } else {
+          isSketchingBoundary = true;
+          currentStroke = [pos];
+          studentSketchStrokes.push(currentStroke);
+        }
+      }
+
+      function onMove(e) {
+        if (!isDraggingProbe && !isSketchingBoundary) return;
+        if (e.cancelable) e.preventDefault();
+        const pos = getPos(e);
+        if (isDraggingProbe) {
+          probePoint = {
+            x: Math.max(15, Math.min(canvas.width - 15, pos.x)),
+            y: Math.max(15, Math.min(canvas.height - 15, pos.y))
+          };
+          drawTestGuessCanvas();
+        } else if (isSketchingBoundary) {
+          currentStroke.push(pos);
+          drawTestGuessCanvas();
+        }
+      }
+
+      function onUp() {
+        isDraggingProbe = false;
+        isSketchingBoundary = false;
+      }
+
+      canvas.addEventListener('mousedown', onDown);
+      canvas.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      canvas.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    function goToCompareSlide() {
+      goToSlide(4);
+    }
+
+    function renderCompareCanvas() {
+      const canvas = document.getElementById('compareCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const imgData = ctx.createImageData(w, h);
+      const data = imgData.data;
+      const ownerGrid = new Uint8Array(w * h);
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          let bestIdx = 0;
+          let bestD = Infinity;
+          for (let i = 0; i < testSites.length; i++) {
+            const dx = x - testSites[i].x;
+            const dy = y - testSites[i].y;
+            const d = dx * dx + dy * dy;
+            if (d < bestD) {
+              bestD = d;
+              bestIdx = i;
+            }
+          }
+          ownerGrid[y * w + x] = bestIdx;
+          const p = (y * w + x) * 4;
+          data[p] = 255; data[p + 1] = 255; data[p + 2] = 255; data[p + 3] = 255;
+        }
+      }
+
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const cur = ownerGrid[y * w + x];
+          if (
+            ownerGrid[y * w + (x + 1)] !== cur ||
+            ownerGrid[(y + 1) * w + x] !== cur ||
+            ownerGrid[(y + 1) * w + (x + 1)] !== cur
+          ) {
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const p = ((y + dy) * w + (x + dx)) * 4;
+                data[p] = 15; data[p + 1] = 23; data[p + 2] = 42; data[p + 3] = 255;
+              }
+            }
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      const showSketch = document.getElementById('toggleStudentSketchCheck');
+      if (showSketch && showSketch.checked && studentSketchStrokes.length > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(225, 29, 72, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.lineCap = 'round';
+        for (const stroke of studentSketchStrokes) {
+          if (stroke.length < 2) continue;
+          ctx.beginPath();
+          ctx.moveTo(stroke[0].x, stroke[0].y);
+          for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i].x, stroke[i].y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      for (const s of testSites) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = s.stroke;
+        ctx.fill();
+      }
+
+      const vertices = [
+        { x: 239.9, y: 200.5 },
+        { x: 263.3, y: 232.5 }
+      ];
+      for (const v of vertices) {
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, 4.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#5b21b6';
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+    }
+
+    function showRatingBox() {
+      document.getElementById('ratingExplainBox').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       6. SLIDE 6: FIRE STATIONS VORONOI DIAGRAM INTERACTIONS
+       ========================================================================= */
+    function highlightFireInfo(msg) {
+      const box = document.getElementById('fireClickFeedback');
+      if (box) box.innerHTML = `<strong class="text-sky-700">Selected Cell:</strong> ${msg}`;
+    }
+
+    let fireBisectorsShown = false;
+    function toggleFireBisectors() {
+      fireBisectorsShown = !fireBisectorsShown;
+      const group = document.getElementById('fireAllBisectorsGroup');
+      const btn = document.getElementById('fireBisectorsBtn');
+      if (group) group.classList.toggle('hidden', !fireBisectorsShown);
+      if (btn) {
+        btn.textContent = fireBisectorsShown ? 'Hide Extra ⊥ Bisectors' : 'Show All ⊥ Bisectors';
+      }
+    }
+
+    /* =========================================================================
+       7. LARGE WHITEBOARD ENGINE
+       ========================================================================= */
+    const largeWbState = { mode: 'pen', color: '#1d4ed8', size: 3.5 };
+
+    function initCanvasDrawing(canvas, stateObj) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let drawing = false, lastX = 0, lastY = 0;
+
+      function getCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      function startDraw(e) {
+        if (e.cancelable) e.preventDefault();
+        drawing = true;
+        const pos = getCoords(e);
+        lastX = pos.x; lastY = pos.y;
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        if (e.cancelable) e.preventDefault();
+        const pos = getCoords(e);
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (stateObj.mode === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = 22;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = stateObj.color;
+          ctx.lineWidth = stateObj.size || 3;
+        }
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        ctx.restore();
+        lastX = pos.x; lastY = pos.y;
+      }
+
+      function endDraw() { drawing = false; }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+    }
+
+    function openLargeWhiteboard() {
+      const modal = document.getElementById('largeWhiteboardModal');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        const wrapper = document.getElementById('largeWbWrapper');
+        const canvas = document.getElementById('largeWbCanvas');
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== Math.round(rect.width * dpr)) {
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+          canvas.getContext('2d').scale(dpr, dpr);
+        }
+      });
+    }
+
+    function closeLargeWhiteboard() {
+      document.getElementById('largeWhiteboardModal').classList.add('hidden');
+    }
+
+    function setLargeWbTool(mode, color) {
+      largeWbState.mode = mode;
+      largeWbState.color = color;
+      document.querySelectorAll('.lwb-btn').forEach(b => b.classList.remove('ring-2', 'ring-amber-400'));
+      const map = { '#1d4ed8': 'blue', '#0f172a': 'black', '#15803d': 'green', '#dc2626': 'red' };
+      const key = mode === 'eraser' ? 'eraser' : map[color];
+      const active = document.querySelector(`.lwb-btn[data-lwb-tool="${key}"]`);
+      if (active) active.classList.add('ring-2', 'ring-amber-400');
+    }
+
+    function clearLargeWhiteboard() {
+      const canvas = document.getElementById('largeWbCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       8. SLIDE 7: INTERACTIVE CUSTOM VORONOI DIAGRAM BUILDER
+       ========================================================================= */
+    const customSitePalette = [
+      { fill: [254, 226, 226], dot: '#dc2626' },
+      { fill: [219, 234, 254], dot: '#2563eb' },
+      { fill: [220, 252, 231], dot: '#15803d' },
+      { fill: [237, 233, 254], dot: '#7c3aed' },
+      { fill: [254, 243, 199], dot: '#d97706' },
+      { fill: [207, 250, 254], dot: '#0891b2' },
+      { fill: [252, 231, 243], dot: '#db2777' },
+      { fill: [236, 252, 203], dot: '#4d7c0f' }
+    ];
+    let customVoronoiSites = [
+      { x: 2, y: 8 },
+      { x: 8, y: 8 },
+      { x: 5, y: 3 }
+    ];
+    let customVoronoiGenerated = false;
+
+    function renderCustomSitesList() {
+      const container = document.getElementById('customSitesList');
+      const countEl = document.getElementById('customSiteCount');
+      if (!container) return;
+      if (countEl) countEl.textContent = String(customVoronoiSites.length);
+
+      if (customVoronoiSites.length === 0) {
+        container.innerHTML = '<span class="text-sm text-slate-400 italic">No coordinates added yet...</span>';
+        return;
+      }
+
+      container.innerHTML = customVoronoiSites.map((s, idx) => {
+        const label = String.fromCharCode(65 + (idx % 26)) + (idx >= 26 ? Math.floor(idx / 26) : '');
+        const color = customSitePalette[idx % customSitePalette.length].dot;
+        return `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 shadow-xs text-sm font-bold text-slate-800 mono-font">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${color}"></span>
+            <span>${label}(${s.x}, ${s.y})</span>
+            <button onclick="removeCustomVoronoiSite(${idx})" title="Remove site"
+              class="ml-1 text-slate-400 hover:text-rose-600 font-bold cursor-pointer">×</button>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function addCustomVoronoiSite() {
+      const xInput = document.getElementById('customSiteX');
+      const yInput = document.getElementById('customSiteY');
+      const errEl = document.getElementById('customSiteError');
+      const x = parseFloat(xInput.value);
+      const y = parseFloat(yInput.value);
+
+      if (isNaN(x) || isNaN(y) || x < 0 || x > 10 || y < 0 || y > 10) {
+        errEl.textContent = 'Please enter valid numbers between 0 and 10 for both x and y.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const duplicate = customVoronoiSites.some(s => Math.abs(s.x - x) < 1e-6 && Math.abs(s.y - y) < 1e-6);
+      if (duplicate) {
+        errEl.textContent = `Point (${x}, ${y}) is already in your list!`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      customVoronoiSites.push({ x, y });
+      customVoronoiGenerated = false;
+      xInput.value = '';
+      yInput.value = '';
+      xInput.focus();
+      renderCustomSitesList();
+      drawCustomVoronoiCanvas();
+    }
+
+    function removeCustomVoronoiSite(idx) {
+      customVoronoiSites.splice(idx, 1);
+      if (customVoronoiSites.length < 2) customVoronoiGenerated = false;
+      renderCustomSitesList();
+      drawCustomVoronoiCanvas();
+    }
+
+    function clearCustomVoronoiSites() {
+      customVoronoiSites = [];
+      customVoronoiGenerated = false;
+      document.getElementById('customSiteError').classList.add('hidden');
+      renderCustomSitesList();
+      drawCustomVoronoiCanvas();
+    }
+
+    function loadSampleVoronoiSites() {
+      customVoronoiSites = [
+        { x: 2, y: 8 },
+        { x: 8, y: 7 },
+        { x: 3, y: 2 },
+        { x: 7, y: 3 }
+      ];
+      customVoronoiGenerated = false;
+      document.getElementById('customSiteError').classList.add('hidden');
+      renderCustomSitesList();
+      drawCustomVoronoiCanvas();
+    }
+
+    function handleCustomCanvasClick(e) {
+      const canvas = document.getElementById('customVoronoiCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      const py = ((e.clientY - rect.top) / rect.height) * canvas.height;
+
+      const gx = Math.round(((px - 45) / 38) * 2) / 2;
+      const gy = Math.round(((415 - py) / 38) * 2) / 2;
+      if (gx < 0 || gx > 10 || gy < 0 || gy > 10) return;
+
+      const duplicate = customVoronoiSites.some(s => Math.abs(s.x - gx) < 1e-6 && Math.abs(s.y - gy) < 1e-6);
+      if (duplicate) return;
+
+      document.getElementById('customSiteError').classList.add('hidden');
+      customVoronoiSites.push({ x: gx, y: gy });
+      customVoronoiGenerated = false;
+      renderCustomSitesList();
+      drawCustomVoronoiCanvas();
+    }
+
+    function generateCustomVoronoiDiagram() {
+      const errEl = document.getElementById('customSiteError');
+      if (customVoronoiSites.length < 2) {
+        errEl.textContent = 'Please add at least 2 coordinate pairs before creating the Voronoi diagram.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      customVoronoiGenerated = true;
+      drawCustomVoronoiCanvas();
+    }
+
+    function drawCustomVoronoiCanvas() {
+      const canvas = document.getElementById('customVoronoiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const ox = 45, oy = 415, scale = 38, boxSize = 380;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      if (customVoronoiGenerated && customVoronoiSites.length >= 2) {
+        const imgData = ctx.getImageData(ox, oy - boxSize, boxSize, boxSize);
+        const data = imgData.data;
+        const owner = new Int16Array(boxSize * boxSize);
+
+        const sitePx = customVoronoiSites.map(s => ({
+          px: s.x * scale,
+          py: boxSize - s.y * scale
+        }));
+
+        for (let py = 0; py < boxSize; py++) {
+          for (let px = 0; px < boxSize; px++) {
+            let best = 0;
+            let minD = Infinity;
+            for (let i = 0; i < sitePx.length; i++) {
+              const dx = px - sitePx[i].px;
+              const dy = py - sitePx[i].py;
+              const d = dx * dx + dy * dy;
+              if (d < minD) {
+                minD = d;
+                best = i;
+              }
+            }
+            owner[py * boxSize + px] = best;
+            const rgb = customSitePalette[best % customSitePalette.length].fill;
+            const idx = (py * boxSize + px) * 4;
+            data[idx] = rgb[0];
+            data[idx + 1] = rgb[1];
+            data[idx + 2] = rgb[2];
+            data[idx + 3] = 255;
+          }
+        }
+
+        for (let py = 1; py < boxSize - 1; py++) {
+          for (let px = 1; px < boxSize - 1; px++) {
+            const c = owner[py * boxSize + px];
+            if (
+              owner[py * boxSize + (px + 1)] !== c ||
+              owner[(py + 1) * boxSize + px] !== c ||
+              owner[(py + 1) * boxSize + (px + 1)] !== c
+            ) {
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  const idx = ((py + dy) * boxSize + (px + dx)) * 4;
+                  data[idx] = 15;
+                  data[idx + 1] = 23;
+                  data[idx + 2] = 42;
+                  data[idx + 3] = 255;
+                }
+              }
+            }
+          }
+        }
+        ctx.putImageData(imgData, ox, oy - boxSize);
+      }
+
+      ctx.save();
+      ctx.strokeStyle = customVoronoiGenerated ? 'rgba(15, 23, 42, 0.14)' : '#cbd5e1';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 10; i++) {
+        const gx = ox + i * scale;
+        const gy = oy - i * scale;
+        ctx.beginPath();
+        ctx.moveTo(gx, oy - boxSize);
+        ctx.lineTo(gx, oy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(ox, gy);
+        ctx.lineTo(ox + boxSize, gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ox, oy - boxSize, boxSize, boxSize);
+
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'center';
+      for (let i = 0; i <= 10; i++) {
+        ctx.fillText(String(i), ox + i * scale, oy + 16);
+      }
+      ctx.textAlign = 'right';
+      for (let i = 1; i <= 10; i++) {
+        ctx.fillText(String(i), ox - 8, oy - i * scale + 4);
+      }
+      ctx.restore();
+
+      customVoronoiSites.forEach((s, idx) => {
+        const px = ox + s.x * scale;
+        const py = oy - s.y * scale;
+        const label = String.fromCharCode(65 + (idx % 26)) + (idx >= 26 ? Math.floor(idx / 26) : '');
+        const color = customSitePalette[idx % customSitePalette.length].dot;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.font = '800 12px Inter, sans-serif';
+        ctx.fillStyle = '#0f172a';
+        const textX = s.x > 8.2 ? px - 58 : px + 8;
+        const textY = s.y > 9.2 ? py + 16 : py - 8;
+        ctx.fillText(`${label}(${s.x}, ${s.y})`, textX, textY);
+        ctx.restore();
+      });
+    }
+
+    /* =========================================================================
+       9. SLIDE 8: LOCAL VIDEO PREVIEW & FALLBACK HANDLER
+       ========================================================================= */
+    function previewLocalIntroVideo(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const video = document.getElementById('mitchCampbellVideo');
+      const banner = document.getElementById('introVideoStatusBanner');
+      if (video) {
+        const blobUrl = URL.createObjectURL(file);
+        video.src = blobUrl;
+        video.load();
+        video.play().catch(() => {});
+      }
+      if (banner) {
+        banner.innerHTML = `<span><strong>Local Preview:</strong> <code class="mono-font text-emerald-400">${file.name}</code></span><span class="text-slate-400">Ready</span>`;
+      }
+    }
+
+    function handleIntroVideoError() {
+      const banner = document.getElementById('introVideoStatusBanner');
+      if (banner) {
+        banner.innerHTML = `<span class="text-amber-300"><strong>Note:</strong> <code class="mono-font">Intro_Voronoi_Diagrams_Mitch_Campbell.mp4</code> will play directly once placed in the same GitHub folder as this HTML file (or use <strong>Preview Local .mp4</strong> above).</span>`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSlideUI();
+      initTestGuessInteractions();
+      drawTestGuessCanvas();
+      renderCustomSitesList();
+      drawCustomVoronoiCanvas();
+      initCanvasDrawing(document.getElementById('largeWbCanvas'), largeWbState);
+    });
+  </script>
+</body>
+</html>
