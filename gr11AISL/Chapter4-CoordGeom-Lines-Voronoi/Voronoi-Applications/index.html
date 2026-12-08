@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade 11 Mathematics — Applying Voronoi Diagrams to Real Life Situations</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX for crisp mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0f172a;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .mono-font { font-family: 'JetBrains Mono', monospace; }
+    .slide {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 5.25rem 2rem 2.5rem 2rem;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .wb-canvas-plain {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+      background-image: none;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-900 antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- GLOBAL FLOATING TOP TOOLBAR -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 py-2.5 flex flex-nowrap items-center justify-between gap-2 sm:gap-3 shadow-lg">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 font-bold text-sm border border-sky-500/30">
+          V
+        </span>
+        <span class="hidden xl:inline-block text-slate-200 font-semibold text-sm tracking-tight whitespace-nowrap">
+          Applying Voronoi Diagrams to Real Life Situations
+        </span>
+      </div>
+
+      <!-- Quick Jump Dropdown -->
+      <div class="relative min-w-0">
+        <select id="slideSelect" aria-label="Jump to slide" onchange="goToSlide(parseInt(this.value, 10))"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium rounded-lg px-3 py-1.5 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer transition max-w-[210px] sm:max-w-[280px] xl:max-w-none truncate">
+          <option value="0">Slide 1: Review — Fire Stations &amp; Vocabulary</option>
+          <option value="1">Slide 2: Bridge — Tree House Division</option>
+          <option value="2">Slide 3: Investigation 13 — Hospitals (Q1–Q6)</option>
+          <option value="3">Slide 4: Investigation 13 — Analysis (Q7–Q10)</option>
+          <option value="4">Slide 5: Nearest Neighbour Interpolation — Ski Resorts</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Right Controls: Download DOCX + Slide Nav + Large Whiteboard -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <button onclick="downloadApplyingVoronoiDocx()"
+        class="bg-sky-500 hover:bg-sky-400 active:bg-sky-600 text-slate-950 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-lg shadow-md shadow-sky-500/20 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span class="hidden md:inline">Student Handout (.docx)</span>
+      </button>
+
+      <div class="flex items-center bg-slate-800 rounded-lg p-1 border border-slate-700 shrink-0">
+        <button id="prevBtn" onclick="changeSlide(-1)" title="Previous Slide (Left Arrow)"
+          class="px-2.5 py-1 rounded-md text-slate-200 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-medium transition flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span class="hidden sm:inline">Prev</span>
+        </button>
+        <span id="slideCounter" class="px-3 text-xs sm:text-sm font-semibold text-sky-400 mono-font whitespace-nowrap">
+          1 / 5
+        </span>
+        <button id="nextBtn" onclick="changeSlide(1)" title="Next Slide (Right Arrow)"
+          class="px-2.5 py-1 rounded-md text-slate-200 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-medium transition flex items-center gap-1">
+          <span class="hidden sm:inline">Next</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <button onclick="openLargeWhiteboard()"
+        class="bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-lg shadow-md shadow-amber-500/20 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+        </svg>
+        <span>Whiteboard</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FULL-SCREEN OVERLAY WHITEBOARD MODAL -->
+  <div id="largeWhiteboardModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex flex-col p-3 sm:p-5">
+    <div class="bg-slate-900 border border-slate-700 rounded-t-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+        <h2 class="text-white font-bold text-sm sm:text-base">Full-Screen Classroom Whiteboard</h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="setLargeWbTool('pen', '#1d4ed8')" data-lwb-tool="blue"
+          class="lwb-btn ring-2 ring-amber-400 bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-blue-600 border border-white/40"></span> Blue
+        </button>
+        <button onclick="setLargeWbTool('pen', '#0f172a')" data-lwb-tool="black"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-slate-950 border border-white/60"></span> Black
+        </button>
+        <button onclick="setLargeWbTool('pen', '#15803d')" data-lwb-tool="green"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-green-600 border border-white/40"></span> Green
+        </button>
+        <button onclick="setLargeWbTool('pen', '#dc2626')" data-lwb-tool="red"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-red-600 border border-white/40"></span> Red
+        </button>
+        <div class="h-5 w-px bg-slate-700 mx-1"></div>
+        <button onclick="setLargeWbTool('eraser', '#ffffff')" data-lwb-tool="eraser"
+          class="lwb-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          Eraser
+        </button>
+        <button onclick="clearLargeWhiteboard()"
+          class="bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          Clear Board
+        </button>
+        <button onclick="closeLargeWhiteboard()"
+          class="bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition ml-1">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+    <div id="largeWbWrapper" class="flex-1 w-full bg-white rounded-b-xl overflow-hidden shadow-2xl relative">
+      <canvas id="largeWbCanvas" class="wb-canvas-plain w-full h-full block"></canvas>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 1: REVIEW — FOUR FIRE STATIONS & VORONOI VOCABULARY             -->
+  <!-- ===================================================================== -->
+  <section class="slide active bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-slate-100" id="slide-0">
+    <div class="max-w-[1440px] w-full mx-auto flex-1 flex flex-col justify-center">
+      <div class="mb-5">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 text-xs sm:text-sm font-bold uppercase tracking-wider mb-1.5">
+          Grade 11 Mathematics • Lesson Review
+        </span>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight">
+          Voronoi Diagrams
+        </h1>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left (6 cols): Exact Voronoi Diagram of the 4 Fire Stations A(1,6), B(5,8), C(7,2), D(1,2) -->
+        <div class="lg:col-span-6 bg-white text-slate-900 rounded-2xl p-6 sm:p-7 shadow-xl border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-4">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Real-World Context: Four Fire Stations</h2>
+              <button id="fireBisectorsBtn" onclick="toggleFireBisectors()"
+                class="text-xs font-bold uppercase tracking-wider text-white bg-sky-600 hover:bg-sky-500 px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer">
+                Show All ⊥ Bisectors
+              </button>
+            </div>
+
+            <svg id="fireVoronoiSvg" viewBox="0 0 460 285" class="w-full h-auto rounded-xl border-2 border-slate-800 overflow-hidden shadow-sm">
+              <polygon points="42,14 138,14 247.7,142 234,154 42,154" fill="#fee2e2" stroke="#1e293b" stroke-width="2"
+                class="hover:opacity-85 transition cursor-pointer"
+                onclick="highlightFireInfo('Fire Station A (1, 6): Every location in this red cell is closer to Fire Station A than to any other station.')"/>
+
+              <polygon points="138,14 426,14 426,107.33 247.7,142" fill="#dbeafe" stroke="#1e293b" stroke-width="2"
+                class="hover:opacity-85 transition cursor-pointer"
+                onclick="highlightFireInfo('Fire Station B (5, 8): Every location in this blue cell is closer to Fire Station B than to any other station.')"/>
+
+              <polygon points="42,154 234,154 234,266 42,266" fill="#ede9fe" stroke="#1e293b" stroke-width="2"
+                class="hover:opacity-85 transition cursor-pointer"
+                onclick="highlightFireInfo('Fire Station D (1, 2): Every location in this purple cell is closer to Fire Station D than to any other station.')"/>
+
+              <polygon points="234,154 247.7,142 426,107.33 426,266 234,266" fill="#dcfce7" stroke="#1e293b" stroke-width="2"
+                class="hover:opacity-85 transition cursor-pointer"
+                onclick="highlightFireInfo('Fire Station C (7, 2): Every location in this green cell is closer to Fire Station C than to any other station.')"/>
+
+              <g stroke="#0f172a" stroke-opacity="0.1" stroke-width="1" pointer-events="none">
+                <line x1="90" y1="14" x2="90" y2="266"/><line x1="138" y1="14" x2="138" y2="266"/>
+                <line x1="186" y1="14" x2="186" y2="266"/><line x1="234" y1="14" x2="234" y2="266"/>
+                <line x1="282" y1="14" x2="282" y2="266"/><line x1="330" y1="14" x2="330" y2="266"/>
+                <line x1="378" y1="14" x2="378" y2="266"/>
+                <line x1="42" y1="42" x2="426" y2="42"/><line x1="42" y1="70" x2="426" y2="70"/>
+                <line x1="42" y1="98" x2="426" y2="98"/><line x1="42" y1="126" x2="426" y2="126"/>
+                <line x1="42" y1="154" x2="426" y2="154"/><line x1="42" y1="182" x2="426" y2="182"/>
+                <line x1="42" y1="210" x2="426" y2="210"/><line x1="42" y1="238" x2="426" y2="238"/>
+              </g>
+
+              <g id="fireAllBisectorsGroup" class="hidden" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="6,4" pointer-events="none">
+                <line x1="247.7" y1="142" x2="354" y2="266"/>
+                <line x1="234" y1="154" x2="426" y2="154"/>
+                <line x1="234" y1="14" x2="234" y2="154"/>
+                <line x1="106" y1="266" x2="234" y2="154"/>
+                <line x1="247.7" y1="142" x2="394" y2="14"/>
+                <line x1="42" y1="182" x2="247.7" y2="142"/>
+                <line x1="42" y1="70" x2="426" y2="219.33"/>
+              </g>
+
+              <g font-size="10" fill="#334155">
+                <text x="87" y="278">1</text><text x="135" y="278">2</text><text x="183" y="278">3</text>
+                <text x="231" y="278">4</text><text x="279" y="278">5</text><text x="327" y="278">6</text>
+                <text x="375" y="278">7</text><text x="421" y="278">8</text>
+                <text x="28" y="241">1</text><text x="28" y="213">2</text><text x="28" y="185">3</text>
+                <text x="28" y="157">4</text><text x="28" y="129">5</text><text x="28" y="101">6</text>
+                <text x="28" y="73">7</text><text x="28" y="45">8</text>
+              </g>
+
+              <circle cx="234" cy="154" r="4.5" fill="#dc2626"/>
+              <circle cx="247.7" cy="142" r="4.5" fill="#dc2626"/>
+
+              <circle cx="90" cy="98" r="4.5" fill="#0f172a"/>
+              <text x="54" y="88" font-size="13" font-weight="700" fill="#0f172a">Station A (1,6)</text>
+
+              <circle cx="282" cy="42" r="4.5" fill="#0f172a"/>
+              <text x="242" y="31" font-size="13" font-weight="700" fill="#0f172a">Station B (5,8)</text>
+
+              <circle cx="378" cy="210" r="4.5" fill="#0f172a"/>
+              <text x="328" y="230" font-size="13" font-weight="700" fill="#0f172a">Station C (7,2)</text>
+
+              <circle cx="90" cy="210" r="4.5" fill="#0f172a"/>
+              <text x="54" y="230" font-size="13" font-weight="700" fill="#0f172a">Station D (1,2)</text>
+            </svg>
+
+            <div id="fireClickFeedback" class="mt-3 p-3 rounded-xl bg-slate-100 border border-slate-200 text-sm sm:text-base font-medium text-slate-800">
+              <strong>Discussion Prompt:</strong> What can this diagram be used for? (e.g., emergency fire dispatch zones, ambulance response districts, nearest service catchments).
+            </div>
+          </div>
+        </div>
+
+        <!-- Right (6 cols): Essential Voronoi Vocabulary & Connection to Perpendicular Bisectors -->
+        <div class="lg:col-span-6 bg-white text-slate-900 rounded-2xl p-6 sm:p-7 shadow-xl border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="border-b border-slate-200 pb-3 mb-4">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Essential Voronoi Vocabulary</h2>
+            </div>
+
+            <div class="space-y-3 text-base sm:text-lg">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-sky-700">Sites:</span> The given reference points (e.g., the 4 fire stations).
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-sky-700">Cells:</span> Regions containing all points closest to a specific site.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-sky-700">Boundaries / Edges:</span> Lines separating cells. Points on an edge are <strong>equidistant from two (or more) sites</strong>.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-rose-600">Vertices:</span> Intersections where edges meet. A vertex is <strong>equidistant from at least three sites</strong>.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 p-4 rounded-xl bg-amber-50 border-2 border-amber-300 flex items-center gap-4">
+            <svg viewBox="0 0 120 100" class="w-28 h-24 shrink-0 bg-white rounded-lg border border-amber-200">
+              <line x1="20" y1="22" x2="100" y2="78" stroke="#0f172a" stroke-width="2" stroke-dasharray="4,3"/>
+              <line x1="32" y1="90" x2="88" y2="10" stroke="#0284c7" stroke-width="2.5"/>
+              <polyline points="66,41 72,45 68,51" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+              <circle cx="20" cy="22" r="3.5" fill="#0f172a"/>
+              <text x="8" y="20" font-size="11" font-weight="700">A</text>
+              <circle cx="100" cy="78" r="3.5" fill="#0f172a"/>
+              <text x="103" y="88" font-size="11" font-weight="700">B</text>
+            </svg>
+            <div class="text-sm sm:text-base text-slate-900">
+              <span class="font-extrabold text-amber-900 block mb-0.5">Remember from last lesson...</span>
+              All points equidistant from $A$ and $B$ lie on the <strong>perpendicular bisector</strong> of segment $AB$. Every Voronoi edge is a segment of a perpendicular bisector!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 2: BRIDGE ACTIVITY — BROTHER BEAR & SISTER BEAR TREE HOUSE      -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-1">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-sky-600/10 text-sky-700 border border-sky-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+            Applying Voronoi Diagrams • 2 Sites (1 Edge)
+          </span>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">
+            Dividing the Tree House Fairly
+          </h1>
+        </div>
+
+        <button id="treeHouseToggleBtn" onclick="toggleTreeHouseSolution()"
+          class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+          <span>Show Dividing Line &amp; Solution</span>
+        </button>
+      </div>
+
+      <!-- Two-Column Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left (6 cols): Story Prompt + Tree House Floor Plan SVG -->
+        <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <p class="text-base sm:text-lg text-slate-800 leading-relaxed mb-4">
+              Brother Bear and Sister Bear had a disagreement and wanted to divide their tree house fairly so that each gets the region closest to their spot.
+              <strong>Sister Bear</strong> is at <strong>$(10, 2)$</strong> and <strong>Brother Bear</strong> is at <strong>$(8, 10)$</strong>.
+            </p>
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 font-semibold text-base mb-4">
+              Task: Find the equation of the line that bisects the tree house and draw it accurately on the plan below.
+            </div>
+          </div>
+
+          <!-- Tree House Coordinate Floor Plan (0..18 x 0..14) -->
+          <div class="flex justify-center">
+            <svg id="treeHouseSvg" viewBox="0 0 420 330" class="w-full max-w-[400px] h-auto rounded-xl border border-slate-200 bg-white">
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="42" y1="24" x2="42" y2="290"/><line x1="61" y1="24" x2="61" y2="290"/>
+                <line x1="80" y1="24" x2="80" y2="290"/><line x1="99" y1="24" x2="99" y2="290"/>
+                <line x1="118" y1="24" x2="118" y2="290"/><line x1="137" y1="24" x2="137" y2="290"/>
+                <line x1="156" y1="24" x2="156" y2="290"/><line x1="175" y1="24" x2="175" y2="290"/>
+                <line x1="194" y1="24" x2="194" y2="290"/><line x1="213" y1="24" x2="213" y2="290"/>
+                <line x1="232" y1="24" x2="232" y2="290"/><line x1="251" y1="24" x2="251" y2="290"/>
+                <line x1="270" y1="24" x2="270" y2="290"/><line x1="289" y1="24" x2="289" y2="290"/>
+                <line x1="308" y1="24" x2="308" y2="290"/><line x1="327" y1="24" x2="327" y2="290"/>
+                <line x1="346" y1="24" x2="346" y2="290"/><line x1="365" y1="24" x2="365" y2="290"/>
+                <line x1="384" y1="24" x2="384" y2="290"/>
+                <line x1="42" y1="290" x2="384" y2="290"/><line x1="42" y1="271" x2="384" y2="271"/>
+                <line x1="42" y1="252" x2="384" y2="252"/><line x1="42" y1="233" x2="384" y2="233"/>
+                <line x1="42" y1="214" x2="384" y2="214"/><line x1="42" y1="195" x2="384" y2="195"/>
+                <line x1="42" y1="176" x2="384" y2="176"/><line x1="42" y1="157" x2="384" y2="157"/>
+                <line x1="42" y1="138" x2="384" y2="138"/><line x1="42" y1="119" x2="384" y2="119"/>
+                <line x1="42" y1="100" x2="384" y2="100"/><line x1="42" y1="81" x2="384" y2="81"/>
+                <line x1="42" y1="62" x2="384" y2="62"/><line x1="42" y1="43" x2="384" y2="43"/>
+                <line x1="42" y1="24" x2="384" y2="24"/>
+              </g>
+              <g stroke="#0f172a" stroke-width="1.6">
+                <line x1="42" y1="295" x2="42" y2="18"/>
+                <line x1="37" y1="290" x2="392" y2="290"/>
+              </g>
+              <g font-size="10" fill="#475569">
+                <text x="30" y="302">0</text><text x="77" y="303">2</text><text x="115" y="303">4</text>
+                <text x="153" y="303">6</text><text x="191" y="303">8</text><text x="226" y="303">10</text>
+                <text x="264" y="303">12</text><text x="302" y="303">14</text><text x="340" y="303">16</text>
+                <text x="378" y="303">18</text>
+                <text x="28" y="255">2</text><text x="28" y="217">4</text><text x="28" y="179">6</text>
+                <text x="28" y="141">8</text><text x="23" y="103">10</text><text x="23" y="65">12</text>
+                <text x="23" y="27">14</text>
+              </g>
+
+              <rect x="80" y="62" width="266" height="209" fill="#fef3c7" fill-opacity="0.35" stroke="#92400e" stroke-width="2.5"/>
+
+              <g id="treeHouseSolOverlay" class="hidden">
+                <polygon points="80,62 346,62 346,142.75 80,209.25" fill="#bfdbfe" fill-opacity="0.45"/>
+                <polygon points="80,209.25 346,142.75 346,271 80,271" fill="#fbcfe8" fill-opacity="0.45"/>
+                <line x1="194" y1="100" x2="232" y2="252" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4,3"/>
+                <line x1="42" y1="218.75" x2="384" y2="133.25" stroke="#dc2626" stroke-width="3"/>
+                <circle cx="213" cy="176" r="5" fill="#d97706"/>
+                <text x="220" y="191" font-size="11.5" font-weight="800" fill="#b45309">M(9, 6)</text>
+                <text x="88" y="196" font-size="11.5" font-weight="800" fill="#dc2626">y = ¼x + 3.75</text>
+              </g>
+
+              <circle cx="194" cy="100" r="5.5" fill="#1d4ed8"/>
+              <text x="148" y="88" font-size="12" font-weight="800" fill="#1e3a8a">Brother Bear (8, 10)</text>
+
+              <circle cx="232" cy="252" r="5.5" fill="#be185d"/>
+              <text x="184" y="241" font-size="12" font-weight="800" fill="#831843">Sister Bear (10, 2)</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right (6 cols): Interactive Scratchpad OR Worked Solution -->
+        <div class="lg:col-span-6 flex flex-col">
+          <div id="treeHouseWbPanel" class="bg-white rounded-2xl shadow-md border border-slate-200 flex-1 flex flex-col overflow-hidden min-h-[420px]">
+            <div class="bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Teacher / Student Working Board</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setPracticeTool('th', 'pen', '#1d4ed8')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Blue</button>
+                <button onclick="setPracticeTool('th', 'pen', '#0f172a')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Black</button>
+                <button onclick="setPracticeTool('th', 'pen', '#dc2626')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Red</button>
+                <button onclick="setPracticeTool('th', 'eraser', '#ffffff')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Eraser</button>
+                <button onclick="clearPracticeCanvas('th')" class="px-2.5 py-1 rounded bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 text-xs font-semibold">Clear</button>
+              </div>
+            </div>
+            <div class="flex-1 relative w-full h-full">
+              <canvas id="canvas-th" class="wb-canvas-plain w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <div id="treeHouseSolPanel" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800 flex-1 flex flex-col justify-center">
+            <h2 class="text-lg font-bold text-amber-400 uppercase tracking-wider border-b border-slate-800 pb-3 mb-4">
+              Step-by-Step Dividing Line
+            </h2>
+            <div class="space-y-3.5 text-base sm:text-lg">
+              <div class="p-3.5 rounded-xl bg-slate-800 border border-slate-700">
+                <span class="font-bold text-sky-400">1. Midpoint $M$:</span><br>
+                $$M = \left(\frac{8 + 10}{2},\; \frac{10 + 2}{2}\right) = \mathbf{(9, 6)}$$
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-800 border border-slate-700">
+                <span class="font-bold text-sky-400">2. Gradient between Brother &amp; Sister Bear:</span><br>
+                $$m = \frac{2 - 10}{10 - 8} = \frac{-8}{2} = \mathbf{-4}$$
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-800 border border-slate-700">
+                <span class="font-bold text-sky-400">3. Perpendicular Gradient:</span><br>
+                $$m_{\perp} = \mathbf{\frac{1}{4}}$$
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 font-bold">
+                <span class="text-emerald-400">4. Dividing Line Equation:</span><br>
+                $$y - 6 = \frac{1}{4}(x - 9) \implies \mathbf{y = \frac{1}{4}x + \frac{15}{4}} \quad \text{or} \quad \mathbf{x - 4y + 15 = 0}$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 3: INVESTIGATION 13 — CONSTRUCTING A VORONOI DIAGRAM (Q1–Q6)    -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-2">
+    <div class="max-w-[1440px] w-full mx-auto flex-1 flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-600/10 text-indigo-700 border border-indigo-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+            Textbook p. 190 • Investigation 13 (Part 1)
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Constructing a Voronoi Diagram: Three Hospitals
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="toggleInv13Diagram()" id="inv13DiagBtn"
+            class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+            Show Completed Diagram
+          </button>
+          <button onclick="toggleInv13Answers()" id="inv13AnsBtn"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+            Show Answers (1–6)
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white border-l-4 border-indigo-600 rounded-xl p-3.5 shadow-sm border border-slate-200 mb-4 text-sm sm:text-base text-slate-800">
+        Three hospitals, $A$, $B$ and $C$, lie inside a square town boundary formed by $x = 0$, $x = 10$, $y = 0$ and $y = 10$.
+        Coordinates: <strong>$A(1, 8)$</strong>, <strong>$B(8, 8)$</strong>, and <strong>$C(3, 2)$</strong>.
+        The perpendicular bisector of $AC$ (passing through midpoint $M_2(2, 5)$) has already been drawn on the diagram.
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-start">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200 flex flex-col items-center">
+          <svg id="inv13MainSvg" viewBox="0 0 420 420" class="w-full max-w-[420px] h-auto rounded-xl border border-slate-300 bg-white">
+            <g stroke="#e2e8f0" stroke-width="1">
+              <line x1="23" y1="25" x2="23" y2="390"/><line x1="55" y1="25" x2="55" y2="390"/>
+              <line x1="87" y1="25" x2="87" y2="390"/><line x1="119" y1="25" x2="119" y2="390"/>
+              <line x1="151" y1="25" x2="151" y2="390"/><line x1="183" y1="25" x2="183" y2="390"/>
+              <line x1="215" y1="25" x2="215" y2="390"/><line x1="247" y1="25" x2="247" y2="390"/>
+              <line x1="279" y1="25" x2="279" y2="390"/><line x1="311" y1="25" x2="311" y2="390"/>
+              <line x1="343" y1="25" x2="343" y2="390"/><line x1="375" y1="25" x2="375" y2="390"/>
+              <line x1="407" y1="25" x2="407" y2="390"/>
+              <line x1="20" y1="397" x2="408" y2="397"/><line x1="20" y1="365" x2="408" y2="365"/>
+              <line x1="20" y1="333" x2="408" y2="333"/><line x1="20" y1="301" x2="408" y2="301"/>
+              <line x1="20" y1="269" x2="408" y2="269"/><line x1="20" y1="237" x2="408" y2="237"/>
+              <line x1="20" y1="205" x2="408" y2="205"/><line x1="20" y1="173" x2="408" y2="173"/>
+              <line x1="20" y1="141" x2="408" y2="141"/><line x1="20" y1="109" x2="408" y2="109"/>
+              <line x1="20" y1="77" x2="408" y2="77"/><line x1="20" y1="45" x2="408" y2="45"/>
+            </g>
+
+            <g id="inv13CompletedGroup" class="hidden">
+              <polygon points="55,45 199,45 199,178.3 55,226.3" fill="#93c5fd" fill-opacity="0.5"/>
+              <polygon points="199,45 375,45 375,325 199,178.3" fill="#fca5a5" fill-opacity="0.5"/>
+              <polygon points="55,226.3 199,178.3 375,325 375,365 55,365" fill="#bef264" fill-opacity="0.55"/>
+              <polygon points="87,109 311,109 151,301" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4"/>
+              <line x1="199" y1="20" x2="199" y2="178.3" stroke="#0284c7" stroke-width="2.6"/>
+              <line x1="199" y1="178.3" x2="199" y2="395" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <line x1="199" y1="178.3" x2="375" y2="325" stroke="#0284c7" stroke-width="2.6"/>
+              <line x1="23" y1="31.7" x2="199" y2="178.3" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <circle cx="199" cy="109" r="4.5" fill="#475569"/>
+              <text x="204" y="102" font-size="12" font-weight="800" fill="#334155">M₁(4.5, 8)</text>
+              <circle cx="231" cy="205" r="4.5" fill="#475569"/>
+              <text x="239" y="209" font-size="12" font-weight="800" fill="#334155">M₃(5.5, 5)</text>
+              <circle cx="199" cy="178.3" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+              <text x="206" y="172" font-size="13" font-weight="800" fill="#b45309">S(4.5, 5.83)</text>
+            </g>
+
+            <g stroke="#0f172a" stroke-width="1.8">
+              <line x1="55" y1="402" x2="55" y2="15"/>
+              <line x1="16" y1="365" x2="412" y2="365"/>
+            </g>
+            <g font-size="10.5" fill="#334155">
+              <text x="43" y="378">0</text><text x="84" y="378">1</text><text x="116" y="378">2</text>
+              <text x="148" y="378">3</text><text x="180" y="378">4</text><text x="212" y="378">5</text>
+              <text x="244" y="378">6</text><text x="276" y="378">7</text><text x="308" y="378">8</text>
+              <text x="340" y="378">9</text><text x="369" y="378">10</text>
+              <text x="41" y="337">1</text><text x="41" y="305">2</text><text x="41" y="273">3</text>
+              <text x="41" y="241">4</text><text x="41" y="209">5</text><text x="41" y="177">6</text>
+              <text x="41" y="145">7</text><text x="41" y="113">8</text><text x="41" y="81">9</text>
+              <text x="35" y="49">10</text>
+            </g>
+
+            <rect x="55" y="45" width="320" height="320" fill="none" stroke="#7c3aed" stroke-width="2.6"/>
+            <line x1="55" y1="226.3" x2="199" y2="178.3" stroke="#0284c7" stroke-width="2.6"/>
+            <line x1="199" y1="178.3" x2="407" y2="109" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="5,4"/>
+            <circle cx="119" cy="205" r="4.5" fill="#475569"/>
+            <text x="64" y="199" font-size="11.5" font-weight="800" fill="#334155">M₂(2, 5)</text>
+
+            <circle cx="87" cy="109" r="5.5" fill="#dc2626"/>
+            <text x="94" y="102" font-size="13.5" font-weight="800" fill="#dc2626">A(1, 8)</text>
+            <circle cx="311" cy="109" r="5.5" fill="#2563eb"/>
+            <text x="295" y="131" font-size="13.5" font-weight="800" fill="#2563eb">B(8, 8)</text>
+            <circle cx="151" cy="301" r="5.5" fill="#16a34a"/>
+            <text x="159" y="297" font-size="13.5" font-weight="800" fill="#16a34a">C(3, 2)</text>
+          </svg>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-200 max-h-[540px] overflow-y-auto space-y-3 text-sm sm:text-base">
+          <div class="border-b border-slate-200 pb-2.5 mb-2">
+            <h2 class="font-extrabold text-slate-900">Investigation 13 Questions (1–6)</h2>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-indigo-700">1.</span> Locate the midpoint of $AB$ and label it $M_1$. Draw the perpendicular bisector of $AB$.
+            <div class="inv13-ans hidden mt-1.5 pt-1.5 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              $M_1 = (4.5, 8)$; horizontal segment $AB$ gives vertical perpendicular bisector $x = 4.5$.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-indigo-700">2.</span> Locate the midpoint of $BC$ and label it $M_3$. Draw the perpendicular bisector of $BC$.
+            <div class="inv13-ans hidden mt-1.5 pt-1.5 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              $M_3 = (5.5, 5)$; $m_{BC} = \frac{2-8}{3-8} = \frac{6}{5} \implies m_{\perp} = -\frac{5}{6} \implies y = -\frac{5}{6}x + \frac{115}{12}$.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-indigo-700">3.</span> All three perpendicular bisectors intersect in one point. Label the point $S$.
+            <div class="inv13-ans hidden mt-1.5 pt-1.5 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Vertex $S = \left(4.5,\; \frac{35}{6}\right) \approx (4.5, 5.83)$.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-indigo-700">4.</span> Where would the boundaries of the Voronoi diagram be? Mark them on the diagram and shade the cells containing the three sites.
+            <div class="inv13-ans hidden mt-1.5 pt-1.5 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              The three solid rays starting at $S$ divide the square into three shaded cells.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-indigo-700">5.</span> What does the boundary of a Voronoi diagram represent?
+            <div class="inv13-ans hidden mt-1.5 pt-1.5 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Locations that are equally distant from the two nearest hospitals.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-indigo-700">6.</span> Which point is equally distant from all three hospitals $A$, $B$ and $C$? Is there more than one such point?
+            <div class="inv13-ans hidden mt-1.5 pt-1.5 border-t border-slate-200 text-emerald-700 font-semibold text-sm">
+              Point $S(4.5, 5.83)$ is the <strong>unique</strong> point equidistant from $A$, $B$, and $C$ (the circumcentre of $\triangle ABC$).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 4: INVESTIGATION 13 FOLLOW-UP QUESTIONS (Q7–Q10)                -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-3">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-center">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-600/10 text-indigo-700 border border-indigo-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+            Textbook p. 190 • Investigation 13 (Part 2)
+          </span>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">
+            Interpreting the Hospital Voronoi Diagram (Q7–Q10)
+          </h1>
+        </div>
+
+        <button onclick="toggleInv13Part2Answers()" id="inv13P2Btn"
+          class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+          Show Answers (7–10)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-md border border-slate-200 flex flex-col items-center">
+          <svg id="inv13CompletedSvg" viewBox="0 0 420 420" class="w-full max-w-[390px] h-auto rounded-xl border border-slate-300 bg-white">
+            <g stroke="#e2e8f0" stroke-width="1">
+              <line x1="55" y1="45" x2="55" y2="365"/><line x1="87" y1="45" x2="87" y2="365"/>
+              <line x1="119" y1="45" x2="119" y2="365"/><line x1="151" y1="45" x2="151" y2="365"/>
+              <line x1="183" y1="45" x2="183" y2="365"/><line x1="215" y1="45" x2="215" y2="365"/>
+              <line x1="247" y1="45" x2="247" y2="365"/><line x1="279" y1="45" x2="279" y2="365"/>
+              <line x1="311" y1="45" x2="311" y2="365"/><line x1="343" y1="45" x2="343" y2="365"/>
+              <line x1="375" y1="45" x2="375" y2="365"/>
+              <line x1="55" y1="365" x2="375" y2="365"/><line x1="55" y1="333" x2="375" y2="333"/>
+              <line x1="55" y1="301" x2="375" y2="301"/><line x1="55" y1="269" x2="375" y2="269"/>
+              <line x1="55" y1="237" x2="375" y2="237"/><line x1="55" y1="205" x2="375" y2="205"/>
+              <line x1="55" y1="173" x2="375" y2="173"/><line x1="55" y1="141" x2="375" y2="141"/>
+              <line x1="55" y1="109" x2="375" y2="109"/><line x1="55" y1="77" x2="375" y2="77"/>
+              <line x1="55" y1="45" x2="375" y2="45"/>
+            </g>
+            <polygon points="55,45 199,45 199,178.3 55,226.3" fill="#93c5fd" fill-opacity="0.5"/>
+            <polygon points="199,45 375,45 375,325 199,178.3" fill="#fca5a5" fill-opacity="0.5"/>
+            <polygon points="55,226.3 199,178.3 375,325 375,365 55,365" fill="#bef264" fill-opacity="0.55"/>
+
+            <line x1="199" y1="45" x2="199" y2="178.3" stroke="#0f172a" stroke-width="2.4"/>
+            <line x1="55" y1="226.3" x2="199" y2="178.3" stroke="#0f172a" stroke-width="2.4"/>
+            <line x1="199" y1="178.3" x2="375" y2="325" stroke="#0f172a" stroke-width="2.4"/>
+            <rect x="55" y="45" width="320" height="320" fill="none" stroke="#7c3aed" stroke-width="2.4"/>
+
+            <g font-size="10.5" fill="#334155">
+              <text x="43" y="378">0</text><text x="116" y="378">2</text><text x="180" y="378">4</text>
+              <text x="244" y="378">6</text><text x="308" y="378">8</text><text x="369" y="378">10</text>
+              <text x="41" y="305">2</text><text x="41" y="241">4</text><text x="41" y="177">6</text>
+              <text x="41" y="113">8</text><text x="35" y="49">10</text>
+            </g>
+
+            <circle cx="87" cy="109" r="5" fill="#dc2626"/>
+            <text x="94" y="102" font-size="13" font-weight="800" fill="#0f172a">A(1, 8)</text>
+            <circle cx="311" cy="109" r="5" fill="#2563eb"/>
+            <text x="295" y="130" font-size="13" font-weight="800" fill="#0f172a">B(8, 8)</text>
+            <circle cx="151" cy="301" r="5" fill="#16a34a"/>
+            <text x="159" y="297" font-size="13" font-weight="800" fill="#0f172a">C(3, 2)</text>
+            <circle cx="199" cy="178.3" r="5" fill="#d97706"/>
+            <text x="206" y="172" font-size="12.5" font-weight="800" fill="#b45309">S</text>
+
+            <circle cx="183" cy="205" r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="122" y="224" font-size="12.5" font-weight="800" fill="#6d28d9">Samar (4, 5)</text>
+          </svg>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200">
+            <span class="font-extrabold text-indigo-700 text-lg">7.</span>
+            <span class="text-base sm:text-lg font-semibold text-slate-900"> Samar's house is located at point $(4, 5)$. Determine which hospital is closest to her house.</span>
+            <div class="inv13-p2-ans hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-base">
+              <strong>Hospital C(3, 2)</strong> is closest — point $(4, 5)$ lies inside the green cell belonging to $C$.
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200">
+            <span class="font-extrabold text-indigo-700 text-lg">8.</span>
+            <span class="text-base sm:text-lg font-semibold text-slate-900"> What does the Voronoi diagram show?</span>
+            <div class="inv13-p2-ans hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-base">
+              It divides the town into catchment zones showing which of the three hospitals ($A$, $B$, or $C$) is nearest to every location in the town.
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200">
+            <span class="font-extrabold text-indigo-700 text-lg">9.</span>
+            <span class="text-base sm:text-lg font-semibold text-slate-900"> How many edges meet at a vertex of a Voronoi diagram?</span>
+            <div class="inv13-p2-ans hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-base">
+              Usually <strong>3 edges</strong> (or more if 4+ sites lie on the same circle).
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200">
+            <span class="font-extrabold text-indigo-700 text-lg">10.</span>
+            <span class="text-base sm:text-lg font-semibold text-slate-900"> Why is a vertex always equidistant from three sites?</span>
+            <div class="inv13-p2-ans hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-base">
+              Because a vertex is the intersection of the perpendicular bisectors of three pairs of sites ($AB$, $AC$, and $BC$), so $SA = SB$ and $SA = SC \implies SA = SB = SC$.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 5: NEAREST NEIGHBOUR INTERPOLATION — SKI RESORTS                -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-4">
+    <div class="max-w-[1440px] w-full mx-auto flex-1 flex flex-col justify-center">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-sky-600/10 text-sky-700 border border-sky-600/20 text-xs font-bold uppercase tracking-wider mb-1">
+            Applying Voronoi Diagrams • Nearest Neighbour Interpolation
+          </span>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">
+            Estimating Snow Depth: Ski Resorts
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="clearSkiPlottedPoint()" id="skiClearPtBtn"
+            class="hidden bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+            Clear Plotted Point
+          </button>
+          <button onclick="toggleAllSkiAnswers()" id="skiAnsBtn"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+            Show All Solutions
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left (5 cols): Exact Ski Resorts Voronoi Diagram -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+              The diagram below shows the current snow depths in 5 ski resorts $A$, $B$, $C$, $D$ and $E$.
+            </p>
+
+            <!-- Exact Coordinate Grid: x from -7 to 7 (14 units), y from -5 to 6.5 (11.5 units) -->
+            <!-- Scale: 30px per unit; Origin (0,0) at SVG (245, 210) -->
+            <!-- Sites: A(-5,4)->(95,90), B(4,5)->(365,60), C(5,-1)->(395,240), D(-1,-3)->(215,300), E(1,1)->(275,180) -->
+            <div class="flex justify-center">
+              <svg id="skiVoronoiSvg" viewBox="0 0 490 380" class="w-full max-w-[490px] h-auto rounded-xl border border-slate-300 bg-white">
+                <defs>
+                  <clipPath id="skiGridClip">
+                    <rect x="35" y="15" width="420" height="345"/>
+                  </clipPath>
+                </defs>
+
+                <!-- Minor sub-grid (0.5 units = 15px) -->
+                <g stroke="#f1f5f9" stroke-width="0.9">
+                  <line x1="50" y1="15" x2="50" y2="360"/><line x1="80" y1="15" x2="80" y2="360"/>
+                  <line x1="110" y1="15" x2="110" y2="360"/><line x1="140" y1="15" x2="140" y2="360"/>
+                  <line x1="170" y1="15" x2="170" y2="360"/><line x1="200" y1="15" x2="200" y2="360"/>
+                  <line x1="230" y1="15" x2="230" y2="360"/><line x1="260" y1="15" x2="260" y2="360"/>
+                  <line x1="290" y1="15" x2="290" y2="360"/><line x1="320" y1="15" x2="320" y2="360"/>
+                  <line x1="350" y1="15" x2="350" y2="360"/><line x1="380" y1="15" x2="380" y2="360"/>
+                  <line x1="410" y1="15" x2="410" y2="360"/><line x1="440" y1="15" x2="440" y2="360"/>
+                  <line x1="35" y1="30" x2="455" y2="30"/><line x1="35" y1="60" x2="455" y2="60"/>
+                  <line x1="35" y1="90" x2="455" y2="90"/><line x1="35" y1="120" x2="455" y2="120"/>
+                  <line x1="35" y1="150" x2="455" y2="150"/><line x1="35" y1="180" x2="455" y2="180"/>
+                  <line x1="35" y1="210" x2="455" y2="210"/><line x1="35" y1="240" x2="455" y2="240"/>
+                  <line x1="35" y1="270" x2="455" y2="270"/><line x1="35" y1="300" x2="455" y2="300"/>
+                  <line x1="35" y1="330" x2="455" y2="330"/>
+                </g>
+
+                <!-- Major 1-unit grid lines (30px) -->
+                <g stroke="#cbd5e1" stroke-width="1">
+                  <line x1="35" y1="15" x2="35" y2="360"/><line x1="65" y1="15" x2="65" y2="360"/>
+                  <line x1="95" y1="15" x2="95" y2="360"/><line x1="125" y1="15" x2="125" y2="360"/>
+                  <line x1="155" y1="15" x2="155" y2="360"/><line x1="185" y1="15" x2="185" y2="360"/>
+                  <line x1="215" y1="15" x2="215" y2="360"/><line x1="275" y1="15" x2="275" y2="360"/>
+                  <line x1="305" y1="15" x2="305" y2="360"/><line x1="335" y1="15" x2="335" y2="360"/>
+                  <line x1="365" y1="15" x2="365" y2="360"/><line x1="395" y1="15" x2="395" y2="360"/>
+                  <line x1="425" y1="15" x2="425" y2="360"/><line x1="455" y1="15" x2="455" y2="360"/>
+                  <line x1="35" y1="15" x2="455" y2="15"/><line x1="35" y1="45" x2="455" y2="45"/>
+                  <line x1="35" y1="75" x2="455" y2="75"/><line x1="35" y1="105" x2="455" y2="105"/>
+                  <line x1="35" y1="135" x2="455" y2="135"/><line x1="35" y1="165" x2="455" y2="165"/>
+                  <line x1="35" y1="195" x2="455" y2="195"/><line x1="35" y1="225" x2="455" y2="225"/>
+                  <line x1="35" y1="255" x2="455" y2="255"/><line x1="35" y1="285" x2="455" y2="285"/>
+                  <line x1="35" y1="315" x2="455" y2="315"/><line x1="35" y1="345" x2="455" y2="345"/>
+                  <line x1="35" y1="360" x2="455" y2="360"/>
+                </g>
+
+                <!-- Coordinate Axes -->
+                <g stroke="#334155" stroke-width="1.6">
+                  <line x1="245" y1="15" x2="245" y2="360"/>
+                  <line x1="35" y1="210" x2="455" y2="210"/>
+                </g>
+
+                <!-- Axis Labels -->
+                <g font-size="10.5" fill="#334155" font-weight="500">
+                  <text x="30" y="223">-7</text><text x="60" y="223">-6</text>
+                  <text x="90" y="223">-5</text><text x="120" y="223">-4</text>
+                  <text x="150" y="223">-3</text><text x="180" y="223">-2</text>
+                  <text x="210" y="223">-1</text><text x="235" y="223">0</text>
+                  <text x="272" y="223">1</text><text x="302" y="223">2</text>
+                  <text x="332" y="223">3</text><text x="362" y="223">4</text>
+                  <text x="392" y="223">5</text><text x="422" y="223">6</text>
+                  <text x="452" y="223">7</text>
+
+                  <text x="235" y="34">6</text><text x="235" y="64">5</text>
+                  <text x="235" y="94">4</text><text x="235" y="124">3</text>
+                  <text x="235" y="154">2</text><text x="235" y="184">1</text>
+                  <text x="231" y="244">-1</text><text x="231" y="274">-2</text>
+                  <text x="231" y="304">-3</text><text x="231" y="334">-4</text>
+                  <text x="231" y="357">-5</text>
+                </g>
+
+                <!-- Exact Voronoi Edges (clipped cleanly to grid box) -->
+                <!-- Origin (245,210), 30px/unit -->
+                <!-- V_AD(-3, 0.5)->(155,195), V_AE(-0.556, 5.389)->(228.3,48.3), V_BE(3.966, 1.914)->(364.0,152.6), V_CD(2, -2)->(305,270) -->
+                <g clip-path="url(#skiGridClip)" stroke="#4f46e5" stroke-width="3.2" stroke-linecap="round" fill="none">
+                  <!-- Edge A-D -->
+                  <line x1="35" y1="263.6" x2="155" y2="195"/>
+                  <!-- Edge A-E -->
+                  <line x1="155" y1="195" x2="228.3" y2="48.3"/>
+                  <!-- Edge A-B -->
+                  <line x1="228.3" y1="48.3" x2="224.6" y2="15"/>
+                  <!-- Edge B-E -->
+                  <line x1="228.3" y1="48.3" x2="364.0" y2="152.6"/>
+                  <!-- Edge B-C -->
+                  <line x1="364.0" y1="152.6" x2="455" y2="137.4"/>
+                  <!-- Edge C-E -->
+                  <line x1="364.0" y1="152.6" x2="305" y2="270"/>
+                  <!-- Edge D-E -->
+                  <line x1="155" y1="195" x2="305" y2="270"/>
+                  <!-- Edge C-D -->
+                  <line x1="305" y1="270" x2="335" y2="360"/>
+                </g>
+
+                <!-- Single-Point Query Overlay (only 1 shown at a time when its card is clicked) -->
+                <g id="skiQueryPointsGroup">
+                  <!-- Q1: (5, 3) -> (395, 120) inside Cell B -->
+                  <g id="nnPointQ1" class="hidden">
+                    <circle cx="395" cy="120" r="9.5" fill="#dc2626" fill-opacity="0.22"/>
+                    <circle cx="395" cy="120" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+                    <text x="404" y="117" font-size="12.5" font-weight="800" fill="#dc2626">Q1 (5, 3)</text>
+                  </g>
+
+                  <!-- Q2: (-4, 0) -> (125, 210) on Edge A-D -->
+                  <g id="nnPointQ2" class="hidden">
+                    <circle cx="125" cy="210" r="9.5" fill="#d97706" fill-opacity="0.22"/>
+                    <circle cx="125" cy="210" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+                    <text x="102" y="196" font-size="12.5" font-weight="800" fill="#b45309">Q2 (-4, 0)</text>
+                  </g>
+
+                  <!-- Q3: (4, 2) -> (365, 150) at Vertex B-C-E -->
+                  <g id="nnPointQ3" class="hidden">
+                    <circle cx="365" cy="150" r="9.5" fill="#059669" fill-opacity="0.22"/>
+                    <circle cx="365" cy="150" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+                    <text x="374" y="145" font-size="12.5" font-weight="800" fill="#047857">Q3 (4, 2)</text>
+                  </g>
+                </g>
+
+                <!-- Resort Sites & Snow Depth Labels -->
+                <!-- A(-5, 4) -> (95, 90) -->
+                <circle cx="95" cy="90" r="5" fill="#4f46e5"/>
+                <text x="98" y="80" font-size="12" font-weight="700" fill="#4f46e5">A</text>
+                <text x="110" y="113" font-size="14" font-weight="700" fill="#1e293b">160 cm</text>
+
+                <!-- B(4, 5) -> (365, 60) -->
+                <circle cx="365" cy="60" r="5" fill="#4f46e5"/>
+                <text x="368" y="50" font-size="12" font-weight="700" fill="#4f46e5">B</text>
+                <text x="383" y="60" font-size="14" font-weight="700" fill="#1e293b">210 cm</text>
+
+                <!-- C(5, -1) -> (395, 240) -->
+                <circle cx="395" cy="240" r="5" fill="#4f46e5"/>
+                <text x="398" y="230" font-size="12" font-weight="700" fill="#4f46e5">C</text>
+                <text x="408" y="259" font-size="14" font-weight="700" fill="#1e293b">140 cm</text>
+
+                <!-- D(-1, -3) -> (215, 300) -->
+                <circle cx="215" cy="300" r="5" fill="#4f46e5"/>
+                <text x="218" y="290" font-size="12" font-weight="700" fill="#4f46e5">D</text>
+                <text x="155" y="305" font-size="14" font-weight="700" fill="#1e293b">180 cm</text>
+
+                <!-- E(1, 1) -> (275, 180) -->
+                <circle cx="275" cy="180" r="5" fill="#4f46e5"/>
+                <text x="278" y="170" font-size="12" font-weight="700" fill="#4f46e5">E</text>
+                <text x="292" y="180" font-size="14" font-weight="700" fill="#1e293b">230 cm</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right (7 cols): Interpolation Rules + Per-Question Click-to-Plot & Reveal -->
+        <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+          <!-- Rules Box -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200 space-y-2.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 border-b border-slate-200 pb-2">
+              How Nearest Neighbour Interpolation Works
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+              <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-slate-900">
+                <span class="font-bold text-sky-800">Inside a Cell:</span> Use the <em>same value as that site</em>.
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-slate-900">
+                <span class="font-bold text-amber-800">On an Edge / Vertex:</span> Find the <em>mean average</em> of the closest sites (2 on an edge, 3+ at a vertex).
+              </div>
+            </div>
+          </div>
+
+          <!-- Questions 1, 2, 3: 1st click plots point, 2nd click reveals answer, 3rd click hides answer; plus dedicated Show/Hide Answer button -->
+          <div class="space-y-3.5 flex-1 flex flex-col justify-center">
+            <!-- Question 1 -->
+            <div id="skiCard-1" onclick="handleSkiCardClick(1)" role="button" tabindex="0"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleSkiCardClick(1);}"
+              class="ski-q-card bg-white hover:bg-slate-50 rounded-2xl p-4 sm:p-5 shadow-md border-2 border-slate-200 transition cursor-pointer select-none">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <span class="font-extrabold text-indigo-700 text-base sm:text-lg block">Question 1</span>
+                  <span class="text-base sm:text-lg font-semibold text-slate-900">What would you estimate the snow depth to be at point $(5, 3)$?</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="skiBadge-1" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 transition">
+                    Click to plot
+                  </span>
+                  <button id="skiAnsToggle-1" onclick="event.stopPropagation(); toggleSingleSkiAnswer(1);"
+                    class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+                    Show Answer
+                  </button>
+                </div>
+              </div>
+              <div id="skiAns-1" class="ski-ans hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 font-semibold text-sm sm:text-base">
+                Point $(5, 3)$ lies inside <strong>Resort $B$'s cell</strong> $\implies \mathbf{210\text{ cm}}$.
+              </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div id="skiCard-2" onclick="handleSkiCardClick(2)" role="button" tabindex="0"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleSkiCardClick(2);}"
+              class="ski-q-card bg-white hover:bg-slate-50 rounded-2xl p-4 sm:p-5 shadow-md border-2 border-slate-200 transition cursor-pointer select-none">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <span class="font-extrabold text-indigo-700 text-base sm:text-lg block">Question 2</span>
+                  <span class="text-base sm:text-lg font-semibold text-slate-900">What would you estimate the snow depth to be at point $(-4, 0)$?</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="skiBadge-2" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 transition">
+                    Click to plot
+                  </span>
+                  <button id="skiAnsToggle-2" onclick="event.stopPropagation(); toggleSingleSkiAnswer(2);"
+                    class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+                    Show Answer
+                  </button>
+                </div>
+              </div>
+              <div id="skiAns-2" class="ski-ans hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 font-semibold text-sm sm:text-base">
+                Point $(-4, 0)$ lies on the <strong>edge between Resort $A$ ($160\text{ cm}$) and Resort $D$ ($180\text{ cm}$)</strong> $\implies \frac{160 + 180}{2} = \mathbf{170\text{ cm}}$.
+              </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div id="skiCard-3" onclick="handleSkiCardClick(3)" role="button" tabindex="0"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleSkiCardClick(3);}"
+              class="ski-q-card bg-white hover:bg-slate-50 rounded-2xl p-4 sm:p-5 shadow-md border-2 border-slate-200 transition cursor-pointer select-none">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <span class="font-extrabold text-indigo-700 text-base sm:text-lg block">Question 3</span>
+                  <span class="text-base sm:text-lg font-semibold text-slate-900">What would you estimate the snow depth to be at point $(4, 2)$?</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="skiBadge-3" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 transition">
+                    Click to plot
+                  </span>
+                  <button id="skiAnsToggle-3" onclick="event.stopPropagation(); toggleSingleSkiAnswer(3);"
+                    class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+                    Show Answer
+                  </button>
+                </div>
+              </div>
+              <div id="skiAns-3" class="ski-ans hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 font-semibold text-sm sm:text-base">
+                Point $(4, 2)$ is the <strong>vertex equidistant from Resort $B$ ($210\text{ cm}$), Resort $C$ ($140\text{ cm}$), and Resort $E$ ($230\text{ cm}$)</strong> $\implies \frac{210 + 140 + 230}{3} = \frac{580}{3} \approx \mathbf{193.3\text{ cm}}$ ($193\text{ cm}$ to $3\text{ s.f.}$).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white border border-slate-700 px-4 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">File downloaded!</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SLIDE NAVIGATION
+       ========================================================================= */
+    let currentSlide = 0;
+    const totalSlides = 5;
+
+    function updateSlideUI() {
+      document.querySelectorAll('.slide').forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentSlide);
+      });
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+      document.getElementById('slideSelect').value = String(currentSlide);
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+      if (currentSlide === 1) {
+        requestAnimationFrame(() => resizePracticeCanvas('th'));
+      }
+    }
+
+    function changeSlide(delta) {
+      const next = currentSlide + delta;
+      if (next >= 0 && next < totalSlides) {
+        currentSlide = next;
+        updateSlideUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentSlide = index;
+        updateSlideUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      const modal = document.getElementById('largeWhiteboardModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeLargeWhiteboard();
+        return;
+      }
+      if (e.key === 'ArrowRight') changeSlide(1);
+      else if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    /* =========================================================================
+       2. INTERACTIVE SLIDE TOGGLES
+       ========================================================================= */
+    function highlightFireInfo(msg) {
+      const box = document.getElementById('fireClickFeedback');
+      if (box) box.innerHTML = `<strong class="text-sky-700">Selected Cell:</strong> ${msg}`;
+    }
+
+    let fireBisectorsShown = false;
+    function toggleFireBisectors() {
+      fireBisectorsShown = !fireBisectorsShown;
+      const group = document.getElementById('fireAllBisectorsGroup');
+      const btn = document.getElementById('fireBisectorsBtn');
+      if (group) group.classList.toggle('hidden', !fireBisectorsShown);
+      if (btn) {
+        btn.textContent = fireBisectorsShown ? 'Hide Extra ⊥ Bisectors' : 'Show All ⊥ Bisectors';
+      }
+    }
+
+    let treeHouseShown = false;
+    function toggleTreeHouseSolution() {
+      treeHouseShown = !treeHouseShown;
+      document.getElementById('treeHouseWbPanel').classList.toggle('hidden', treeHouseShown);
+      document.getElementById('treeHouseSolPanel').classList.toggle('hidden', !treeHouseShown);
+      document.getElementById('treeHouseSolOverlay').classList.toggle('hidden', !treeHouseShown);
+      document.getElementById('treeHouseToggleBtn').textContent = treeHouseShown
+        ? 'Re-open Scratchpad'
+        : 'Show Dividing Line & Solution';
+      if (!treeHouseShown) requestAnimationFrame(() => resizePracticeCanvas('th'));
+    }
+
+    let inv13DiagShown = false;
+    function toggleInv13Diagram() {
+      inv13DiagShown = !inv13DiagShown;
+      document.getElementById('inv13CompletedGroup').classList.toggle('hidden', !inv13DiagShown);
+      document.getElementById('inv13DiagBtn').textContent = inv13DiagShown
+        ? 'Hide Completed Diagram'
+        : 'Show Completed Diagram';
+    }
+
+    let inv13AnsShown = false;
+    function toggleInv13Answers() {
+      inv13AnsShown = !inv13AnsShown;
+      document.querySelectorAll('.inv13-ans').forEach(el => el.classList.toggle('hidden', !inv13AnsShown));
+      document.getElementById('inv13AnsBtn').textContent = inv13AnsShown ? 'Hide Answers' : 'Show Answers (1–6)';
+    }
+
+    let inv13P2Shown = false;
+    function toggleInv13Part2Answers() {
+      inv13P2Shown = !inv13P2Shown;
+      document.querySelectorAll('.inv13-p2-ans').forEach(el => el.classList.toggle('hidden', !inv13P2Shown));
+      document.getElementById('inv13P2Btn').textContent = inv13P2Shown ? 'Hide Answers' : 'Show Answers (7–10)';
+    }
+
+    // Slide 5: Independent per-question point plotting & answer reveal
+    let activeSkiQuestion = null;
+    const skiAnswerVisible = { 1: false, 2: false, 3: false };
+
+    function renderSkiUI() {
+      const badgeStyles = {
+        1: ['bg-rose-100', 'text-rose-700', 'border-rose-300'],
+        2: ['bg-amber-100', 'text-amber-800', 'border-amber-300'],
+        3: ['bg-emerald-100', 'text-emerald-800', 'border-emerald-300']
+      };
+      const ringStyles = {
+        1: ['border-rose-500', 'ring-2', 'ring-rose-500/20'],
+        2: ['border-amber-500', 'ring-2', 'ring-amber-500/20'],
+        3: ['border-emerald-600', 'ring-2', 'ring-emerald-600/20']
+      };
+
+      [1, 2, 3].forEach((idx) => {
+        const isPlotted = activeSkiQuestion === idx;
+        const isAnsOpen = skiAnswerVisible[idx];
+        const ptEl = document.getElementById(`nnPointQ${idx}`);
+        const cardEl = document.getElementById(`skiCard-${idx}`);
+        const badgeEl = document.getElementById(`skiBadge-${idx}`);
+        const ansEl = document.getElementById(`skiAns-${idx}`);
+        const ansBtn = document.getElementById(`skiAnsToggle-${idx}`);
+
+        if (ptEl) ptEl.classList.toggle('hidden', !isPlotted);
+        if (ansEl) ansEl.classList.toggle('hidden', !isAnsOpen);
+
+        if (cardEl) {
+          cardEl.classList.remove('border-slate-200', ...ringStyles[idx]);
+          if (isPlotted) {
+            cardEl.classList.add(...ringStyles[idx]);
+          } else {
+            cardEl.classList.add('border-slate-200');
+          }
+        }
+
+        if (badgeEl) {
+          badgeEl.classList.remove('bg-slate-100', 'text-slate-600', 'border-slate-200', ...badgeStyles[idx]);
+          if (isPlotted) {
+            badgeEl.classList.add(...badgeStyles[idx]);
+            badgeEl.textContent = 'Point plotted';
+          } else {
+            badgeEl.classList.add('bg-slate-100', 'text-slate-600', 'border-slate-200');
+            badgeEl.textContent = 'Click to plot';
+          }
+        }
+
+        if (ansBtn) {
+          ansBtn.textContent = isAnsOpen ? 'Hide Answer' : 'Show Answer';
+          ansBtn.classList.toggle('bg-emerald-600', !isAnsOpen);
+          ansBtn.classList.toggle('hover:bg-emerald-500', !isAnsOpen);
+          ansBtn.classList.toggle('bg-slate-600', isAnsOpen);
+          ansBtn.classList.toggle('hover:bg-slate-500', isAnsOpen);
+        }
+      });
+
+      const clearBtn = document.getElementById('skiClearPtBtn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', activeSkiQuestion === null);
+      }
+
+      const allShown = skiAnswerVisible[1] && skiAnswerVisible[2] && skiAnswerVisible[3];
+      const topAnsBtn = document.getElementById('skiAnsBtn');
+      if (topAnsBtn) {
+        topAnsBtn.textContent = allShown ? 'Hide All Solutions' : 'Show All Solutions';
+      }
+    }
+
+    function handleSkiCardClick(qNum) {
+      if (activeSkiQuestion !== qNum) {
+        // 1st click on this card: plot ONLY this question's point
+        activeSkiQuestion = qNum;
+      } else {
+        // 2nd click: reveal ONLY this question's answer; 3rd click: hide it
+        skiAnswerVisible[qNum] = !skiAnswerVisible[qNum];
+      }
+      renderSkiUI();
+    }
+
+    function toggleSingleSkiAnswer(qNum) {
+      skiAnswerVisible[qNum] = !skiAnswerVisible[qNum];
+      renderSkiUI();
+    }
+
+    function clearSkiPlottedPoint() {
+      activeSkiQuestion = null;
+      renderSkiUI();
+    }
+
+    function toggleAllSkiAnswers() {
+      const allShown = skiAnswerVisible[1] && skiAnswerVisible[2] && skiAnswerVisible[3];
+      const nextState = !allShown;
+      skiAnswerVisible[1] = nextState;
+      skiAnswerVisible[2] = nextState;
+      skiAnswerVisible[3] = nextState;
+      renderSkiUI();
+    }
+
+    /* =========================================================================
+       3. WHITEBOARD ENGINE
+       ========================================================================= */
+    const practiceStates = { th: { mode: 'pen', color: '#1d4ed8', size: 3 } };
+    const largeWbState = { mode: 'pen', color: '#1d4ed8', size: 3.5 };
+
+    function initCanvasDrawing(canvas, stateObj) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let drawing = false, lastX = 0, lastY = 0;
+
+      function getCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      function startDraw(e) {
+        if (e.cancelable) e.preventDefault();
+        drawing = true;
+        const pos = getCoords(e);
+        lastX = pos.x; lastY = pos.y;
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        if (e.cancelable) e.preventDefault();
+        const pos = getCoords(e);
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (stateObj.mode === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = 22;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = stateObj.color;
+          ctx.lineWidth = stateObj.size || 3;
+        }
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        ctx.restore();
+        lastX = pos.x; lastY = pos.y;
+      }
+
+      function endDraw() { drawing = false; }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+    }
+
+    function resizePracticeCanvas(pid) {
+      const canvas = document.getElementById(`canvas-${pid}`);
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width === targetW && canvas.height === targetH) return;
+      canvas.width = targetW;
+      canvas.height = targetH;
+      canvas.getContext('2d').scale(dpr, dpr);
+    }
+
+    function setPracticeTool(pid, mode, color) {
+      if (practiceStates[pid]) {
+        practiceStates[pid].mode = mode;
+        practiceStates[pid].color = color;
+      }
+    }
+
+    function clearPracticeCanvas(pid) {
+      const canvas = document.getElementById(`canvas-${pid}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    function openLargeWhiteboard() {
+      const modal = document.getElementById('largeWhiteboardModal');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        const wrapper = document.getElementById('largeWbWrapper');
+        const canvas = document.getElementById('largeWbCanvas');
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== Math.round(rect.width * dpr)) {
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+          canvas.getContext('2d').scale(dpr, dpr);
+        }
+      });
+    }
+
+    function closeLargeWhiteboard() {
+      document.getElementById('largeWhiteboardModal').classList.add('hidden');
+    }
+
+    function setLargeWbTool(mode, color) {
+      largeWbState.mode = mode;
+      largeWbState.color = color;
+      document.querySelectorAll('.lwb-btn').forEach(b => b.classList.remove('ring-2', 'ring-amber-400'));
+      const map = { '#1d4ed8': 'blue', '#0f172a': 'black', '#15803d': 'green', '#dc2626': 'red' };
+      const key = mode === 'eraser' ? 'eraser' : map[color];
+      const active = document.querySelector(`.lwb-btn[data-lwb-tool="${key}"]`);
+      if (active) active.classList.add('ring-2', 'ring-amber-400');
+    }
+
+    function clearLargeWhiteboard() {
+      const canvas = document.getElementById('largeWbCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       4. NATIVE .DOCX GENERATOR FOR STUDENT HANDOUT
+       ========================================================================= */
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let j = 0; j < 8; j++) crc = (crc & 1) ? ((crc >>> 1) ^ 0xEDB88320) : (crc >>> 1);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function createZipBlob(files) {
+      const encoder = new TextEncoder();
+      const localParts = [], centralParts = [];
+      let offset = 0;
+      for (const file of files) {
+        const nameBytes = encoder.encode(file.name);
+        const dataBytes = typeof file.content === 'string' ? encoder.encode(file.content) : file.content;
+        const crc = crc32(dataBytes);
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true); lv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+        localParts.push(lh, dataBytes);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true); cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+        centralParts.push(ch);
+        offset += lh.length + dataBytes.length;
+      }
+      const centralSize = centralParts.reduce((a, p) => a + p.length, 0);
+      const end = new Uint8Array(22);
+      const ev = new DataView(end.buffer);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true); ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      return new Blob([...localParts, ...centralParts, end], {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
+    }
+
+    function xmlEscape(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function mRun(text, opts = {}) {
+      const italic = opts.italic !== false;
+      const bold = opts.bold === true;
+      const sty = italic ? (bold ? '<m:sty m:val="bi"/>' : '') : (bold ? '<m:sty m:val="b"/>' : '<m:sty m:val="p"/>');
+      return `<m:r><m:rPr>${sty}</m:rPr><w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>${bold ? '<w:b/><w:bCs/>' : ''}<w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><m:t>${xmlEscape(text)}</m:t></m:r>`;
+    }
+    function mSub(b, s) { return `<m:sSub><m:e>${b}</m:e><m:sub>${s}</m:sub></m:sSub>`; }
+    function mParen(i) { return `<m:d><m:dPr><m:begChr m:val="("/><m:endChr m:val=")"/></m:dPr><m:e>${i}</m:e></m:d>`; }
+    function mMath(i) { return `<m:oMath>${i}</m:oMath>`; }
+
+    function docxRichParagraph(segments, opts = {}) {
+      const spaceAfter = opts.spaceAfter !== undefined ? opts.spaceAfter : 80;
+      const defaultSize = opts.size || 22;
+      const defaultColor = opts.color || '0F172A';
+      const content = segments.map(seg => {
+        if (typeof seg === 'string') {
+          return `<w:r><w:rPr><w:color w:val="${defaultColor}"/><w:sz w:val="${defaultSize}"/><w:szCs w:val="${defaultSize}"/></w:rPr><w:t xml:space="preserve">${xmlEscape(seg)}</w:t></w:r>`;
+        }
+        if (seg.omath) return seg.omath;
+        return `<w:r><w:rPr>${seg.bold ? '<w:b/><w:bCs/>' : ''}${seg.italic ? '<w:i/><w:iCs/>' : ''}<w:color w:val="${seg.color || defaultColor}"/><w:sz w:val="${seg.size || defaultSize}"/><w:szCs w:val="${seg.size || defaultSize}"/></w:rPr><w:t xml:space="preserve">${xmlEscape(seg.t)}</w:t></w:r>`;
+      }).join('');
+      return `<w:p><w:pPr><w:spacing w:after="${spaceAfter}"/></w:pPr>${content}</w:p>`;
+    }
+
+    function docxParagraph(text, opts = {}) {
+      return docxRichParagraph([{ t: text, bold: opts.bold, italic: opts.italic, color: opts.color, size: opts.size }], opts);
+    }
+
+    function docxWorkingBox(lines = 3) {
+      let inner = '';
+      for (let i = 0; i < lines; i++) inner += '<w:p><w:pPr><w:spacing w:after="130"/></w:pPr></w:p>';
+      return `<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblBorders>
+        <w:top w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/><w:left w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+        <w:bottom w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/><w:right w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+      </w:tblBorders></w:tblPr><w:tr><w:tc><w:tcPr><w:tcW w:w="9360" w:type="dxa"/></w:tcPr>${inner}</w:tc></w:tr></w:tbl><w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>`;
+    }
+
+    function docxPageBreak() {
+      return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    }
+
+    function svgToPngBytes(svgMarkup, widthPx, heightPx) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = widthPx;
+          canvas.height = heightPx;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, widthPx, heightPx);
+          ctx.drawImage(img, 0, 0, widthPx, heightPx);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((blob) => {
+            blob.arrayBuffer().then(buf => resolve(new Uint8Array(buf)));
+          }, 'image/png');
+        };
+        img.src = url;
+      });
+    }
+
+    function docxImageParagraph(rId, widthCm, heightCm, docPrId) {
+      const cx = Math.round(widthCm * 360000);
+      const cy = Math.round(heightCm * 360000);
+      return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="100"/></w:pPr><w:r><w:drawing>
+        <wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+          <wp:extent cx="${cx}" cy="${cy}"/>
+          <wp:docPr id="${docPrId}" name="Diagram ${docPrId}"/>
+          <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+            <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+              <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                <pic:nvPicPr><pic:cNvPr id="${docPrId}" name="Diagram ${docPrId}"/><pic:cNvPicPr/></pic:nvPicPr>
+                <pic:blipFill><a:blip r:embed="${rId}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+                <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
+              </pic:pic>
+            </a:graphicData>
+          </a:graphic>
+        </wp:inline>
+      </w:drawing></w:r></w:p>`;
+    }
+
+    async function downloadApplyingVoronoiDocx() {
+      showToast('Generating editable Word Handout (.docx)...');
+
+      const fireClone = document.getElementById('fireVoronoiSvg').cloneNode(true);
+      const fireBisectors = fireClone.querySelector('#fireAllBisectorsGroup');
+      if (fireBisectors) fireBisectors.remove();
+      const fireSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 285" width="920" height="570">${fireClone.innerHTML}</svg>`;
+
+      const treeHouseClone = document.getElementById('treeHouseSvg').cloneNode(true);
+      const thSol = treeHouseClone.querySelector('#treeHouseSolOverlay');
+      if (thSol) thSol.remove();
+      const treeHouseSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 330" width="840" height="660">${treeHouseClone.innerHTML}</svg>`;
+
+      const hospitalSvgClone = document.getElementById('inv13MainSvg').cloneNode(true);
+      const completedEl = hospitalSvgClone.querySelector('#inv13CompletedGroup');
+      if (completedEl) completedEl.remove();
+      const hospitalSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" width="840" height="840">${hospitalSvgClone.innerHTML}</svg>`;
+
+      const skiClone = document.getElementById('skiVoronoiSvg').cloneNode(true);
+      const skiPts = skiClone.querySelector('#skiQueryPointsGroup');
+      if (skiPts) skiPts.remove();
+      const skiSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 380" width="980" height="760">${skiClone.innerHTML}</svg>`;
+
+      const [imgFireBytes, imgTreeBytes, imgHospBytes, imgSkiBytes] = await Promise.all([
+        svgToPngBytes(fireSvg, 920, 570),
+        svgToPngBytes(treeHouseSvg, 840, 660),
+        svgToPngBytes(hospitalSvg, 840, 840),
+        svgToPngBytes(skiSvg, 980, 760)
+      ]);
+
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="png" ContentType="image/png"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rIdImgFire" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>
+  <Relationship Id="rIdImgTree" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image2.png"/>
+  <Relationship Id="rIdImgHosp" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image3.png"/>
+  <Relationship Id="rIdImgSki" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image4.png"/>
+</Relationships>`;
+
+      function docxScaffoldedStepsBox() {
+        const stepsText = 'Steps: (1) Find the mid-point of BC        (2) Find gradient of BC        (3) Find the perpendicular gradient of BC        (4) Find the bisector equation';
+        return `<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblBorders>
+          <w:top w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/><w:left w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+          <w:bottom w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/><w:right w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+        </w:tblBorders></w:tblPr><w:tr><w:tc><w:tcPr><w:tcW w:w="9360" w:type="dxa"/></w:tcPr>
+          ${docxParagraph(stepsText, { bold: true, color: '334155', size: 19, spaceAfter: 140 })}
+          <w:p><w:pPr><w:spacing w:after="140"/></w:pPr></w:p>
+          <w:p><w:pPr><w:spacing w:after="140"/></w:pPr></w:p>
+          <w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>
+        </w:tc></w:tr></w:tbl><w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>`;
+      }
+
+      const page1 = [
+        docxParagraph('GRADE 11 MATHEMATICS — CHAPTER 4 (p. 190)', { bold: true, color: '0284C7', size: 20, spaceAfter: 40 }),
+        docxParagraph('Voronoi Diagrams - Introduction', { bold: true, color: '0F172A', size: 30, spaceAfter: 70 }),
+        docxParagraph('Name: ______________________________          Date: __________________', { color: '475569', size: 21, spaceAfter: 90 }),
+        docxImageParagraph('rIdImgFire', 13.5, 8.36, 1),
+        docxRichParagraph([
+          { t: 'Cells: ', bold: true, color: '0284C7' },
+          'regions that include the closest points to a given point.'
+        ], { spaceAfter: 55 }),
+        docxRichParagraph([
+          { t: 'Sites: ', bold: true, color: '0284C7' },
+          'given points (fire stations in this case).'
+        ], { spaceAfter: 55 }),
+        docxRichParagraph([
+          { t: 'Boundaries / Edges: ', bold: true, color: '0284C7' },
+          'lines separating the regions. Points on edges are ',
+          { t: 'equidistant from two or more sites', bold: true }, '.'
+        ], { spaceAfter: 55 }),
+        docxRichParagraph([
+          { t: 'Vertices: ', bold: true, color: 'DC2626' },
+          'places where the edges intersect. Vertices formed by edge intersections are ',
+          { t: 'equidistant from at least three sites', bold: true }, '.'
+        ], { spaceAfter: 80 }),
+        docxRichParagraph([
+          { t: 'Remember from last lesson... ', bold: true, color: 'B45309' },
+          'All points that are equidistant from ', { omath: mMath(mRun('A')) }, ' and ', { omath: mMath(mRun('B')) },
+          ' lie on the ', { t: 'perpendicular bisector', bold: true },
+          ' of the line segment with endpoints ', { omath: mMath(mRun('A')) }, ' and ', { omath: mMath(mRun('B')) }, '.'
+        ], { spaceAfter: 60 })
+      ].join('');
+
+      const page2 = [
+        docxPageBreak(),
+        docxParagraph('Guided Activity: Dividing the Tree House Fairly', { bold: true, color: '0F172A', size: 28, spaceAfter: 70 }),
+        docxRichParagraph([
+          'Brother Bear and Sister Bear had a disagreement and wanted to divide their tree house fairly so each gets the region closest to their spot. ',
+          { t: 'Sister Bear', bold: true }, ' is at ',
+          { omath: mMath(mParen(mRun('10, 2', { italic: false }))) },
+          ' and ', { t: 'Brother Bear', bold: true }, ' is at ',
+          { omath: mMath(mParen(mRun('8, 10', { italic: false }))) }, '.'
+        ], { spaceAfter: 60 }),
+        docxRichParagraph([
+          { t: 'Task: ', bold: true, color: '0284C7' },
+          'Find the equation of the line that bisects the tree house and draw it accurately on the plan below.'
+        ], { spaceAfter: 80 }),
+        docxImageParagraph('rIdImgTree', 11.4, 9.0, 2),
+        docxWorkingBox(7)
+      ].join('');
+
+      const page3 = [
+        docxPageBreak(),
+        docxParagraph('p. 190 — Investigation 13 — Constructing a Voronoi Diagram', { bold: true, color: '0F172A', size: 28, spaceAfter: 75 }),
+        docxRichParagraph([
+          'Three hospitals, ', { omath: mMath(mRun('A')) }, ', ', { omath: mMath(mRun('B')) }, ' and ', { omath: mMath(mRun('C')) },
+          ', lie inside a square of side length 10 units, which marks the boundaries of the town. The sides of the square are formed by the lines ',
+          { omath: mMath(mRun('x = 0', { italic: false })) }, ', ',
+          { omath: mMath(mRun('x = 10', { italic: false })) }, ', ',
+          { omath: mMath(mRun('y = 0', { italic: false })) }, ' and ',
+          { omath: mMath(mRun('y = 10', { italic: false })) }, '. Hospitals have coordinates ',
+          { omath: mMath(mRun('A') + mParen(mRun('1, 8', { italic: false }))) }, ', ',
+          { omath: mMath(mRun('B') + mParen(mRun('8, 8', { italic: false }))) }, ', and ',
+          { omath: mMath(mRun('C') + mParen(mRun('3, 2', { italic: false }))) }, '. The perpendicular bisector of ',
+          { omath: mMath(mRun('AC')) }, ' has already been drawn on the diagram.'
+        ], { spaceAfter: 75 }),
+        docxImageParagraph('rIdImgHosp', 10.6, 10.6, 3),
+
+        docxRichParagraph([{ t: '1. ', bold: true, color: '0284C7' }, 'Locate the midpoint of ', { omath: mMath(mRun('AB')) }, ' and label it ', { omath: mMath(mSub(mRun('M'), mRun('1', { italic: false }))) }, '. Draw the perpendicular bisector of ', { omath: mMath(mRun('AB')) }, '.'], { spaceAfter: 45 }),
+        docxRichParagraph([{ t: '2. ', bold: true, color: '0284C7' }, 'Locate the midpoint of ', { omath: mMath(mRun('BC')) }, ' and label it ', { omath: mMath(mSub(mRun('M'), mRun('3', { italic: false }))) }, '. Calculate the perpendicular bisector of ', { omath: mMath(mRun('BC')) }, '.'], { spaceAfter: 40 }),
+        docxScaffoldedStepsBox(),
+        docxRichParagraph([{ t: '3. ', bold: true, color: '0284C7' }, 'All three perpendicular bisectors intersect in one point. Label the point ', { omath: mMath(mRun('S')) }, ' on your diagram.'], { spaceAfter: 60 }),
+
+        docxPageBreak(),
+        docxParagraph('Analysis Questions (4–10)', { bold: true, color: '0F172A', size: 26, spaceAfter: 60 }),
+        docxRichParagraph([{ t: '4. ', bold: true, color: '0284C7' }, 'Where would the boundaries of the Voronoi diagram be? Mark them on the diagram and shade the cells containing the three sites (hospitals).'], { spaceAfter: 45 }),
+        docxRichParagraph([{ t: '5. ', bold: true, color: '0284C7' }, 'What does the boundary of a Voronoi diagram represent?'], { spaceAfter: 35 }),
+        docxWorkingBox(2),
+        docxRichParagraph([{ t: '6. ', bold: true, color: '0284C7' }, 'Which point is equally distant from the three hospitals ', { omath: mMath(mRun('A')) }, ', ', { omath: mMath(mRun('B')) }, ' and ', { omath: mMath(mRun('C')) }, '? Is there more than one such point?'], { spaceAfter: 35 }),
+        docxWorkingBox(2),
+        docxRichParagraph([{ t: '7. ', bold: true, color: '0284C7' }, "Samar's house is located at point ", { omath: mMath(mParen(mRun('4, 5', { italic: false }))) }, '. Determine which hospital is closest to her house.'], { spaceAfter: 35 }),
+        docxWorkingBox(2),
+        docxRichParagraph([{ t: '8. ', bold: true, color: '0284C7' }, 'What does the Voronoi diagram show?'], { spaceAfter: 35 }),
+        docxWorkingBox(2),
+        docxRichParagraph([{ t: '9. ', bold: true, color: '0284C7' }, 'How many edges meet at a vertex of a Voronoi diagram?'], { spaceAfter: 35 }),
+        docxWorkingBox(1),
+        docxRichParagraph([{ t: '10. ', bold: true, color: '0284C7' }, 'Why is a vertex always equidistant from three sites?'], { spaceAfter: 35 }),
+        docxWorkingBox(2)
+      ].join('');
+
+      const page4 = [
+        docxPageBreak(),
+        docxParagraph('Nearest neighbour interpolation', { bold: true, color: '0F172A', size: 28, spaceAfter: 70 }),
+        docxRichParagraph([
+          'The diagram below shows the current snow depths in 5 ski resorts ',
+          { omath: mMath(mRun('A')) }, ', ',
+          { omath: mMath(mRun('B')) }, ', ',
+          { omath: mMath(mRun('C')) }, ', ',
+          { omath: mMath(mRun('D')) }, ' and ',
+          { omath: mMath(mRun('E')) }, '.'
+        ], { spaceAfter: 75 }),
+        docxImageParagraph('rIdImgSki', 12.6, 9.77, 4),
+        docxRichParagraph([
+          'In the interpolation we ', { t: 'estimate', bold: true },
+          ' that you can assume that you have the ',
+          { t: 'same value as the site', italic: true }, '.'
+        ], { spaceAfter: 65 }),
+        docxRichParagraph([
+          'If you are at a ', { t: 'vertex point', bold: true },
+          ' or on an ', { t: 'edge', bold: true },
+          ' then you find the ', { t: 'mean average', italic: true },
+          ' of the closest sites.'
+        ], { spaceAfter: 90 }),
+        docxParagraph('Question 1', { bold: true, color: '0284C7', size: 22, spaceAfter: 35 }),
+        docxRichParagraph([
+          'What would you estimate the snow depth to be at point ',
+          { omath: mMath(mParen(mRun('5, 3', { italic: false }))) }, '?'
+        ], { spaceAfter: 35 }),
+        docxWorkingBox(2),
+        docxParagraph('Question 2', { bold: true, color: '0284C7', size: 22, spaceAfter: 35 }),
+        docxRichParagraph([
+          'What would you estimate the snow depth to be at point ',
+          { omath: mMath(mParen(mRun('-4, 0', { italic: false }))) }, '?'
+        ], { spaceAfter: 35 }),
+        docxWorkingBox(2),
+        docxParagraph('Question 3', { bold: true, color: '0284C7', size: 22, spaceAfter: 35 }),
+        docxRichParagraph([
+          'What would you estimate the snow depth to be at point ',
+          { omath: mMath(mParen(mRun('4, 2', { italic: false }))) }, '?'
+        ], { spaceAfter: 35 }),
+        docxWorkingBox(2)
+      ].join('');
+
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+  <w:body>
+    ${page1}${page2}${page3}${page4}
+    <w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1008" w:right="1008" w:bottom="1008" w:left="1008"/></w:sectPr>
+  </w:body>
+</w:document>`;
+
+      const zipBlob = createZipBlob([
+        { name: '[Content_Types].xml', content: contentTypes },
+        { name: '_rels/.rels', content: rels },
+        { name: 'word/_rels/document.xml.rels', content: docRels },
+        { name: 'word/document.xml', content: documentXml },
+        { name: 'word/media/image1.png', content: imgFireBytes },
+        { name: 'word/media/image2.png', content: imgTreeBytes },
+        { name: 'word/media/image3.png', content: imgHospBytes },
+        { name: 'word/media/image4.png', content: imgSkiBytes }
+      ]);
+
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Gr11_Voronoi_Diagrams_Handout.docx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Updated Handout (.docx) downloaded!');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSlideUI();
+      initCanvasDrawing(document.getElementById('canvas-th'), practiceStates.th);
+      initCanvasDrawing(document.getElementById('largeWbCanvas'), largeWbState);
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentSlide === 1) resizePracticeCanvas('th');
+    });
+  </script>
+</body>
+</html>
