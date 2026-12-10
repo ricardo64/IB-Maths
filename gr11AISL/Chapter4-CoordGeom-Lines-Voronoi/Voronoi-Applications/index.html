@@ -76,6 +76,7 @@
           <option value="2">Slide 3: Investigation 13 — Hospitals (Q1–Q6)</option>
           <option value="3">Slide 4: Investigation 13 — Analysis (Q7–Q10)</option>
           <option value="4">Slide 5: Nearest Neighbour Interpolation — Ski Resorts</option>
+          <option value="5">Slide 6: Practice Quiz — Oblong Island (Transum)</option>
         </select>
       </div>
     </div>
@@ -97,7 +98,7 @@
           <span class="hidden sm:inline">Prev</span>
         </button>
         <span id="slideCounter" class="px-3 text-xs sm:text-sm font-semibold text-sky-400 mono-font whitespace-nowrap">
-          1 / 5
+          1 / 6
         </span>
         <button id="nextBtn" onclick="changeSlide(1)" title="Next Slide (Right Arrow)"
           class="px-2.5 py-1 rounded-md text-slate-200 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-medium transition flex items-center gap-1">
@@ -157,6 +158,52 @@
     </div>
     <div id="largeWbWrapper" class="flex-1 w-full bg-white rounded-b-xl overflow-hidden shadow-2xl relative">
       <canvas id="largeWbCanvas" class="wb-canvas-plain w-full h-full block"></canvas>
+    </div>
+  </div>
+
+  <!-- TEACHER PIN MODAL (PROTECTS GOOGLE SHEET SETUP & GOOGLE SHEET DOWNLOAD) -->
+  <div id="teacherPinModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-sm w-full shadow-2xl text-slate-100">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </span>
+          <h3 id="teacherPinModalTitle" class="text-base sm:text-lg font-extrabold text-white">Teacher Access</h3>
+        </div>
+        <button type="button" onclick="closeTeacherPinModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 rounded-lg cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <p id="teacherPinModalDesc" class="text-xs sm:text-sm text-slate-300 mb-4">
+        Enter the teacher password to continue.
+      </p>
+
+      <form onsubmit="verifyTeacherPin(event)" class="space-y-3">
+        <div>
+          <label for="teacherPinInput" class="sr-only">Teacher Password</label>
+          <input id="teacherPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter PIN"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-center mono-font text-lg tracking-widest font-bold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <p id="teacherPinError" class="hidden text-xs font-semibold text-rose-400 text-center">
+          Incorrect password. Please try again.
+        </p>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeTeacherPinModal()"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="teacherPinSubmitBtn"
+            class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-md transition cursor-pointer">
+            Unlock
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -730,9 +777,6 @@
               The diagram below shows the current snow depths in 5 ski resorts $A$, $B$, $C$, $D$ and $E$.
             </p>
 
-            <!-- Exact Coordinate Grid: x from -7 to 7 (14 units), y from -5 to 6.5 (11.5 units) -->
-            <!-- Scale: 30px per unit; Origin (0,0) at SVG (245, 210) -->
-            <!-- Sites: A(-5,4)->(95,90), B(4,5)->(365,60), C(5,-1)->(395,240), D(-1,-3)->(215,300), E(1,1)->(275,180) -->
             <div class="flex justify-center">
               <svg id="skiVoronoiSvg" viewBox="0 0 490 380" class="w-full max-w-[490px] h-auto rounded-xl border border-slate-300 bg-white">
                 <defs>
@@ -801,45 +845,32 @@
                   <text x="231" y="357">-5</text>
                 </g>
 
-                <!-- Exact Voronoi Edges (clipped cleanly to grid box) -->
-                <!-- Origin (245,210), 30px/unit -->
-                <!-- V_AD(-3, 0.5)->(155,195), V_AE(-0.556, 5.389)->(228.3,48.3), V_BE(3.966, 1.914)->(364.0,152.6), V_CD(2, -2)->(305,270) -->
+                <!-- Exact Voronoi Edges -->
                 <g clip-path="url(#skiGridClip)" stroke="#4f46e5" stroke-width="3.2" stroke-linecap="round" fill="none">
-                  <!-- Edge A-D -->
                   <line x1="35" y1="263.6" x2="155" y2="195"/>
-                  <!-- Edge A-E -->
                   <line x1="155" y1="195" x2="228.3" y2="48.3"/>
-                  <!-- Edge A-B -->
                   <line x1="228.3" y1="48.3" x2="224.6" y2="15"/>
-                  <!-- Edge B-E -->
                   <line x1="228.3" y1="48.3" x2="364.0" y2="152.6"/>
-                  <!-- Edge B-C -->
                   <line x1="364.0" y1="152.6" x2="455" y2="137.4"/>
-                  <!-- Edge C-E -->
                   <line x1="364.0" y1="152.6" x2="305" y2="270"/>
-                  <!-- Edge D-E -->
                   <line x1="155" y1="195" x2="305" y2="270"/>
-                  <!-- Edge C-D -->
                   <line x1="305" y1="270" x2="335" y2="360"/>
                 </g>
 
-                <!-- Single-Point Query Overlay (only 1 shown at a time when its card is clicked) -->
+                <!-- Single-Point Query Overlay -->
                 <g id="skiQueryPointsGroup">
-                  <!-- Q1: (5, 3) -> (395, 120) inside Cell B -->
                   <g id="nnPointQ1" class="hidden">
                     <circle cx="395" cy="120" r="9.5" fill="#dc2626" fill-opacity="0.22"/>
                     <circle cx="395" cy="120" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
                     <text x="404" y="117" font-size="12.5" font-weight="800" fill="#dc2626">Q1 (5, 3)</text>
                   </g>
 
-                  <!-- Q2: (-4, 0) -> (125, 210) on Edge A-D -->
                   <g id="nnPointQ2" class="hidden">
                     <circle cx="125" cy="210" r="9.5" fill="#d97706" fill-opacity="0.22"/>
                     <circle cx="125" cy="210" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
                     <text x="102" y="196" font-size="12.5" font-weight="800" fill="#b45309">Q2 (-4, 0)</text>
                   </g>
 
-                  <!-- Q3: (4, 2) -> (365, 150) at Vertex B-C-E -->
                   <g id="nnPointQ3" class="hidden">
                     <circle cx="365" cy="150" r="9.5" fill="#059669" fill-opacity="0.22"/>
                     <circle cx="365" cy="150" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
@@ -848,27 +879,22 @@
                 </g>
 
                 <!-- Resort Sites & Snow Depth Labels -->
-                <!-- A(-5, 4) -> (95, 90) -->
                 <circle cx="95" cy="90" r="5" fill="#4f46e5"/>
                 <text x="98" y="80" font-size="12" font-weight="700" fill="#4f46e5">A</text>
                 <text x="110" y="113" font-size="14" font-weight="700" fill="#1e293b">160 cm</text>
 
-                <!-- B(4, 5) -> (365, 60) -->
                 <circle cx="365" cy="60" r="5" fill="#4f46e5"/>
                 <text x="368" y="50" font-size="12" font-weight="700" fill="#4f46e5">B</text>
                 <text x="383" y="60" font-size="14" font-weight="700" fill="#1e293b">210 cm</text>
 
-                <!-- C(5, -1) -> (395, 240) -->
                 <circle cx="395" cy="240" r="5" fill="#4f46e5"/>
                 <text x="398" y="230" font-size="12" font-weight="700" fill="#4f46e5">C</text>
                 <text x="408" y="259" font-size="14" font-weight="700" fill="#1e293b">140 cm</text>
 
-                <!-- D(-1, -3) -> (215, 300) -->
                 <circle cx="215" cy="300" r="5" fill="#4f46e5"/>
                 <text x="218" y="290" font-size="12" font-weight="700" fill="#4f46e5">D</text>
                 <text x="155" y="305" font-size="14" font-weight="700" fill="#1e293b">180 cm</text>
 
-                <!-- E(1, 1) -> (275, 180) -->
                 <circle cx="275" cy="180" r="5" fill="#4f46e5"/>
                 <text x="278" y="170" font-size="12" font-weight="700" fill="#4f46e5">E</text>
                 <text x="292" y="180" font-size="14" font-weight="700" fill="#1e293b">230 cm</text>
@@ -879,7 +905,6 @@
 
         <!-- Right (7 cols): Interpolation Rules + Per-Question Click-to-Plot & Reveal -->
         <div class="lg:col-span-7 flex flex-col justify-between gap-4">
-          <!-- Rules Box -->
           <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200 space-y-2.5">
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900 border-b border-slate-200 pb-2">
               How Nearest Neighbour Interpolation Works
@@ -894,7 +919,6 @@
             </div>
           </div>
 
-          <!-- Questions 1, 2, 3: 1st click plots point, 2nd click reveals answer, 3rd click hides answer; plus dedicated Show/Hide Answer button -->
           <div class="space-y-3.5 flex-1 flex flex-col justify-center">
             <!-- Question 1 -->
             <div id="skiCard-1" onclick="handleSkiCardClick(1)" role="button" tabindex="0"
@@ -973,6 +997,411 @@
     </div>
   </section>
 
+  <!-- ===================================================================== -->
+  <!-- SLIDE 6: INTERACTIVE VORONOI QUIZ — OBLONG ISLAND (TRANSUM LEVEL 1)   -->
+  <!-- ===================================================================== -->
+  <section class="slide bg-slate-100 text-slate-900" id="slide-5">
+    <div class="max-w-[1440px] w-full mx-auto flex-1 flex flex-col justify-center">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-800 border border-amber-500/30 text-xs font-bold uppercase tracking-wider mb-1">
+            Interactive Checkpoint • Level 1 (Earn a Trophy at 7/10+)
+          </span>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">
+            Voronoi Diagrams Quiz: Oblong Island
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="requestTeacherAction('setup')"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span>Teacher: Google Sheet Setup</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Teacher Google Sheets Setup Panel (Password Protected: 0602) -->
+      <div id="teacherSheetPanel" class="hidden mb-4 bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-xl border border-slate-700">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-emerald-400">Connect Student Quiz Submissions to Google Sheets</h2>
+            <p class="text-xs sm:text-sm text-slate-300">Supports both student submissions (<code class="mono-font text-amber-300">doPost</code>) and password-protected teacher spreadsheet downloads (<code class="mono-font text-amber-300">doGet</code>).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="lockTeacherSheetPanel()" class="text-xs font-bold bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 px-3 py-1.5 rounded-lg text-rose-300 cursor-pointer">
+              🔒 Lock &amp; Hide
+            </button>
+            <button onclick="hideTeacherSheetPanel()" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-slate-300 cursor-pointer">
+              ✕ Hide
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm">
+          <div class="lg:col-span-6 space-y-2.5">
+            <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-1.5">
+              <p class="font-bold text-white">3-Step Setup (Takes ~2 Minutes):</p>
+              <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                <li>Create a new <a href="https://sheets.google.com" target="_blank" rel="noopener" class="text-sky-400 underline font-semibold">Google Sheet</a>, then open <strong>Extensions $\rightarrow$ Apps Script</strong>.</li>
+                <li>Replace any code in <code class="mono-font text-amber-300">Code.gs</code> with the script on the right and click <strong>Save</strong>.</li>
+                <li>Click <strong>Deploy $\rightarrow$ New deployment $\rightarrow$ Web app</strong>, set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, authorize, and paste the <strong>Web App URL</strong> below (and into <code class="mono-font text-amber-300">GOOGLE_SHEET_WEBAPP_URL</code> in your HTML file before uploading to GitHub).</li>
+              </ol>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="teacherWebAppUrlInput" type="url" placeholder="Paste Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)"
+                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <button onclick="saveTeacherWebAppUrl()"
+                class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer shrink-0">
+                Save URL Locally
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 flex flex-col">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-bold text-slate-300">Google Apps Script (<code class="mono-font text-amber-300">Code.gs</code>):</span>
+              <button onclick="copyAppsScriptCode()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3 py-1 rounded-lg transition cursor-pointer">
+                Copy Script
+              </button>
+            </div>
+            <pre id="appsScriptCodeBlock" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] leading-relaxed text-emerald-300 mono-font overflow-x-auto select-all">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Timestamp", "Student Name", "Class", "Score (/10)", "Trophy", "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10"]);
+  }
+  sheet.appendRow([
+    new Date(), data.studentName, data.studentClass, data.score + " / 10",
+    data.score >= 7 ? "Yes" : "No",
+    data.q1, data.q2, data.q3, data.q4, data.q5, data.q6, data.q7, data.q8, data.q9, data.q10
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var rows = sheet.getDataRange().getDisplayValues();
+  return ContentService.createTextOutput(JSON.stringify({ status: "success", rows: rows }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Two-Column Quiz Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left (5 cols): Oblong Island Interactive Diagram -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-sm sm:text-base font-extrabold text-slate-900">Oblong Island Map (Sites A to G)</span>
+              <span id="oblongCursorReadout" class="mono-font text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+                Hover grid: (x, y)
+              </span>
+            </div>
+
+            <div class="flex justify-center">
+              <svg id="oblongIslandSvg" viewBox="0 0 435 352" class="w-full max-w-[435px] h-auto rounded-xl border border-slate-300 bg-white cursor-crosshair">
+                <!-- Coloured Voronoi Cells -->
+                <polygon points="45,20 175,20 135,140 45,140" fill="#fb923c"/>
+                <polygon points="175,20 255,20 270,95 206.5,190.3 180,185 135,140" fill="#65e619"/>
+                <polygon points="255,20 405,20 405,185 270,95" fill="#1ac6ff"/>
+                <polygon points="270,95 405,185 405,215 225,215 206.5,190.3" fill="#f24949"/>
+                <polygon points="225,215 405,215 405,320 225,320" fill="#2563eb"/>
+                <polygon points="45,320 180,185 206.5,190.3 225,215 225,320" fill="#fde047"/>
+                <polygon points="45,140 135,140 180,185 45,320" fill="#d966ff"/>
+
+                <!-- Minor Grid Lines (0.2 units = 12px) -->
+                <g stroke="#0f172a" stroke-opacity="0.16" stroke-width="0.75" pointer-events="none">
+                  <line x1="57" y1="20" x2="57" y2="320"/><line x1="69" y1="20" x2="69" y2="320"/>
+                  <line x1="81" y1="20" x2="81" y2="320"/><line x1="93" y1="20" x2="93" y2="320"/>
+                  <line x1="117" y1="20" x2="117" y2="320"/><line x1="129" y1="20" x2="129" y2="320"/>
+                  <line x1="141" y1="20" x2="141" y2="320"/><line x1="153" y1="20" x2="153" y2="320"/>
+                  <line x1="177" y1="20" x2="177" y2="320"/><line x1="189" y1="20" x2="189" y2="320"/>
+                  <line x1="201" y1="20" x2="201" y2="320"/><line x1="213" y1="20" x2="213" y2="320"/>
+                  <line x1="237" y1="20" x2="237" y2="320"/><line x1="249" y1="20" x2="249" y2="320"/>
+                  <line x1="261" y1="20" x2="261" y2="320"/><line x1="273" y1="20" x2="273" y2="320"/>
+                  <line x1="297" y1="20" x2="297" y2="320"/><line x1="309" y1="20" x2="309" y2="320"/>
+                  <line x1="321" y1="20" x2="321" y2="320"/><line x1="333" y1="20" x2="333" y2="320"/>
+                  <line x1="357" y1="20" x2="357" y2="320"/><line x1="369" y1="20" x2="369" y2="320"/>
+                  <line x1="381" y1="20" x2="381" y2="320"/><line x1="393" y1="20" x2="393" y2="320"/>
+
+                  <line x1="45" y1="32" x2="405" y2="32"/><line x1="45" y1="44" x2="405" y2="44"/>
+                  <line x1="45" y1="56" x2="405" y2="56"/><line x1="45" y1="68" x2="405" y2="68"/>
+                  <line x1="45" y1="92" x2="405" y2="92"/><line x1="45" y1="104" x2="405" y2="104"/>
+                  <line x1="45" y1="116" x2="405" y2="116"/><line x1="45" y1="128" x2="405" y2="128"/>
+                  <line x1="45" y1="152" x2="405" y2="152"/><line x1="45" y1="164" x2="405" y2="164"/>
+                  <line x1="45" y1="176" x2="405" y2="176"/><line x1="45" y1="188" x2="405" y2="188"/>
+                  <line x1="45" y1="212" x2="405" y2="212"/><line x1="45" y1="224" x2="405" y2="224"/>
+                  <line x1="45" y1="236" x2="405" y2="236"/><line x1="45" y1="248" x2="405" y2="248"/>
+                  <line x1="45" y1="272" x2="405" y2="272"/><line x1="45" y1="284" x2="405" y2="284"/>
+                  <line x1="45" y1="296" x2="405" y2="296"/><line x1="45" y1="308" x2="405" y2="308"/>
+                </g>
+
+                <!-- Major 1-unit Grid Lines (60px) -->
+                <g stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.15" pointer-events="none">
+                  <line x1="105" y1="20" x2="105" y2="320"/><line x1="165" y1="20" x2="165" y2="320"/>
+                  <line x1="225" y1="20" x2="225" y2="320"/><line x1="285" y1="20" x2="285" y2="320"/>
+                  <line x1="345" y1="20" x2="345" y2="320"/><line x1="405" y1="20" x2="405" y2="320"/>
+                  <line x1="45" y1="20" x2="405" y2="20"/><line x1="45" y1="80" x2="405" y2="80"/>
+                  <line x1="45" y1="140" x2="405" y2="140"/><line x1="45" y1="200" x2="405" y2="200"/>
+                  <line x1="45" y1="260" x2="405" y2="260"/>
+                </g>
+
+                <!-- Crisp Voronoi Boundary Edges -->
+                <g stroke="#0f172a" stroke-width="2" fill="none" pointer-events="none">
+                  <rect x="45" y="20" width="360" height="300"/>
+                  <line x1="45" y1="140" x2="135" y2="140"/>
+                  <line x1="175" y1="20" x2="135" y2="140"/>
+                  <line x1="135" y1="140" x2="180" y2="185"/>
+                  <line x1="45" y1="320" x2="180" y2="185"/>
+                  <line x1="180" y1="185" x2="206.5" y2="190.3"/>
+                  <line x1="255" y1="20" x2="270" y2="95"/>
+                  <line x1="270" y1="95" x2="405" y2="185"/>
+                  <line x1="270" y1="95" x2="206.5" y2="190.3"/>
+                  <line x1="206.5" y1="190.3" x2="225" y2="215"/>
+                  <line x1="225" y1="215" x2="405" y2="215"/>
+                  <line x1="225" y1="215" x2="225" y2="320"/>
+                </g>
+
+                <!-- Coordinate Axes & Arrows -->
+                <g stroke="#0f172a" stroke-width="2.2" pointer-events="none">
+                  <line x1="45" y1="320" x2="45" y2="10"/>
+                  <polygon points="45,6 41,15 49,15" fill="#0f172a"/>
+                  <line x1="45" y1="320" x2="416" y2="320"/>
+                  <polygon points="420,320 411,316 411,324" fill="#0f172a"/>
+                </g>
+
+                <!-- Axis Numbers -->
+                <g font-size="13" font-weight="600" fill="#0f172a" pointer-events="none">
+                  <text x="31" y="336">0</text>
+                  <text x="101" y="338">1</text><text x="161" y="338">2</text>
+                  <text x="221" y="338">3</text><text x="281" y="338">4</text>
+                  <text x="341" y="338">5</text><text x="401" y="338">6</text>
+                  <text x="29" y="265">1</text><text x="29" y="205">2</text>
+                  <text x="29" y="145">3</text><text x="29" y="85">4</text>
+                  <text x="29" y="25">5</text>
+                </g>
+
+                <!-- Camping Sites A to G -->
+                <g pointer-events="none">
+                  <circle cx="105" cy="80" r="3.2" fill="#0f172a"/>
+                  <text x="83" y="76" font-size="20" font-weight="700" fill="#0f172a">A</text>
+
+                  <circle cx="195" cy="110" r="3.2" fill="#0f172a"/>
+                  <text x="174" y="106" font-size="20" font-weight="700" fill="#0f172a">B</text>
+
+                  <circle cx="345" cy="80" r="3.2" fill="#0f172a"/>
+                  <text x="323" y="76" font-size="20" font-weight="700" fill="#0f172a">C</text>
+
+                  <circle cx="285" cy="170" r="3.2" fill="#0f172a"/>
+                  <text x="264" y="166" font-size="20" font-weight="700" fill="#0f172a">D</text>
+
+                  <circle cx="285" cy="260" r="3.2" fill="#0f172a"/>
+                  <text x="266" y="256" font-size="20" font-weight="700" fill="#0f172a">E</text>
+
+                  <circle cx="165" cy="260" r="3.2" fill="#0f172a"/>
+                  <text x="154" y="254" font-size="20" font-weight="700" fill="#0f172a">F</text>
+
+                  <circle cx="105" cy="200" r="3.2" fill="#0f172a"/>
+                  <text x="83" y="196" font-size="20" font-weight="700" fill="#0f172a">G</text>
+                </g>
+
+                <!-- Interactive Hover Crosshair Dot -->
+                <circle id="oblongHoverDot" cx="-20" cy="-20" r="4.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" pointer-events="none"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            This is a diagram of <strong>Oblong Island</strong> which, amazingly, is in the shape of a rectangle. Any location on the island can be defined by a set of coordinates. There are seven camping sites on the island labelled <strong>A to G</strong>.
+          </div>
+        </div>
+
+        <!-- Right (7 cols): Student Info + 10 Questions + Grading & Google Sheet Submit -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-md border border-slate-200 flex flex-col">
+          <!-- Student Details Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3.5 mb-3.5 border-b border-slate-200">
+            <div>
+              <label for="quizStudentName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Student Full Name *</label>
+              <input id="quizStudentName" type="text" placeholder="e.g. Alex Chen"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+            <div>
+              <label for="quizStudentClass" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Class / Section</label>
+              <input id="quizStudentClass" type="text" placeholder="e.g. Grade 11 AI SL"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+          </div>
+
+          <!-- Scrollable Questions List (1–10) -->
+          <div id="transumQuestionsContainer" class="space-y-2.5 max-h-[405px] overflow-y-auto pr-1.5 text-sm">
+            <!-- Q1 -->
+            <div id="tq-row-1" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="tq-1" class="font-medium text-slate-900 flex-1">
+                <span class="font-extrabold text-indigo-700">1.</span> What are the coordinates of site C? <span class="text-xs text-slate-500">[two numbers separated by a comma]</span>
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <input id="tq-1" type="text" placeholder="x, y" class="w-28 rounded-lg border-2 border-slate-300 bg-sky-50/70 px-2.5 py-1.5 text-center mono-font font-bold text-slate-900 focus:outline-none focus:border-sky-500">
+                <span id="tq-status-1" class="w-6 text-center font-extrabold text-base"></span>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div id="tq-row-2" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="tq-2" class="font-medium text-slate-900 flex-1">
+                <span class="font-extrabold text-indigo-700">2.</span> What are the coordinates of site B?
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <input id="tq-2" type="text" placeholder="x, y" class="w-28 rounded-lg border-2 border-slate-300 bg-sky-50/70 px-2.5 py-1.5 text-center mono-font font-bold text-slate-900 focus:outline-none focus:border-sky-500">
+                <span id="tq-status-2" class="w-6 text-center font-extrabold text-base"></span>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div id="tq-row-3" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="tq-3" class="font-medium text-slate-900 flex-1">
+                <span class="font-extrabold text-indigo-700">3.</span> A hiker finds themself at the point $(2,3)$ at sunset. Which is the nearest campsite to that location?
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <input id="tq-3" type="text" maxlength="8" placeholder="Letter" class="w-28 rounded-lg border-2 border-slate-300 bg-sky-50/70 px-2.5 py-1.5 text-center mono-font font-bold uppercase text-slate-900 focus:outline-none focus:border-sky-500">
+                <span id="tq-status-3" class="w-6 text-center font-extrabold text-base"></span>
+              </div>
+            </div>
+
+            <!-- Q4 -->
+            <div id="tq-row-4" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="tq-4" class="font-medium text-slate-900 flex-1">
+                <span class="font-extrabold text-indigo-700">4.</span> Which is the nearest site to $(5,3)$?
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <input id="tq-4" type="text" maxlength="8" placeholder="Letter" class="w-28 rounded-lg border-2 border-slate-300 bg-sky-50/70 px-2.5 py-1.5 text-center mono-font font-bold uppercase text-slate-900 focus:outline-none focus:border-sky-500">
+                <span id="tq-status-4" class="w-6 text-center font-extrabold text-base"></span>
+              </div>
+            </div>
+
+            <!-- Q5 -->
+            <div id="tq-row-5" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="tq-5" class="font-medium text-slate-900 flex-1">
+                <span class="font-extrabold text-indigo-700">5.</span> Which is the nearest site to $(2.4,2.1)$?
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <input id="tq-5" type="text" maxlength="8" placeholder="Letter" class="w-28 rounded-lg border-2 border-slate-300 bg-sky-50/70 px-2.5 py-1.5 text-center mono-font font-bold uppercase text-slate-900 focus:outline-none focus:border-sky-500">
+                <span id="tq-status-5" class="w-6 text-center font-extrabold text-base"></span>
+              </div>
+            </div>
+
+            <!-- Q6 -->
+            <div id="tq-row-6" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="tq-6" class="font-medium text-slate-900 flex-1">
+                <span class="font-extrabold text-indigo-700">6.</span> What are the coordinates of the midpoint of the line joining sites F and E?
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <input id="tq-6" type="text" placeholder="x, y" class="w-28 rounded-lg border-2 border-slate-300 bg-sky-50/70 px-2.5 py-1.5 text-center mono-font font-bold text-slate-900 focus:outline-none focus:border-sky-500">
+                <span id="tq-status-6" class="w-6 text-center font-extrabold text-base"></span>
+              </div>
+            </div>
+
+            <!-- Q7 -->
+            <div id="tq-row-7" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="tq-7" class="font-medium text-slate-900 flex-1">
+                <span class="font-extrabold text-indigo-700">7.</span> What are the coordinates of the point that is exactly the same distance (equidistant) from sites A, B and G?
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <input id="tq-7" type="text" placeholder="x, y" class="w-28 rounded-lg border-2 border-slate-300 bg-sky-50/70 px-2.5 py-1.5 text-center mono-font font-bold text-slate-900 focus:outline-none focus:border-sky-500">
+                <span id="tq-status-7" class="w-6 text-center font-extrabold text-base"></span>
+              </div>
+            </div>
+
+            <!-- Q8 -->
+            <div id="tq-row-8" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="tq-8" class="font-medium text-slate-900 flex-1">
+                <span class="font-extrabold text-indigo-700">8.</span> What are the y-coordinates of all the points on the edge equidistant from sites D and E?
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <input id="tq-8" type="text" placeholder="y-value" class="w-28 rounded-lg border-2 border-slate-300 bg-sky-50/70 px-2.5 py-1.5 text-center mono-font font-bold text-slate-900 focus:outline-none focus:border-sky-500">
+                <span id="tq-status-8" class="w-6 text-center font-extrabold text-base"></span>
+              </div>
+            </div>
+
+            <!-- Q9 -->
+            <div id="tq-row-9" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="tq-9" class="font-medium text-slate-900 flex-1">
+                <span class="font-extrabold text-indigo-700">9.</span> Each coloured region is called a <em>cell</em>. The units on the axes represent kilometres. Find the area, in square kilometres, of the cell containing site E.
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <input id="tq-9" type="text" placeholder="Area" class="w-28 rounded-lg border-2 border-slate-300 bg-sky-50/70 px-2.5 py-1.5 text-center mono-font font-bold text-slate-900 focus:outline-none focus:border-sky-500">
+                <span id="tq-status-9" class="w-6 text-center font-extrabold text-base"></span>
+              </div>
+            </div>
+
+            <!-- Q10 -->
+            <div id="tq-row-10" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <label for="tq-10" class="font-medium text-slate-900 flex-1">
+                  <span class="font-extrabold text-indigo-700">10.</span> Multiple choice: which one of the following statements is true? Type the letter of the true statement:
+                </label>
+                <div class="flex items-center gap-2 shrink-0">
+                  <input id="tq-10" type="text" maxlength="2" placeholder="A–E" class="w-28 rounded-lg border-2 border-slate-300 bg-sky-50/70 px-2.5 py-1.5 text-center mono-font font-bold uppercase text-slate-900 focus:outline-none focus:border-sky-500">
+                  <span id="tq-status-10" class="w-6 text-center font-extrabold text-base"></span>
+                </div>
+              </div>
+              <ul class="text-xs sm:text-sm text-slate-700 space-y-0.5 pl-4">
+                <li><strong>A.</strong> The point (1,1) is equidistant from sites G and F.</li>
+                <li><strong>B.</strong> The point (2,2) is closer to F than it is to G.</li>
+                <li><strong>C.</strong> The point (3,3) is closer to site D than to any other site.</li>
+                <li><strong>D.</strong> The site D is further from E than the site E is from F.</li>
+                <li><strong>E.</strong> The sites A, B and D lie in a straight line.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Score Feedback Banner -->
+          <div id="transumResultBanner" class="hidden mt-3 p-3 rounded-xl border text-sm font-bold flex flex-wrap items-center justify-between gap-2">
+            <span id="transumScoreText">Score: 0 / 10</span>
+            <span id="transumTrophyBadge" class="hidden px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider shadow-sm">
+              🏆 Trophy Earned!
+            </span>
+          </div>
+
+          <!-- Action Buttons: Check + Reset + Password-Protected Download Google Sheet + Submit to Google Sheet -->
+          <div class="mt-3.5 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="checkTransumQuiz()"
+                class="bg-amber-400 hover:bg-amber-300 active:bg-amber-500 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow-md border border-amber-500 transition flex items-center gap-1.5 cursor-pointer">
+                <span>✔ Check Answers</span>
+              </button>
+              <button onclick="resetTransumQuiz()"
+                class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+                Reset
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="downloadGoogleSheetBtn" onclick="requestTeacherAction('download')"
+                class="bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+                <span>Download Google Sheet</span>
+              </button>
+              <button id="submitGoogleSheetBtn" onclick="submitQuizToGoogleSheet()"
+                class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer">
+                <span>Submit to Google Sheet</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Toast Notification Banner -->
   <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white border border-slate-700 px-4 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2.5">
     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
@@ -981,10 +1410,18 @@
 
   <script>
     /* =========================================================================
+       0. TEACHER CONFIGURATION: PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+       ========================================================================= */
+    const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/a/macros/bis-school.com/s/AKfycbx5mxJa8yU6mL405xhXeWjAjjHXr0a8-8fQFc_Yb0XWzahBV-zlBbwdi2JUX4pGnfk2/exec";
+    const TEACHER_SETUP_PIN = "0602";
+    let teacherPanelUnlocked = false;
+    let pendingTeacherAction = null;
+
+    /* =========================================================================
        1. SLIDE NAVIGATION
        ========================================================================= */
     let currentSlide = 0;
-    const totalSlides = 5;
+    const totalSlides = 6;
 
     function updateSlideUI() {
       document.querySelectorAll('.slide').forEach((slide, idx) => {
@@ -1018,6 +1455,11 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      const pinModal = document.getElementById('teacherPinModal');
+      if (pinModal && !pinModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeTeacherPinModal();
+        return;
+      }
       const tag = document.activeElement ? document.activeElement.tagName : '';
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       const modal = document.getElementById('largeWhiteboardModal');
@@ -1030,7 +1472,7 @@
     });
 
     /* =========================================================================
-       2. INTERACTIVE SLIDE TOGGLES
+       2. INTERACTIVE SLIDE TOGGLES (SLIDES 1–5)
        ========================================================================= */
     function highlightFireInfo(msg) {
       const box = document.getElementById('fireClickFeedback');
@@ -1113,11 +1555,8 @@
 
         if (cardEl) {
           cardEl.classList.remove('border-slate-200', ...ringStyles[idx]);
-          if (isPlotted) {
-            cardEl.classList.add(...ringStyles[idx]);
-          } else {
-            cardEl.classList.add('border-slate-200');
-          }
+          if (isPlotted) cardEl.classList.add(...ringStyles[idx]);
+          else cardEl.classList.add('border-slate-200');
         }
 
         if (badgeEl) {
@@ -1141,25 +1580,16 @@
       });
 
       const clearBtn = document.getElementById('skiClearPtBtn');
-      if (clearBtn) {
-        clearBtn.classList.toggle('hidden', activeSkiQuestion === null);
-      }
+      if (clearBtn) clearBtn.classList.toggle('hidden', activeSkiQuestion === null);
 
       const allShown = skiAnswerVisible[1] && skiAnswerVisible[2] && skiAnswerVisible[3];
       const topAnsBtn = document.getElementById('skiAnsBtn');
-      if (topAnsBtn) {
-        topAnsBtn.textContent = allShown ? 'Hide All Solutions' : 'Show All Solutions';
-      }
+      if (topAnsBtn) topAnsBtn.textContent = allShown ? 'Hide All Solutions' : 'Show All Solutions';
     }
 
     function handleSkiCardClick(qNum) {
-      if (activeSkiQuestion !== qNum) {
-        // 1st click on this card: plot ONLY this question's point
-        activeSkiQuestion = qNum;
-      } else {
-        // 2nd click: reveal ONLY this question's answer; 3rd click: hide it
-        skiAnswerVisible[qNum] = !skiAnswerVisible[qNum];
-      }
+      if (activeSkiQuestion !== qNum) activeSkiQuestion = qNum;
+      else skiAnswerVisible[qNum] = !skiAnswerVisible[qNum];
       renderSkiUI();
     }
 
@@ -1183,7 +1613,446 @@
     }
 
     /* =========================================================================
-       3. WHITEBOARD ENGINE
+       3. SLIDE 6: TRANSUM OBLONG ISLAND QUIZ & PASSWORD-PROTECTED GOOGLE SHEETS
+       ========================================================================= */
+    function initOblongIslandHover() {
+      const svg = document.getElementById('oblongIslandSvg');
+      const readout = document.getElementById('oblongCursorReadout');
+      const dot = document.getElementById('oblongHoverDot');
+      if (!svg || !readout || !dot) return;
+
+      svg.addEventListener('mousemove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((e.clientX - rect.left) / rect.width) * 435;
+        const svgY = ((e.clientY - rect.top) / rect.height) * 352;
+        const gridX = (svgX - 45) / 60;
+        const gridY = (320 - svgY) / 60;
+        if (gridX >= -0.05 && gridX <= 6.05 && gridY >= -0.05 && gridY <= 5.05) {
+          const snappedX = Math.max(0, Math.min(6, Math.round(gridX * 10) / 10));
+          const snappedY = Math.max(0, Math.min(5, Math.round(gridY * 10) / 10));
+          readout.textContent = `Grid: (${snappedX.toFixed(1)}, ${snappedY.toFixed(1)})`;
+          dot.setAttribute('cx', String(45 + snappedX * 60));
+          dot.setAttribute('cy', String(320 - snappedY * 60));
+        } else {
+          readout.textContent = 'Hover grid: (x, y)';
+          dot.setAttribute('cx', '-20');
+          dot.setAttribute('cy', '-20');
+        }
+      });
+
+      svg.addEventListener('mouseleave', () => {
+        readout.textContent = 'Hover grid: (x, y)';
+        dot.setAttribute('cx', '-20');
+        dot.setAttribute('cy', '-20');
+      });
+    }
+
+    function normalizeCoordPair(raw) {
+      const cleaned = raw.trim().replace(/[()\[\]]/g, '');
+      const parts = cleaned.split(',').map(s => s.trim()).filter(Boolean);
+      if (parts.length !== 2) return null;
+      const x = Number(parts[0]);
+      const y = Number(parts[1]);
+      if (Number.isNaN(x) || Number.isNaN(y)) return null;
+      return [x, y];
+    }
+
+    function normalizeSingleLetter(raw) {
+      return raw.trim().toUpperCase().replace(/^SITE\s+/i, '').replace(/\.$/, '');
+    }
+
+    function normalizeNumeric(raw) {
+      const cleaned = raw.trim().replace(/^y\s*=\s*/i, '').replace(/km\^?2|sq\s*km/gi, '').trim();
+      if (cleaned.includes('/')) {
+        const [num, den] = cleaned.split('/').map(Number);
+        if (!Number.isNaN(num) && !Number.isNaN(den) && den !== 0) return num / den;
+      }
+      const val = Number(cleaned);
+      return Number.isNaN(val) ? null : val;
+    }
+
+    function evaluateTransumAnswers() {
+      const results = [];
+      for (let i = 1; i <= 10; i++) {
+        const raw = document.getElementById(`tq-${i}`).value;
+        let isCorrect = false;
+        if (i === 1) {
+          const p = normalizeCoordPair(raw);
+          isCorrect = !!p && Math.abs(p[0] - 5) < 1e-6 && Math.abs(p[1] - 4) < 1e-6;
+        } else if (i === 2) {
+          const p = normalizeCoordPair(raw);
+          isCorrect = !!p && Math.abs(p[0] - 2.5) < 1e-6 && Math.abs(p[1] - 3.5) < 1e-6;
+        } else if (i === 3) {
+          isCorrect = normalizeSingleLetter(raw) === 'B';
+        } else if (i === 4) {
+          isCorrect = normalizeSingleLetter(raw) === 'C';
+        } else if (i === 5) {
+          isCorrect = normalizeSingleLetter(raw) === 'F';
+        } else if (i === 6) {
+          const p = normalizeCoordPair(raw);
+          isCorrect = !!p && Math.abs(p[0] - 3) < 1e-6 && Math.abs(p[1] - 1) < 1e-6;
+        } else if (i === 7) {
+          const p = normalizeCoordPair(raw);
+          isCorrect = !!p && Math.abs(p[0] - 1.5) < 1e-6 && Math.abs(p[1] - 3) < 1e-6;
+        } else if (i === 8) {
+          const n = normalizeNumeric(raw);
+          isCorrect = n !== null && Math.abs(n - 1.75) < 1e-6;
+        } else if (i === 9) {
+          const n = normalizeNumeric(raw);
+          isCorrect = n !== null && Math.abs(n - 5.25) < 1e-6;
+        } else if (i === 10) {
+          isCorrect = normalizeSingleLetter(raw) === 'A';
+        }
+        results.push({ q: i, raw: raw.trim(), isCorrect });
+      }
+      return results;
+    }
+
+    function checkTransumQuiz() {
+      const results = evaluateTransumAnswers();
+      let score = 0;
+
+      results.forEach(({ q, isCorrect }) => {
+        const inputEl = document.getElementById(`tq-${q}`);
+        const statusEl = document.getElementById(`tq-status-${q}`);
+        inputEl.classList.remove('border-slate-300', 'bg-sky-50/70', 'border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+        if (isCorrect) {
+          score++;
+          inputEl.classList.add('border-emerald-500', 'bg-emerald-50');
+          statusEl.textContent = '✓';
+          statusEl.className = 'w-6 text-center font-extrabold text-base text-emerald-600';
+        } else {
+          inputEl.classList.add('border-rose-500', 'bg-rose-50');
+          statusEl.textContent = '✗';
+          statusEl.className = 'w-6 text-center font-extrabold text-base text-rose-600';
+        }
+      });
+
+      const banner = document.getElementById('transumResultBanner');
+      const scoreText = document.getElementById('transumScoreText');
+      const trophyBadge = document.getElementById('transumTrophyBadge');
+
+      banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-amber-50', 'border-amber-300', 'text-amber-950');
+      if (score >= 7) {
+        banner.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+        scoreText.textContent = `Score: ${score} / 10 — Great job! You earned a Transum Trophy!`;
+        trophyBadge.classList.remove('hidden');
+      } else {
+        banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+        scoreText.textContent = `Score: ${score} / 10 — Get at least 7 correct to earn a trophy!`;
+        trophyBadge.classList.add('hidden');
+      }
+
+      return { score, results };
+    }
+
+    function resetTransumQuiz() {
+      for (let i = 1; i <= 10; i++) {
+        const inputEl = document.getElementById(`tq-${i}`);
+        const statusEl = document.getElementById(`tq-status-${i}`);
+        inputEl.value = '';
+        inputEl.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+        inputEl.classList.add('border-slate-300', 'bg-sky-50/70');
+        statusEl.textContent = '';
+      }
+      document.getElementById('transumResultBanner').classList.add('hidden');
+    }
+
+    /* Unified Teacher PIN Gate (Protects both Setup Panel & Google Sheet Download) */
+    function requestTeacherAction(actionType) {
+      if (actionType === 'setup') {
+        const panel = document.getElementById('teacherSheetPanel');
+        if (!panel.classList.contains('hidden')) {
+          panel.classList.add('hidden');
+          return;
+        }
+      }
+
+      if (teacherPanelUnlocked) {
+        executeTeacherAction(actionType);
+      } else {
+        pendingTeacherAction = actionType;
+        openTeacherPinModal(actionType);
+      }
+    }
+
+    function openTeacherPinModal(actionType) {
+      const modal = document.getElementById('teacherPinModal');
+      const title = document.getElementById('teacherPinModalTitle');
+      const desc = document.getElementById('teacherPinModalDesc');
+      const submitBtn = document.getElementById('teacherPinSubmitBtn');
+      const input = document.getElementById('teacherPinInput');
+      const err = document.getElementById('teacherPinError');
+
+      if (actionType === 'download') {
+        title.textContent = 'Download Google Sheet';
+        desc.textContent = 'Enter the teacher password to download the Google Sheet.';
+        submitBtn.textContent = 'Unlock & Download';
+      } else {
+        title.textContent = 'Teacher Access';
+        desc.textContent = 'Enter the teacher password to open the Google Sheet setup panel.';
+        submitBtn.textContent = 'Unlock Setup';
+      }
+
+      err.classList.add('hidden');
+      input.value = '';
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => input.focus());
+    }
+
+    function closeTeacherPinModal() {
+      pendingTeacherAction = null;
+      document.getElementById('teacherPinModal').classList.add('hidden');
+    }
+
+    function verifyTeacherPin(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('teacherPinInput');
+      const err = document.getElementById('teacherPinError');
+      if (input.value.trim() === TEACHER_SETUP_PIN) {
+        teacherPanelUnlocked = true;
+        const actionToRun = pendingTeacherAction;
+        closeTeacherPinModal();
+        executeTeacherAction(actionToRun);
+      } else {
+        err.classList.remove('hidden');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function executeTeacherAction(actionType) {
+      if (actionType === 'setup') {
+        openTeacherSheetPanel();
+      } else if (actionType === 'download') {
+        downloadGoogleSheetWorkbook();
+      }
+    }
+
+    function openTeacherSheetPanel() {
+      const panel = document.getElementById('teacherSheetPanel');
+      panel.classList.remove('hidden');
+      const savedUrl = localStorage.getItem('voronoi_google_sheet_url') || GOOGLE_SHEET_WEBAPP_URL;
+      if (savedUrl) {
+        document.getElementById('teacherWebAppUrlInput').value = savedUrl;
+      }
+    }
+
+    function hideTeacherSheetPanel() {
+      document.getElementById('teacherSheetPanel').classList.add('hidden');
+    }
+
+    function lockTeacherSheetPanel() {
+      teacherPanelUnlocked = false;
+      document.getElementById('teacherSheetPanel').classList.add('hidden');
+      showToast('Teacher controls locked.');
+    }
+
+    function saveTeacherWebAppUrl() {
+      const val = document.getElementById('teacherWebAppUrlInput').value.trim();
+      localStorage.setItem('voronoi_google_sheet_url', val);
+      showToast(val ? 'Google Sheet Web App URL saved in this browser!' : 'Cleared saved URL.');
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById('appsScriptCodeBlock').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Google Apps Script copied to clipboard!');
+      } catch (e) {
+        showToast('Select the script box and press Ctrl/Cmd + C');
+      }
+      document.body.removeChild(ta);
+    }
+
+    async function submitQuizToGoogleSheet() {
+      const studentName = document.getElementById('quizStudentName').value.trim();
+      const studentClass = document.getElementById('quizStudentClass').value.trim() || 'N/A';
+      if (!studentName) {
+        showToast('Please enter your Full Name before submitting.');
+        document.getElementById('quizStudentName').focus();
+        return;
+      }
+
+      const { score, results } = checkTransumQuiz();
+      const webAppUrl = (GOOGLE_SHEET_WEBAPP_URL || localStorage.getItem('voronoi_google_sheet_url') || '').trim();
+
+      if (!webAppUrl) {
+        showToast('Score checked! Ask your teacher to connect the Google Sheet URL.');
+        return;
+      }
+
+      const btn = document.getElementById('submitGoogleSheetBtn');
+      const origLabel = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Sending...</span>';
+
+      const payload = {
+        studentName,
+        studentClass,
+        score,
+        q1: `${results[0].raw} (${results[0].isCorrect ? '✓' : '✗'})`,
+        q2: `${results[1].raw} (${results[1].isCorrect ? '✓' : '✗'})`,
+        q3: `${results[2].raw} (${results[2].isCorrect ? '✓' : '✗'})`,
+        q4: `${results[3].raw} (${results[3].isCorrect ? '✓' : '✗'})`,
+        q5: `${results[4].raw} (${results[4].isCorrect ? '✓' : '✗'})`,
+        q6: `${results[5].raw} (${results[5].isCorrect ? '✓' : '✗'})`,
+        q7: `${results[6].raw} (${results[6].isCorrect ? '✓' : '✗'})`,
+        q8: `${results[7].raw} (${results[7].isCorrect ? '✓' : '✗'})`,
+        q9: `${results[8].raw} (${results[8].isCorrect ? '✓' : '✗'})`,
+        q10: `${results[9].raw} (${results[9].isCorrect ? '✓' : '✗'})`
+      };
+
+      try {
+        await fetch(webAppUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        showToast(`Submitted! ${studentName}'s score (${score}/10) sent to Google Sheet.`);
+      } catch (err) {
+        showToast('Network error sending to Google Sheet. Please check your internet connection.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origLabel;
+      }
+    }
+
+    function colIndexToLetter(colIdx) {
+      let s = '';
+      let n = colIdx + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function createXlsxBlob(rows) {
+      const sheetRowsXml = rows.map((row, rIdx) => {
+        const rNum = rIdx + 1;
+        const cellsXml = row.map((cellVal, cIdx) => {
+          const ref = `${colIndexToLetter(cIdx)}${rNum}`;
+          const text = xmlEscape(String(cellVal ?? ''));
+          return `<c r="${ref}" t="inlineStr"><is><t>${text}</t></is></c>`;
+        }).join('');
+        return `<row r="${rNum}">${cellsXml}</row>`;
+      }).join('');
+
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`;
+
+      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+      const workbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Oblong Island Results" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`;
+
+      const workbookRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>`;
+
+      const worksheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>${sheetRowsXml}</sheetData>
+</worksheet>`;
+
+      const zipBlob = createZipBlob([
+        { name: '[Content_Types].xml', content: contentTypes },
+        { name: '_rels/.rels', content: rels },
+        { name: 'xl/workbook.xml', content: workbook },
+        { name: 'xl/_rels/workbook.xml.rels', content: workbookRels },
+        { name: 'xl/worksheets/sheet1.xml', content: worksheet }
+      ]);
+
+      return new Blob([zipBlob], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+
+    function triggerSpreadsheetDownload(rows, filename) {
+      const xlsxBlob = createXlsxBlob(rows);
+      const url = URL.createObjectURL(xlsxBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function buildCurrentEntryRows() {
+      const studentName = document.getElementById('quizStudentName').value.trim() || 'Sample Entry';
+      const studentClass = document.getElementById('quizStudentClass').value.trim() || 'Grade 11';
+      const { score, results } = checkTransumQuiz();
+      const headers = ['Timestamp', 'Student Name', 'Class', 'Score (/10)', 'Trophy', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10'];
+      const row = [
+        new Date().toLocaleString(),
+        studentName,
+        studentClass,
+        `${score} / 10`,
+        score >= 7 ? 'Yes' : 'No',
+        ...results.map(r => `${r.raw} (${r.isCorrect ? 'Correct' : 'Incorrect'})`)
+      ];
+      return [headers, row];
+    }
+
+    async function downloadGoogleSheetWorkbook() {
+      const webAppUrl = (GOOGLE_SHEET_WEBAPP_URL || localStorage.getItem('voronoi_google_sheet_url') || '').trim();
+      const btn = document.getElementById('downloadGoogleSheetBtn');
+      const origHtml = btn.innerHTML;
+
+      if (!webAppUrl) {
+        triggerSpreadsheetDownload(buildCurrentEntryRows(), 'Oblong_Island_Google_Sheet.xlsx');
+        showToast('Downloaded Google Sheet (.xlsx) from current screen.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>Fetching Sheet...</span>';
+
+      try {
+        const res = await fetch(webAppUrl);
+        const json = await res.json();
+        if (json && Array.isArray(json.rows) && json.rows.length > 0) {
+          triggerSpreadsheetDownload(json.rows, 'Oblong_Island_Google_Sheet.xlsx');
+          showToast(`Downloaded Google Sheet (${json.rows.length - 1} student submission(s))!`);
+        } else {
+          triggerSpreadsheetDownload(buildCurrentEntryRows(), 'Oblong_Island_Google_Sheet.xlsx');
+          showToast('Google Sheet was empty — downloaded template (.xlsx).');
+        }
+      } catch (e) {
+        triggerSpreadsheetDownload(buildCurrentEntryRows(), 'Oblong_Island_Google_Sheet.xlsx');
+        showToast('Re-deploy Apps Script with doGet to pull all rows — downloaded local .xlsx.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    /* =========================================================================
+       4. WHITEBOARD ENGINE
        ========================================================================= */
     const practiceStates = { th: { mode: 'pen', color: '#1d4ed8', size: 3 } };
     const largeWbState = { mode: 'pen', color: '#1d4ed8', size: 3.5 };
@@ -1311,7 +2180,7 @@
     }
 
     /* =========================================================================
-       4. NATIVE .DOCX GENERATOR FOR STUDENT HANDOUT
+       5. NATIVE .DOCX GENERATOR FOR STUDENT HANDOUT
        ========================================================================= */
     function crc32(bytes) {
       let crc = 0xFFFFFFFF;
@@ -1677,13 +2546,14 @@
       document.getElementById('toastMessage').textContent = msg;
       banner.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3400);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       updateSlideUI();
       initCanvasDrawing(document.getElementById('canvas-th'), practiceStates.th);
       initCanvasDrawing(document.getElementById('largeWbCanvas'), largeWbState);
+      initOblongIslandHover();
     });
 
     window.addEventListener('resize', () => {
