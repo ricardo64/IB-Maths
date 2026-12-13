@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 11 Maths AI SL — Voronoi Diagrams: Adding Sites & Incremental Algorithm</title>
+  <!-- External Tailwind CSS & KaTeX (optional; complete self-contained CSS + math fallback below guarantees full styling offline/sandboxed) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="runMathRender(document.body)"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       SELF-CONTAINED BASE & UTILITY STYLES (GUARANTEES 100% RENDER WITHOUT CDN)
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0f172a;
+      color: #0f172a;
+      font-size: 17px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .mono-font { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    button, select, input { font-family: inherit; }
+    button { border: none; cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Global Floating Top Toolbar */
+    .top-toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background-color: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #1e293b;
+      padding: 0.6rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.55rem;
+      background: rgba(14, 165, 233, 0.2);
+      color: #38bdf8;
+      font-weight: 800;
+      font-size: 1rem;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+    .slide-select {
+      background-color: #1e293b;
+      color: #f1f5f9;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 0.55rem;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid #334155;
+      max-width: 340px;
+      cursor: pointer;
+    }
+    .slide-select:hover { background-color: #334155; }
+    .toolbar-right { display: flex; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      background-color: #1e293b;
+      border-radius: 0.55rem;
+      padding: 0.2rem;
+      border: 1px solid #334155;
+    }
+    .nav-btn {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0.32rem 0.65rem;
+      border-radius: 0.4rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .nav-btn:hover { background-color: #334155; }
+    .slide-counter {
+      padding: 0 0.65rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .btn-sky {
+      background-color: #0ea5e9;
+      color: #020617;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 0.55rem;
+    }
+    .btn-sky:hover { background-color: #38bdf8; }
+    .btn-amber {
+      background-color: #f59e0b;
+      color: #020617;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 0.55rem;
+    }
+    .btn-amber:hover { background-color: #fbbf24; }
+
+    /* Main Slide Container */
+    main.deck-main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .slide {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 4.85rem 1.25rem 1.75rem 1.25rem;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-card {
+      background-color: #ffffff;
+      border-radius: 1.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      border: 1px solid #e2e8f0;
+      padding: 1.5rem 1.75rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .slide-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+    .eyebrow {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4f46e5;
+    }
+    .slide-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0.15rem 0 0 0;
+      line-height: 1.2;
+    }
+
+    /* Layout Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: center; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+    .col-5 { grid-column: span 5 / span 5; }
+    .col-6 { grid-column: span 6 / span 6; }
+    .col-7 { grid-column: span 7 / span 7; }
+    @media (max-width: 960px) {
+      .grid-2, .grid-12 { grid-template-columns: 1fr; }
+      .col-5, .col-6, .col-7 { grid-column: span 1 / span 1; }
+      .slide-select { max-width: 190px; }
+    }
+
+    /* Cards & Boxes */
+    .panel-slate {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      padding: 1rem;
+    }
+    .panel-indigo {
+      background-color: #eef2ff;
+      border: 2px solid #c7d2fe;
+      border-radius: 1rem;
+      padding: 1.15rem;
+      color: #0f172a;
+    }
+    .panel-emerald {
+      background-color: #ecfdf5;
+      border: 2px solid #6ee7b7;
+      border-radius: 1rem;
+      padding: 1.15rem;
+      color: #0f172a;
+    }
+    .panel-rose {
+      background-color: #fff1f2;
+      border: 2px solid #fecdd3;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      color: #0f172a;
+    }
+    .panel-amber {
+      background-color: #fffbeb;
+      border: 2px solid #fcd34d;
+      border-radius: 1rem;
+      padding: 1.15rem;
+      color: #0f172a;
+    }
+
+    /* Action Buttons */
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+    .btn {
+      padding: 0.48rem 0.85rem;
+      border-radius: 0.65rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-indigo { background-color: #4f46e5; color: #ffffff; }
+    .btn-indigo:hover { background-color: #4338ca; }
+    .btn-slate { background-color: #e2e8f0; color: #1e293b; }
+    .btn-slate:hover { background-color: #cbd5e1; }
+    .btn-emerald { background-color: #059669; color: #ffffff; }
+    .btn-emerald:hover { background-color: #047857; }
+    .btn-rose { background-color: #e11d48; color: #ffffff; }
+    .btn-rose:hover { background-color: #be123c; }
+    .btn-print-ws { background-color: #0284c7; color: #ffffff; }
+    .btn-print-ws:hover { background-color: #0369a1; }
+
+    /* SVGs & Canvases */
+    svg.diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background-color: #ffffff;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .wb-canvas-plain {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+      display: block;
+      flex: 1;
+    }
+    .mini-wb-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+      width: 100%;
+      height: 175px;
+      border-radius: 0.65rem;
+      border: 1px solid #e2e8f0;
+      display: block;
+    }
+
+    /* Slide 7 Difficulty Meter */
+    .diff-meter {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .diff-badge-1 { padding: 0.35rem; border-radius: 0.55rem; background: #d1fae5; color: #064e3b; border: 1px solid #6ee7b7; }
+    .diff-badge-2 { padding: 0.35rem; border-radius: 0.55rem; background: #ccfbf1; color: #134e4a; border: 1px solid #5eead4; }
+    .diff-badge-3 { padding: 0.35rem; border-radius: 0.55rem; background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+
+    /* Slide 8 Interactive Explorer Specific Styles */
+    .explorer-canvas-wrap {
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 1 / 1;
+      min-height: 360px;
+      position: relative;
+      margin: 0 auto;
+    }
+    #voronoiExplorerCanvas {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      display: block;
+      border-radius: 0.85rem;
+      border: 1.5px solid #cbd5e1;
+      background-color: #ffffff;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .explorer-readout-bar {
+      width: 100%;
+      max-width: 500px;
+      margin: 0.6rem auto 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .instructions-hero {
+      background-color: #eef2ff;
+      border: 2px solid #818cf8;
+      border-radius: 1.15rem;
+      padding: 1.35rem 1.5rem;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.08);
+    }
+    .instructions-hero-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #1e1b4b;
+      margin: 0 0 0.65rem 0;
+    }
+    .instructions-hero ul {
+      margin: 0;
+      padding-left: 1.3rem;
+      font-size: 1.08rem;
+      line-height: 1.55;
+      color: #0f172a;
+    }
+    .instructions-hero li + li { margin-top: 0.55rem; }
+    .site-grid-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 0.45rem;
+      max-height: 155px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+    .site-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      padding: 0.35rem 0.55rem;
+      border-radius: 0.65rem;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      font-size: 0.82rem;
+    }
+    .site-swatch {
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid #475569;
+      flex-shrink: 0;
+    }
+
+    /* Fullscreen Whiteboard Modal */
+    .wb-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(2, 6, 23, 0.92);
+      display: flex;
+      flex-direction: column;
+    }
+    .wb-modal-bar {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Printable Worksheet Handling */
+    #printableWorksheet { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      html, body {
+        overflow: visible !important;
+        height: auto !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 13px !important;
+      }
+      header, .no-print, #wbModal { display: none !important; }
+      body.print-worksheet-mode main { display: none !important; }
+      body.print-worksheet-mode #printableWorksheet {
+        display: block !important;
+        width: 100% !important;
+        background: #ffffff !important;
+      }
+      body:not(.print-worksheet-mode) main { display: block !important; max-width: 100% !important; }
+      body:not(.print-worksheet-mode) .slide {
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
+        padding: 0.4rem 0 !important;
+        break-after: page;
+        page-break-after: always;
+        animation: none !important;
+      }
+      body:not(.print-worksheet-mode) .slide:last-child { break-after: auto; page-break-after: auto; }
+      .ws-question-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        background: #ffffff;
+      }
+      .ws-page-break { break-before: page; page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GLOBAL FLOATING TOP TOOLBAR -->
+  <header class="top-toolbar">
+    <div class="toolbar-left">
+      <span class="brand-badge">V</span>
+      <select id="slideSelect" aria-label="Jump to slide" onchange="goToSlide(parseInt(this.value, 10))" class="slide-select">
+        <option value="0">1. Starter: Three Towns Rainfall</option>
+        <option value="1">2. Why the Incremental Algorithm?</option>
+        <option value="2">3. Video: Adding a Site to a Voronoi Diagram</option>
+        <option value="3">4. Incremental Algorithm from Scratch (A, B, C, D)</option>
+        <option value="4">5. Adding a New Site: 5-Step Method</option>
+        <option value="5">6. Guided Exercise: Adding Site W</option>
+        <option value="6">7. IB Practice (Levels 1–3 ★ to ★★★)</option>
+        <option value="7">8. Interactive Voronoi Explorer (10 × 10 Grid)</option>
+      </select>
+    </div>
+
+    <div class="toolbar-right">
+      <button onclick="handleSmartPrint()" class="btn-sky">Print / PDF</button>
+
+      <div class="nav-pill">
+        <button id="prevBtn" onclick="changeSlide(-1)" title="Previous Slide (Left Arrow)" class="nav-btn">&lsaquo; Prev</button>
+        <span id="slideCounter" class="slide-counter mono-font">1 / 8</span>
+        <button id="nextBtn" onclick="changeSlide(1)" title="Next Slide (Right Arrow)" class="nav-btn">Next &rsaquo;</button>
+      </div>
+
+      <button onclick="openWhiteboard()" class="btn-amber">Whiteboard</button>
+    </div>
+  </header>
+
+  <main class="deck-main">
+
+    <!-- SLIDE 1: STARTER -->
+    <section class="slide active">
+      <div class="slide-card">
+        <div class="slide-header">
+          <div>
+            <span class="eyebrow">Starter • Nearest Neighbour Interpolation</span>
+            <h2 class="slide-title">Three Towns Rainfall Estimate</h2>
+          </div>
+          <button onclick="toggleEl('starterAns')" class="no-print btn btn-indigo">Toggle Solutions</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel-slate">
+            <svg id="starterSvg" viewBox="0 0 560 420" class="diagram-svg"></svg>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+            <p style="font-size:1.2rem; margin:0; color:#1e293b;">
+              The Voronoi diagram shows three towns with average monthly rainfall:
+              <strong style="color:#b91c1c;">A (55 cm)</strong>,
+              <strong style="color:#b91c1c;">B (75 cm)</strong>, and
+              <strong style="color:#b91c1c;">C (90 cm)</strong>.
+            </p>
+            <ol style="font-size:1.2rem; font-weight:600; color:#0f172a; margin:0; padding-left:1.4rem; line-height:1.7;">
+              <li>Find an estimate for the rainfall at point <strong>F</strong>.</li>
+              <li>Find an estimate for the rainfall at point <strong>E</strong>.</li>
+              <li>Find an estimate for the rainfall at point <strong>D</strong>.</li>
+            </ol>
+            <div id="starterAns" class="hidden panel-emerald" style="font-size:1.08rem; line-height:1.65;">
+              <p style="margin:0 0 0.4rem 0;"><strong>1. Point F:</strong> Inside cell $C$ $\implies \mathbf{90\text{ cm}}$.</p>
+              <p style="margin:0 0 0.4rem 0;"><strong>2. Point E:</strong> On the edge equidistant from $B$ and $C$ $\implies \dfrac{75 + 90}{2} = \mathbf{82.5\text{ cm}}$.</p>
+              <p style="margin:0;"><strong>3. Point D:</strong> At the vertex equidistant from $A$, $B$, and $C$ $\implies \dfrac{55 + 75 + 90}{3} = \mathbf{73.3\text{ cm}}$ ($73\frac{1}{3}\text{ cm}$).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: WHY INCREMENTAL ALGORITHM -->
+    <section class="slide">
+      <div class="slide-card">
+        <span class="eyebrow">Conceptual Intuition</span>
+        <h2 class="slide-title" style="margin-bottom:0.85rem;">Why Use the Incremental Algorithm?</h2>
+        <p style="font-size:1.2rem; color:#1e293b; margin:0 0 1.4rem 0;">
+          With <strong>4 sites</strong>, there are <strong>6 perpendicular bisectors</strong>; with <strong>6 sites</strong>, there are <strong>15 overlapping lines</strong>! Drawing them all at once makes it hard to tell which segment belongs to which cell.
+        </p>
+        <div class="grid-2" style="align-items:stretch;">
+          <div class="panel-rose">
+            <h3 style="font-size:1.45rem; font-weight:800; color:#881337; margin:0 0 0.75rem 0;">Drawing All at Once (Confusing)</h3>
+            <ul style="font-size:1.1rem; color:#4c0519; margin:0; padding-left:1.3rem; line-height:1.65;">
+              <li>Draws every pair's perpendicular bisector across the entire grid at the same time.</li>
+              <li>Creates extra overlapping lines inside cells that should not exist.</li>
+              <li>Makes it easy to shade the wrong polygon region.</li>
+            </ul>
+          </div>
+          <div class="panel-emerald">
+            <h3 style="font-size:1.45rem; font-weight:800; color:#064e3b; margin:0 0 0.75rem 0;">Incremental Algorithm ("Carve &amp; Walk")</h3>
+            <ul style="font-size:1.1rem; color:#022c22; margin:0; padding-left:1.3rem; line-height:1.65;">
+              <li>Start with <strong>2 sites</strong> (1 clean bisector), then add <strong>1 site at a time</strong>.</li>
+              <li>Find which existing cell the new site lands in, draw that bisector, and <strong>walk around adjacent cells</strong> until the new cell closes.</li>
+              <li>Erase any old edges trapped inside the new cell.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: VIDEO TUTORIAL -->
+    <section class="slide">
+      <div class="slide-card">
+        <span class="eyebrow">Video Walkthrough • Visual Overview</span>
+        <h2 class="slide-title" style="margin-bottom:1rem;">Adding a Site to a Voronoi Diagram</h2>
+        <div class="grid-12">
+          <div class="col-7">
+            <video id="lessonVideo" controls preload="metadata" playsinline style="width:100%; border-radius:1rem; background:#020617; aspect-ratio:16/9; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+              <source src="Adding_a_Site_to_a_Voronoi_Diagram.mp4" type="video/mp4">
+              Your browser does not support HTML5 video.
+            </video>
+            <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.5rem; font-size:0.9rem; color:#475569;">
+              <span>File: <code style="font-weight:700; color:#0f172a;">Adding_a_Site_to_a_Voronoi_Diagram.mp4</code></span>
+              <label style="cursor:pointer; color:#4f46e5; font-weight:700;">
+                Load local .mp4 file
+                <input type="file" accept="video/mp4" class="hidden" onchange="loadLocalVideo(event)">
+              </label>
+            </div>
+          </div>
+          <div class="col-5 panel-slate" style="padding:1.25rem;">
+            <h3 style="font-size:1.25rem; font-weight:800; color:#0f172a; margin:0 0 0.75rem 0;">Key Takeaways While Watching</h3>
+            <ol style="font-size:1.05rem; color:#1e293b; margin:0; padding-left:1.3rem; line-height:1.6;">
+              <li style="margin-bottom:0.55rem;"><strong>Locate:</strong> Identify which existing cell contains the new site and find its nearest site.</li>
+              <li style="margin-bottom:0.55rem;"><strong>First Cut:</strong> Construct the perpendicular bisector up to the existing cell boundaries.</li>
+              <li style="margin-bottom:0.55rem;"><strong>Walk Around:</strong> Step into each neighbouring cell crossed by the boundary and construct the next perpendicular bisector until closed.</li>
+              <li><strong>Erase:</strong> Remove any old Voronoi edges trapped inside the newly formed cell.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: INCREMENTAL ALGORITHM FROM SCRATCH -->
+    <section class="slide">
+      <div class="slide-card">
+        <div class="slide-header">
+          <div>
+            <span class="eyebrow">Worked Construction</span>
+            <h2 class="slide-title">Incremental Algorithm: $A(2,0),\ B(6,6),\ C(6,0),\ D(15,3)$</h2>
+          </div>
+          <div class="no-print btn-group">
+            <button onclick="stepInc(-1)" class="btn btn-slate">Step −</button>
+            <span id="incStepLabel" class="mono-font" style="font-weight:800; color:#4338ca; padding:0 0.6rem;">Step 1 / 6</span>
+            <button onclick="stepInc(1)" class="btn btn-indigo">Step +</button>
+          </div>
+        </div>
+        <div class="grid-12">
+          <div class="col-7 panel-slate">
+            <svg id="incSvg" viewBox="0 0 720 430" class="diagram-svg"></svg>
+          </div>
+          <div class="col-5" style="display:flex; flex-direction:column; gap:0.9rem;">
+            <div id="incDesc" class="panel-indigo" style="font-size:1.08rem; line-height:1.55;"></div>
+            <div class="panel-slate" style="font-size:1rem; line-height:1.6;">
+              <p style="font-weight:800; text-transform:uppercase; letter-spacing:0.05em; font-size:0.85rem; margin:0 0 0.4rem 0;">Perpendicular Bisector Equations</p>
+              <p style="margin:0.2rem 0;">• $AB$: $y = -\frac{2}{3}x + \frac{17}{3}$</p>
+              <p style="margin:0.2rem 0;">• $AC$: $x = 4$</p>
+              <p style="margin:0.2rem 0;">• $BC$: $y = 3$</p>
+              <p style="margin:0.2rem 0;">• $BD$: $y = 3x - 27$</p>
+              <p style="margin:0.2rem 0;">• $CD$: $y = -3x + 33$</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: ADDING A NEW SITE 5-STEP METHOD -->
+    <section class="slide">
+      <div class="slide-card">
+        <div class="slide-header">
+          <div>
+            <span class="eyebrow">Core Procedure</span>
+            <h2 class="slide-title">Adding a New Site to an Existing Voronoi Diagram</h2>
+          </div>
+          <div class="no-print btn-group">
+            <button onclick="stepAdd(-1)" class="btn btn-slate">Step −</button>
+            <span id="addStepLabel" class="mono-font" style="font-weight:800; color:#4338ca; padding:0 0.6rem;">Step 1 / 6</span>
+            <button onclick="stepAdd(1)" class="btn btn-indigo">Step +</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel-slate">
+            <svg id="addSvg" viewBox="0 0 420 340" class="diagram-svg"></svg>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:0.9rem;">
+            <div id="addDesc" class="panel-indigo" style="font-size:1.08rem; line-height:1.55;"></div>
+            <ol class="panel-slate" style="font-size:1.05rem; margin:0; padding-left:2rem; line-height:1.6;">
+              <li><strong>Identify</strong> the containing cell and nearest site.</li>
+              <li><strong>Construct</strong> the perpendicular bisector with that site.</li>
+              <li><strong>Mark</strong> the segment stopping on the existing cell boundaries.</li>
+              <li><strong>Walk around</strong> adjacent cells, adding segments until no unused endpoints remain.</li>
+              <li><strong>Remove</strong> any old edges inside the new cell.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: GUIDED EXERCISE W -->
+    <section class="slide">
+      <div class="slide-card">
+        <div class="slide-header">
+          <div>
+            <span class="eyebrow">Guided Practice</span>
+            <h2 class="slide-title">Exercise: Show All Steps to Add Site $W$</h2>
+          </div>
+          <div class="no-print btn-group">
+            <button onclick="stepW(-1)" class="btn btn-slate">Step −</button>
+            <span id="wStepLabel" class="mono-font" style="font-weight:800; color:#4338ca; padding:0 0.6rem;">Start</span>
+            <button onclick="stepW(1)" class="btn btn-indigo">Next Step</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel-slate">
+            <svg id="wSvg" viewBox="0 0 420 340" class="diagram-svg"></svg>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+            <div id="wDesc" class="panel-amber" style="font-size:1.08rem; line-height:1.55;"></div>
+            <div class="panel-slate" style="font-size:1.05rem; line-height:1.6;">
+              <p style="font-weight:800; margin:0 0 0.35rem 0;">Key Check:</p>
+              <p style="margin:0;">Because $W$ lies on the outer boundary of the sites, two of its new Voronoi edges are <strong>rays</strong> (infinite half-lines) and one is a <strong>finite line segment</strong> cutting across the bottom of the central pentagon.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: IB EXAM-STYLE PRACTICE (LEVELS 1 TO 3 + COLLAPSIBLE MINI WHITEBOARD) -->
+    <section class="slide">
+      <div class="slide-card">
+        <div class="slide-header">
+          <div>
+            <span class="eyebrow">IB Exam-Style Practice • Difficulty Progression (Levels 1 to 3)</span>
+            <h2 class="slide-title">Adding New Sites: Levels 1 to 3</h2>
+          </div>
+          <div class="no-print btn-group">
+            <button onclick="selectPart1(1)" id="p1Btn1" class="btn btn-indigo">Q1 ★☆☆☆☆</button>
+            <button onclick="selectPart1(2)" id="p1Btn2" class="btn btn-slate">Q2 ★★☆☆☆</button>
+            <button onclick="selectPart1(3)" id="p1Btn3" class="btn btn-slate">Q3 ★★★☆☆</button>
+            <button onclick="toggleEl('p1Ans')" class="btn btn-emerald">Toggle Solution</button>
+            <button onclick="printThreeQuestionWorksheet()" class="btn btn-print-ws">Print 3-Q Worksheet</button>
+          </div>
+        </div>
+
+        <div class="diff-meter">
+          <div class="diff-badge-1">Level 1 ★☆☆☆☆<br><span style="font-weight:500;">Foundation (7 marks)</span></div>
+          <div class="diff-badge-2">Level 2 ★★☆☆☆<br><span style="font-weight:500;">Developing (8 marks)</span></div>
+          <div class="diff-badge-3">Level 3 ★★★☆☆<br><span style="font-weight:500;">Intermediate (9 marks)</span></div>
+        </div>
+
+        <div class="grid-12">
+          <div class="col-5 panel-slate">
+            <svg id="p1Svg" viewBox="0 0 420 390" class="diagram-svg"></svg>
+          </div>
+
+          <div class="col-7" style="display:flex; flex-direction:column; gap:0.75rem;">
+            <div id="p1Prompt" class="panel-slate" style="font-size:1rem; line-height:1.5;"></div>
+
+            <!-- Collapsible Mini Working Scratchpad -->
+            <div id="miniWb7" class="no-print" style="border:2px solid #fcd34d; border-radius:1rem; overflow:hidden; background:#fffbeb;">
+              <div style="background:#1e293b; color:#fff; padding:0.45rem 0.75rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.4rem;">
+                <div style="display:flex; align-items:center; gap:0.4rem;">
+                  <span style="font-size:0.82rem; font-weight:800; color:#fcd34d;">Working Scratchpad</span>
+                  <div id="miniWb7Tools" style="display:flex; align-items:center; gap:0.35rem;">
+                    <button onclick="setMiniPen('miniWb7Canvas', '#2563eb', 3)" style="width:18px; height:18px; border-radius:9999px; background:#3b82f6; border:1px solid #fff;" title="Blue"></button>
+                    <button onclick="setMiniPen('miniWb7Canvas', '#0f172a', 3)" style="width:18px; height:18px; border-radius:9999px; background:#0f172a; border:1px solid #fff;" title="Black"></button>
+                    <button onclick="setMiniPen('miniWb7Canvas', '#16a34a', 3)" style="width:18px; height:18px; border-radius:9999px; background:#22c55e; border:1px solid #fff;" title="Green"></button>
+                    <button onclick="setMiniPen('miniWb7Canvas', '#dc2626', 3)" style="width:18px; height:18px; border-radius:9999px; background:#ef4444; border:1px solid #fff;" title="Red"></button>
+                    <button onclick="setMiniEraser('miniWb7Canvas')" style="padding:0.15rem 0.45rem; background:#334155; color:#fff; border-radius:0.35rem; font-size:0.75rem; font-weight:600;">Eraser</button>
+                    <button onclick="clearMiniWb('miniWb7Canvas')" style="padding:0.15rem 0.45rem; background:#e11d48; color:#fff; border-radius:0.35rem; font-size:0.75rem; font-weight:600;">Clear</button>
+                  </div>
+                </div>
+                <button onclick="toggleMiniWb('miniWb7Body', 'miniWb7Tools', 'miniWb7ToggleBtn', 'miniWb7Canvas')" id="miniWb7ToggleBtn"
+                  style="padding:0.2rem 0.55rem; background:#f59e0b; color:#020617; border-radius:0.45rem; font-size:0.75rem; font-weight:800;">
+                  Collapse Board
+                </button>
+              </div>
+              <div id="miniWb7Body" style="padding:0.4rem; background:#ffffff;">
+                <canvas id="miniWb7Canvas" class="mini-wb-canvas"></canvas>
+              </div>
+            </div>
+
+            <div id="p1Ans" class="hidden panel-emerald" style="font-size:1rem; line-height:1.5;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: INTERACTIVE VORONOI DIAGRAM GENERATOR (10 x 10 GRID) -->
+    <section class="slide">
+      <div class="slide-card">
+        <div class="slide-header">
+          <div>
+            <span class="eyebrow">Interactive Sandbox • Live Voronoi Construction</span>
+            <h2 class="slide-title">Interactive Voronoi Diagram Generator ($10 \times 10$ Grid)</h2>
+          </div>
+          <div class="no-print btn-group">
+            <button onclick="loadVoronoiPreset('two')" class="btn btn-indigo">2-Site Start</button>
+            <button onclick="loadVoronoiPreset('example')" class="btn btn-slate">4-Site Example</button>
+            <button onclick="loadVoronoiPreset('q1')" class="btn btn-slate">Q1 Kiosks</button>
+            <button onclick="loadVoronoiPreset('q3')" class="btn btn-slate">Q3 Recycling</button>
+            <button onclick="loadVoronoiPreset('random6')" class="btn btn-slate">Random 6</button>
+            <button onclick="shuffleVoronoiColors()" class="btn btn-amber">Shuffle Colors</button>
+            <button onclick="undoVoronoiSite()" class="btn btn-slate">Undo</button>
+            <button onclick="clearVoronoiSites()" class="btn btn-rose">Clear</button>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <!-- Left Column: Square 10 x 10 Interactive Voronoi Canvas -->
+          <div class="col-6 panel-slate" style="display:flex; flex-direction:column; align-items:center;">
+            <div class="explorer-canvas-wrap">
+              <canvas id="voronoiExplorerCanvas" width="490" height="490"></canvas>
+            </div>
+            <div class="explorer-readout-bar">
+              <span id="voronoiCursorReadout" class="mono-font">Cursor: (—, —)</span>
+              <span style="color:#4338ca;">Total Grid Area = 100 units²</span>
+            </div>
+          </div>
+
+          <!-- Right Column: Large Top-Right Instructions, Controls & Live Cell Area Table -->
+          <div class="col-6" style="display:flex; flex-direction:column; gap:0.95rem;">
+            <!-- Prominent Large Instructions Card at Top Right -->
+            <div class="instructions-hero">
+              <h3 class="instructions-hero-title">Instructions</h3>
+              <ul>
+                <li><strong>Click anywhere</strong> on the $10 \times 10$ grid to place a new coloured site, or <strong>click &amp; hold</strong> to drag it into position before releasing.</li>
+                <li><strong>Click &amp; drag any black dot</strong> to watch regions, perpendicular bisectors, and cell areas update live.</li>
+                <li><strong>Gridlines:</strong> Darker lines mark every <strong>whole unit</strong> ($1, 2, \dots, 10$); lighter grey lines show <strong>$0.2$-unit</strong> subdivisions in between.</li>
+              </ul>
+            </div>
+
+            <!-- Grid, Snap & Display Settings -->
+            <div class="panel-slate" style="display:flex; flex-direction:column; gap:0.65rem;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.45rem; font-size:0.86rem; font-weight:700; color:#334155;">
+                  <span>Snap to Grid:</span>
+                  <select id="voronoiSnapSelect" style="background:#fff; border:1px solid #cbd5e1; border-radius:0.5rem; padding:0.25rem 0.5rem; font-weight:600; color:#0f172a;">
+                    <option value="0">Free (0.1 precision)</option>
+                    <option value="0.5" selected>Half-units (0.5)</option>
+                    <option value="1">Whole units (1.0)</option>
+                  </select>
+                </div>
+                <form onsubmit="addVoronoiSiteFromInput(event)" style="display:flex; align-items:center; gap:0.35rem; font-size:0.86rem;">
+                  <label style="font-weight:700; color:#334155;">Add $(x, y)$:</label>
+                  <input id="voronoiInputX" type="number" step="0.1" min="0" max="10" placeholder="x" required
+                    class="mono-font" style="width:58px; padding:0.22rem 0.4rem; border-radius:0.45rem; border:1px solid #cbd5e1; background:#fff; font-weight:600;">
+                  <input id="voronoiInputY" type="number" step="0.1" min="0" max="10" placeholder="y" required
+                    class="mono-font" style="width:58px; padding:0.22rem 0.4rem; border-radius:0.45rem; border:1px solid #cbd5e1; background:#fff; font-weight:600;">
+                  <button type="submit" style="padding:0.26rem 0.65rem; border-radius:0.45rem; background:#059669; color:#fff; font-weight:700;">Add</button>
+                </form>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.85rem; font-size:0.85rem; font-weight:600; color:#1e293b; padding-top:0.5rem; border-top:1px solid #e2e8f0;">
+                <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer;">
+                  <input id="chkVoronoiGrid" type="checkbox" checked onchange="renderVoronoiExplorer()" style="width:15px; height:15px; accent-color:#4f46e5;">
+                  <span>Show $10 \times 10$ Gridlines</span>
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer;">
+                  <input id="chkVoronoiLabels" type="checkbox" checked onchange="renderVoronoiExplorer()" style="width:15px; height:15px; accent-color:#4f46e5;">
+                  <span>Show Labels &amp; Coords</span>
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer;">
+                  <input id="chkVoronoiBorders" type="checkbox" onchange="renderVoronoiExplorer()" style="width:15px; height:15px; accent-color:#4f46e5;">
+                  <span>Cell Borders</span>
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer; color:#78350f; font-weight:700;">
+                  <input id="chkVoronoiHoverPreview" type="checkbox" onchange="renderVoronoiExplorer()" style="width:15px; height:15px; accent-color:#d97706;">
+                  <span>Hover Preview (Stolen Area)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Active Sites & Cell Area Readout -->
+            <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:1rem; padding:0.85rem;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.45rem;">
+                <span style="font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:#334155;">Active Sites &amp; Cell Areas (Total = $100\text{ units}^2$)</span>
+                <span id="voronoiSiteCount" class="mono-font" style="font-size:0.8rem; font-weight:700; color:#4338ca;">2 sites</span>
+              </div>
+              <div id="voronoiSiteList" class="site-grid-list"></div>
+              <div id="voronoiStolenBanner" class="hidden" style="margin-top:0.55rem; padding:0.5rem 0.7rem; border-radius:0.65rem; background:#fffbeb; border:1px solid #fcd34d; font-size:0.84rem; color:#78350f; font-weight:600;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- DEDICATED PRINTABLE 3-QUESTION STUDENT WORKSHEET -->
+  <div id="printableWorksheet">
+    <div style="border-bottom: 2.5px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end;">
+      <div>
+        <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: #0284c7; text-transform: uppercase;">IB Mathematics: Applications &amp; Interpretation SL</div>
+        <div style="font-size: 20px; font-weight: 800; color: #0f172a;">Voronoi Diagrams — Adding New Sites (Levels 1 to 3)</div>
+      </div>
+      <div style="font-size: 11px; font-weight: 700; text-align: right; line-height: 1.6;">
+        Name: ___________________________<br>
+        Date: ______________ &nbsp; Score: ____ / 24
+      </div>
+    </div>
+    <div id="printableWorksheetBody"></div>
+  </div>
+
+  <!-- FULL-SCREEN CLASSROOM WHITEBOARD MODAL -->
+  <div id="wbModal" class="wb-modal hidden">
+    <div class="wb-modal-bar">
+      <div style="display:flex; align-items:center; gap:0.65rem;">
+        <span style="font-weight:700; font-size:1rem;">Full-Screen Classroom Whiteboard</span>
+        <button onclick="setPen('#2563eb', 4)" style="width:26px; height:26px; border-radius:9999px; background:#2563eb; border:2px solid #fff;" title="Blue Pen"></button>
+        <button onclick="setPen('#0f172a', 4)" style="width:26px; height:26px; border-radius:9999px; background:#0f172a; border:2px solid #fff;" title="Black Pen"></button>
+        <button onclick="setPen('#16a34a', 4)" style="width:26px; height:26px; border-radius:9999px; background:#16a34a; border:2px solid #fff;" title="Green Pen"></button>
+        <button onclick="setPen('#dc2626', 4)" style="width:26px; height:26px; border-radius:9999px; background:#dc2626; border:2px solid #fff;" title="Red Pen"></button>
+        <button onclick="setEraser()" style="padding:0.3rem 0.7rem; background:#334155; color:#fff; border-radius:0.5rem; font-size:0.85rem; font-weight:600;">Eraser</button>
+        <button onclick="clearWb()" style="padding:0.3rem 0.7rem; background:#e11d48; color:#fff; border-radius:0.5rem; font-size:0.85rem; font-weight:600;">Clear</button>
+      </div>
+      <button onclick="closeWhiteboard()" style="padding:0.35rem 0.85rem; background:#334155; color:#fff; border-radius:0.5rem; font-size:0.85rem; font-weight:700;">✕ Close</button>
+    </div>
+    <canvas id="wbCanvas" class="wb-canvas-plain"></canvas>
+  </div>
+
+  <script>
+    // =========================================================================
+    // OFFLINE MATH TYPESETTING FALLBACK (WORKS EVEN WHEN KATEX CDN IS BLOCKED)
+    // =========================================================================
+    function formatMathFallback(rootEl) {
+      if (!rootEl) return;
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        const parentTag = n.parentElement ? n.parentElement.tagName.toUpperCase() : '';
+        if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'CODE') continue;
+        if (n.nodeValue && n.nodeValue.includes('$')) textNodes.push(n);
+      }
+      textNodes.forEach(node => {
+        const raw = node.nodeValue;
+        const replaced = raw.replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, (_, blockTex, inlineTex) => {
+          let tex = (blockTex !== undefined ? blockTex : inlineTex).trim();
+          tex = tex
+            .replace(/\\dfrac\{([^{}]+)\}\{([^{}]+)\}/g, '($1/$2)')
+            .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
+            .replace(/\\sqrt\{([^{}]+)\}/g, '√($1)')
+            .replace(/\\text\{([^{}]+)\}/g, '$1')
+            .replace(/\\mathbf\{([^{}]+)\}/g, '<b>$1</b>')
+            .replace(/\\times/g, '×')
+            .replace(/\\implies/g, '⇒')
+            .replace(/\\approx/g, '≈')
+            .replace(/\\le/g, '≤')
+            .replace(/\\ge/g, '≥')
+            .replace(/\\dots/g, '…')
+            .replace(/\^2/g, '²')
+            .replace(/\{([^{}]+)\}/g, '$1');
+          return `<span style="font-style:italic; font-family:Georgia, 'Times New Roman', serif;">${tex}</span>`;
+        });
+        if (replaced !== raw) {
+          const span = document.createElement('span');
+          span.innerHTML = replaced;
+          node.parentNode.replaceChild(span, node);
+        }
+      });
+    }
+
+    function runMathRender(targetEl) {
+      const el = targetEl || document.body;
+      if (window.renderMathInElement) {
+        try {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+          return;
+        } catch (err) { /* fall through to offline renderer */ }
+      }
+      formatMathFallback(el);
+    }
+
+    // =========================================================================
+    // SLIDE NAVIGATION
+    // =========================================================================
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const slideSelect = document.getElementById('slideSelect');
+    const slideCounter = document.getElementById('slideCounter');
+
+    function goToSlide(idx) {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (idx + slides.length) % slides.length;
+      slides[currentSlide].classList.add('active');
+      slideSelect.value = currentSlide;
+      slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+      if (currentSlide === 6) resizeMiniCanvas('miniWb7Canvas');
+      if (currentSlide === 7) {
+        resizeVoronoiExplorer();
+        requestAnimationFrame(() => resizeVoronoiExplorer());
+      }
+    }
+    function changeSlide(delta) { goToSlide(currentSlide + delta); }
+
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    function toggleEl(id) { document.getElementById(id).classList.toggle('hidden'); }
+    function loadLocalVideo(e) {
+      const file = e.target.files[0];
+      if (file) document.getElementById('lessonVideo').src = URL.createObjectURL(file);
+    }
+
+    // =========================================================================
+    // SLIDE 1: STARTER SVG
+    // =========================================================================
+    (function renderStarter() {
+      const svg = document.getElementById('starterSvg');
+      const sx = x => 45 + (x + 5.5) * 38, sy = y => 385 - (y + 3.5) * 39;
+      let h = '';
+      for (let x = -5; x <= 7; x++) {
+        h += `<line x1="${sx(x)}" y1="${sy(-3.5)}" x2="${sx(x)}" y2="${sy(5.5)}" stroke="#94a3b8" stroke-width="1"/>`;
+        if (x !== 0) h += `<text x="${sx(x)}" y="${sy(0)+16}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${x}</text>`;
+      }
+      for (let y = -3; y <= 5; y++) {
+        h += `<line x1="${sx(-5.5)}" y1="${sy(y)}" x2="${sx(7)}" y2="${sy(y)}" stroke="#94a3b8" stroke-width="1"/>`;
+        if (y !== 0) h += `<text x="${sx(0)-8}" y="${sy(y)+4}" text-anchor="end" font-size="12" font-weight="700" fill="#334155">${y}</text>`;
+      }
+      h += `<line x1="${sx(-5.5)}" y1="${sy(0)}" x2="${sx(7)}" y2="${sy(0)}" stroke="#0f172a" stroke-width="2"/>`;
+      h += `<line x1="${sx(0)}" y1="${sy(-3.5)}" x2="${sx(0)}" y2="${sy(5.5)}" stroke="#0f172a" stroke-width="2"/>`;
+      h += `<line x1="${sx(0.629)}" y1="${sy(1.597)}" x2="${sx(0.071)}" y2="${sy(5.5)}" stroke="#ef4444" stroke-width="3.2"/>`;
+      h += `<line x1="${sx(0.629)}" y1="${sy(1.597)}" x2="${sx(-5.5)}" y2="${sy(-3.0)}" stroke="#ef4444" stroke-width="3.2"/>`;
+      h += `<line x1="${sx(0.629)}" y1="${sy(1.597)}" x2="${sx(7.0)}" y2="${sy(-3.5)}" stroke="#ef4444" stroke-width="3.2"/>`;
+      h += `<circle cx="${sx(-3)}" cy="${sy(2)}" r="6" fill="#b91c1c"/><text x="${sx(-3)}" y="${sy(2)-12}" text-anchor="middle" font-size="16" font-weight="800" fill="#b91c1c">A (55 cm)</text>`;
+      h += `<circle cx="${sx(4)}" cy="${sy(3)}" r="6" fill="#b91c1c"/><text x="${sx(4)}" y="${sy(3)-12}" text-anchor="middle" font-size="16" font-weight="800" fill="#b91c1c">B (75 cm)</text>`;
+      h += `<circle cx="${sx(0)}" cy="${sy(-2)}" r="6" fill="#b91c1c"/><text x="${sx(0)+12}" y="${sy(-2)+5}" font-size="16" font-weight="800" fill="#b91c1c">C (90 cm)</text>`;
+      h += `<circle cx="${sx(-2)}" cy="${sy(-1)}" r="5.5" fill="#0f172a"/><text x="${sx(-2)-16}" y="${sy(-1)-8}" font-size="17" font-weight="800" fill="#0f172a">F</text>`;
+      h += `<circle cx="${sx(5)}" cy="${sy(-1.9)}" r="5.5" fill="#0f172a"/><text x="${sx(5)+10}" y="${sy(-1.9)-8}" font-size="17" font-weight="800" fill="#0f172a">E</text>`;
+      h += `<circle cx="${sx(0.629)}" cy="${sy(1.597)}" r="5.5" fill="#0f172a"/><text x="${sx(0.629)+11}" y="${sy(1.597)-8}" font-size="17" font-weight="800" fill="#0f172a">D</text>`;
+      svg.innerHTML = h;
+    })();
+
+    // =========================================================================
+    // SLIDE 4: INCREMENTAL ALGORITHM STEPPER
+    // =========================================================================
+    let incStep = 1, incErased4 = false, incErased6 = false;
+    const incTexts = [
+      "<strong>Step 1:</strong> Start with <strong>A(2, 0)</strong> and <strong>B(6, 6)</strong>. Construct the perpendicular bisector of AB.",
+      "<strong>Step 2:</strong> Insert <strong>C(6, 0)</strong> (inside A's cell). Construct the perpendicular bisector of AC up to the AB boundary at <strong>(4, 3)</strong>.",
+      "<strong>Step 3:</strong> Continue into adjacent cell B. Construct the perpendicular bisector of BC starting at <strong>(4, 3)</strong>.",
+      "<strong>Step 4:</strong> Erase the old AB bisector segment to the right of (4, 3) trapped inside C's new cell.",
+      "<strong>Step 5:</strong> Insert <strong>D(15, 3)</strong>. Construct the perpendicular bisectors of BD and CD meeting at <strong>(10, 3)</strong>.",
+      "<strong>Step 6:</strong> Erase the old BC ray to the right of (10, 3) trapped inside D's new cell. The 4-site Voronoi diagram is complete!"
+    ];
+    function eqBadge(x, y, text, color) {
+      const w = text.length * 9.2 + 22;
+      return `<g><rect x="${x - w/2}" y="${y - 16}" width="${w}" height="30" rx="8" fill="#ffffff" stroke="${color}" stroke-width="2.2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="15" font-weight="800" fill="${color}" class="mono-font">${text}</text></g>`;
+    }
+    function toggleIncErase(stepNum) {
+      if (stepNum === 4) incErased4 = !incErased4;
+      if (stepNum === 6) incErased6 = !incErased6;
+      renderInc();
+    }
+    function renderInc() {
+      document.getElementById('incStepLabel').textContent = `Step ${incStep} / 6`;
+      let descHtml = incTexts[incStep - 1];
+      if (incStep === 4) {
+        descHtml += `<div style="margin-top:0.75rem;"><button onclick="toggleIncErase(4)" class="btn ${incErased4 ? 'btn-slate' : 'btn-rose'}">${incErased4 ? 'Show erased line' : 'Erase now'}</button></div>`;
+      } else if (incStep === 6) {
+        descHtml += `<div style="margin-top:0.75rem;"><button onclick="toggleIncErase(6)" class="btn ${incErased6 ? 'btn-slate' : 'btn-rose'}">${incErased6 ? 'Show erased line' : 'Erase now'}</button></div>`;
+      }
+      document.getElementById('incDesc').innerHTML = descHtml;
+
+      const svg = document.getElementById('incSvg');
+      const sx = x => 48 + x * 39, sy = y => 382 - y * 39;
+      let html = '';
+      for (let x = 0; x <= 16; x++) {
+        const isMajor = (x % 5 === 0);
+        html += `<line x1="${sx(x)}" y1="${sy(0)}" x2="${sx(x)}" y2="${sy(9)}" stroke="${isMajor ? '#64748b' : '#94a3b8'}" stroke-width="${isMajor ? '1.6' : '1.2'}"/>`;
+        html += `<text x="${sx(x)}" y="${sy(0) + 21}" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">${x}</text>`;
+      }
+      for (let y = 0; y <= 9; y++) {
+        const isMajor = (y % 5 === 0);
+        html += `<line x1="${sx(0)}" y1="${sy(y)}" x2="${sx(16)}" y2="${sy(y)}" stroke="${isMajor ? '#64748b' : '#94a3b8'}" stroke-width="${isMajor ? '1.6' : '1.2'}"/>`;
+        if (y > 0) html += `<text x="${sx(0) - 10}" y="${sy(y) + 5}" text-anchor="end" font-size="14" font-weight="700" fill="#1e293b">${y}</text>`;
+      }
+      html += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(16.3)}" y2="${sy(0)}" stroke="#0f172a" stroke-width="2.4"/>`;
+      html += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(9.3)}" stroke="#0f172a" stroke-width="2.4"/>`;
+
+      if (incStep === 1) {
+        html += `<line x1="${sx(0)}" y1="${sy(17/3)}" x2="${sx(8.5)}" y2="${sy(0)}" stroke="#2563eb" stroke-width="3.5"/>`;
+        html += eqBadge(sx(3.1), sy(4.9), "y = -2/3 x + 17/3", "#1d4ed8");
+      } else if (incStep === 2) {
+        html += `<line x1="${sx(0)}" y1="${sy(17/3)}" x2="${sx(8.5)}" y2="${sy(0)}" stroke="#0f172a" stroke-width="3"/>`;
+        html += `<line x1="${sx(4)}" y1="${sy(0)}" x2="${sx(4)}" y2="${sy(3)}" stroke="#16a34a" stroke-width="3.5"/>`;
+        html += eqBadge(sx(4), sy(1.4), "x = 4", "#15803d");
+      } else if (incStep === 3) {
+        html += `<line x1="${sx(0)}" y1="${sy(17/3)}" x2="${sx(8.5)}" y2="${sy(0)}" stroke="#0f172a" stroke-width="3"/>`;
+        html += `<line x1="${sx(4)}" y1="${sy(0)}" x2="${sx(4)}" y2="${sy(3)}" stroke="#0f172a" stroke-width="3"/>`;
+        html += `<line x1="${sx(4)}" y1="${sy(3)}" x2="${sx(16)}" y2="${sy(3)}" stroke="#16a34a" stroke-width="3.5"/>`;
+        html += eqBadge(sx(9.5), sy(3.85), "y = 3", "#15803d");
+      } else if (incStep === 4) {
+        html += `<line x1="${sx(0)}" y1="${sy(17/3)}" x2="${sx(4)}" y2="${sy(3)}" stroke="#0f172a" stroke-width="3.2"/>`;
+        if (!incErased4) html += `<line x1="${sx(4)}" y1="${sy(3)}" x2="${sx(8.5)}" y2="${sy(0)}" stroke="#dc2626" stroke-width="3" stroke-dasharray="7,5"/>`;
+        html += `<line x1="${sx(4)}" y1="${sy(0)}" x2="${sx(4)}" y2="${sy(3)}" stroke="#0f172a" stroke-width="3.2"/>`;
+        html += `<line x1="${sx(4)}" y1="${sy(3)}" x2="${sx(16)}" y2="${sy(3)}" stroke="#0f172a" stroke-width="3.2"/>`;
+      } else if (incStep === 5) {
+        html += `<line x1="${sx(0)}" y1="${sy(17/3)}" x2="${sx(4)}" y2="${sy(3)}" stroke="#0f172a" stroke-width="3.2"/>`;
+        html += `<line x1="${sx(4)}" y1="${sy(0)}" x2="${sx(4)}" y2="${sy(3)}" stroke="#0f172a" stroke-width="3.2"/>`;
+        html += `<line x1="${sx(4)}" y1="${sy(3)}" x2="${sx(16)}" y2="${sy(3)}" stroke="#0f172a" stroke-width="3.2"/>`;
+        html += `<line x1="${sx(10)}" y1="${sy(3)}" x2="${sx(12)}" y2="${sy(9)}" stroke="#7c3aed" stroke-width="3.5"/>`;
+        html += `<line x1="${sx(10)}" y1="${sy(3)}" x2="${sx(11)}" y2="${sy(0)}" stroke="#7c3aed" stroke-width="3.5"/>`;
+        html += eqBadge(sx(11.3), sy(7.1), "y = 3x - 27", "#6d28d9");
+        html += eqBadge(sx(10.6), sy(1.1), "y = -3x + 33", "#6d28d9");
+      } else {
+        html += `<line x1="${sx(0)}" y1="${sy(17/3)}" x2="${sx(4)}" y2="${sy(3)}" stroke="#0f172a" stroke-width="3.2"/>`;
+        html += `<line x1="${sx(4)}" y1="${sy(0)}" x2="${sx(4)}" y2="${sy(3)}" stroke="#0f172a" stroke-width="3.2"/>`;
+        html += `<line x1="${sx(4)}" y1="${sy(3)}" x2="${sx(10)}" y2="${sy(3)}" stroke="#0f172a" stroke-width="3.2"/>`;
+        if (!incErased6) html += `<line x1="${sx(10)}" y1="${sy(3)}" x2="${sx(16)}" y2="${sy(3)}" stroke="#dc2626" stroke-width="3" stroke-dasharray="7,5"/>`;
+        html += `<line x1="${sx(10)}" y1="${sy(3)}" x2="${sx(12)}" y2="${sy(9)}" stroke="#0f172a" stroke-width="3.2"/>`;
+        html += `<line x1="${sx(10)}" y1="${sy(3)}" x2="${sx(11)}" y2="${sy(0)}" stroke="#0f172a" stroke-width="3.2"/>`;
+      }
+
+      const pts = [['A(2,0)', 2, 0, '#dc2626', 0, -12], ['B(6,6)', 6, 6, '#2563eb', 10, -8]];
+      if (incStep >= 2) pts.push(['C(6,0)', 6, 0, '#16a34a', 10, -12]);
+      if (incStep >= 5) pts.push(['D(15,3)', 15, 3, '#7c3aed', 0, -13]);
+      pts.forEach(([lbl, x, y, c, dx, dy]) => {
+        html += `<circle cx="${sx(x)}" cy="${sy(y)}" r="6.5" fill="${c}"/>`;
+        html += `<text x="${sx(x) + dx}" y="${sy(y) + dy}" text-anchor="${dx === 0 ? 'middle' : 'start'}" font-size="15" font-weight="800" fill="${c}">${lbl}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+    function stepInc(d) {
+      incStep = Math.max(1, Math.min(6, incStep + d));
+      if (incStep === 4) incErased4 = false;
+      if (incStep === 6) incErased6 = false;
+      renderInc();
+    }
+    renderInc();
+
+    // =========================================================================
+    // SLIDE 5: ADDING A NEW SITE 5-STEP METHOD
+    // =========================================================================
+    let addStep = 1, addErased = false;
+    const addTexts = [
+      "<strong>Step 1:</strong> Identify which cell contains the new red site and circle its nearest site.",
+      "<strong>Step 2:</strong> Draw the dashed perpendicular bisector between the new site and the circled site.",
+      "<strong>Step 3:</strong> Mark the solid red segment stopping on the existing cell boundaries.",
+      "<strong>Step 4a/b:</strong> Walk clockwise into the next adjacent cell and draw the next perpendicular bisector segment.",
+      "<strong>Step 4c:</strong> Continue walking around all adjacent cells until the red polygon closes with no unused endpoints.",
+      "<strong>Step 5:</strong> Erase the old black edges trapped inside the new red cell."
+    ];
+    function toggleAddErase() { addErased = !addErased; renderAdd(); }
+    function renderAdd() {
+      document.getElementById('addStepLabel').textContent = `Step ${addStep} / 6`;
+      let desc = addTexts[addStep - 1];
+      if (addStep === 6) {
+        desc += `<div style="margin-top:0.75rem;"><button onclick="toggleAddErase()" class="btn ${addErased ? 'btn-slate' : 'btn-rose'}">${addErased ? 'Show erased edges' : 'Erase now'}</button></div>`;
+      }
+      document.getElementById('addDesc').innerHTML = desc;
+
+      const svg = document.getElementById('addSvg');
+      let h = `
+        <line x1="110" y1="160" x2="160" y2="70" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="160" y1="70" x2="265" y2="85" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="265" y1="85" x2="274" y2="122" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="110" y1="160" x2="158" y2="226" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="110" y1="160" x2="25" y2="170" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="160" y1="70" x2="115" y2="10" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="265" y1="85" x2="345" y2="15" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="316" y1="201" x2="395" y2="215" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="192" y1="292" x2="180" y2="335" stroke="#0f172a" stroke-width="2.8"/>
+      `;
+      if (!(addStep === 6 && addErased)) {
+        const innerCol = (addStep === 6) ? '#dc2626' : '#0f172a';
+        const dash = (addStep === 6) ? 'stroke-dasharray="6,4"' : '';
+        h += `
+          <line x1="274" y1="122" x2="285" y2="195" stroke="${innerCol}" stroke-width="2.8" ${dash}/>
+          <line x1="285" y1="195" x2="200" y2="265" stroke="${innerCol}" stroke-width="2.8" ${dash}/>
+          <line x1="200" y1="265" x2="158" y2="226" stroke="${innerCol}" stroke-width="2.8" ${dash}/>
+          <line x1="285" y1="195" x2="316" y2="201" stroke="${innerCol}" stroke-width="2.8" ${dash}/>
+          <line x1="200" y1="265" x2="192" y2="292" stroke="${innerCol}" stroke-width="2.8" ${dash}/>
+        `;
+      }
+      h += `
+        <circle cx="195" cy="155" r="5.5" fill="#0f172a"/><circle cx="95" cy="95" r="5.5" fill="#0f172a"/>
+        <circle cx="235" cy="40" r="5.5" fill="#0f172a"/><circle cx="345" cy="115" r="5.5" fill="#0f172a"/>
+        <circle cx="310" cy="275" r="5.5" fill="#0f172a"/><circle cx="95" cy="255" r="5.5" fill="#0f172a"/>
+        <circle cx="225" cy="200" r="6.5" fill="#dc2626"/>
+      `;
+      if (addStep === 1) h += `<circle cx="195" cy="155" r="14" fill="none" stroke="#2563eb" stroke-width="2.5"/>`;
+      if (addStep === 2) h += `<line x1="115" y1="265" x2="315" y2="85" stroke="#475569" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+      if (addStep >= 3) h += `<line x1="158" y1="226" x2="274" y2="122" stroke="#dc2626" stroke-width="3.5"/>`;
+      if (addStep >= 4) h += `<line x1="158" y1="226" x2="192" y2="292" stroke="#dc2626" stroke-width="3.5"/>`;
+      if (addStep >= 5) {
+        h += `<line x1="192" y1="292" x2="316" y2="201" stroke="#dc2626" stroke-width="3.5"/>`;
+        h += `<line x1="316" y1="201" x2="274" y2="122" stroke="#dc2626" stroke-width="3.5"/>`;
+      }
+      if (addStep === 6) h += `<polygon points="158,226 274,122 316,201 192,292" fill="#fee2e2" fill-opacity="0.4" stroke="#dc2626" stroke-width="3.5"/>`;
+      svg.innerHTML = h;
+    }
+    function stepAdd(d) { addStep = Math.max(1, Math.min(6, addStep + d)); if (addStep === 6) addErased = false; renderAdd(); }
+    renderAdd();
+
+    // =========================================================================
+    // SLIDE 6: GUIDED EXERCISE W
+    // =========================================================================
+    let wStep = 0, wErased = false;
+    const wTexts = [
+      "<strong>Prompt:</strong> Site <em>W</em> lies in the bottom-left unbounded cell. Click <strong>Next Step</strong> to trace the ray, segment, second ray, and erased interior edge.",
+      "<strong>Step 1:</strong> Find the perpendicular bisector between <em>W</em> and the bottom-left site; draw the ray up to the pentagon edge.",
+      "<strong>Step 2:</strong> Enter the central pentagon cell; draw the segment across to the bottom-right edge.",
+      "<strong>Step 3:</strong> Enter the bottom-right cell; draw the ray going downwards and erase the interior edges inside <em>W</em>'s new cell."
+    ];
+    function toggleWErase() { wErased = !wErased; renderW(); }
+    function renderW() {
+      document.getElementById('wStepLabel').textContent = wStep === 0 ? 'Start' : `Step ${wStep} / 3`;
+      let desc = wTexts[wStep];
+      if (wStep === 3) {
+        desc += `<div style="margin-top:0.75rem;"><button onclick="toggleWErase()" class="btn ${wErased ? 'btn-slate' : 'btn-rose'}">${wErased ? 'Show erased edges' : 'Erase now'}</button></div>`;
+      }
+      document.getElementById('wDesc').innerHTML = desc;
+
+      const svg = document.getElementById('wSvg');
+      let h = `
+        <line x1="110" y1="160" x2="160" y2="70" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="160" y1="70" x2="265" y2="85" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="265" y1="85" x2="285" y2="195" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="110" y1="160" x2="162" y2="221" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="285" y1="195" x2="245" y2="228" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="110" y1="160" x2="25" y2="170" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="160" y1="70" x2="115" y2="10" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="265" y1="85" x2="345" y2="15" stroke="#0f172a" stroke-width="2.8"/>
+        <line x1="285" y1="195" x2="395" y2="215" stroke="#0f172a" stroke-width="2.8"/>
+      `;
+      if (!(wStep === 3 && wErased)) {
+        const innerCol = (wStep === 3) ? '#dc2626' : '#0f172a';
+        const dash = (wStep === 3) ? 'stroke-dasharray="6,4"' : '';
+        h += `
+          <line x1="162" y1="221" x2="200" y2="265" stroke="${innerCol}" stroke-width="2.8" ${dash}/>
+          <line x1="245" y1="228" x2="200" y2="265" stroke="${innerCol}" stroke-width="2.8" ${dash}/>
+          <line x1="200" y1="265" x2="180" y2="335" stroke="${innerCol}" stroke-width="2.8" ${dash}/>
+        `;
+      }
+      h += `
+        <circle cx="195" cy="155" r="5.5" fill="#0f172a"/><circle cx="95" cy="95" r="5.5" fill="#0f172a"/>
+        <circle cx="235" cy="40" r="5.5" fill="#0f172a"/><circle cx="345" cy="115" r="5.5" fill="#0f172a"/>
+        <circle cx="310" cy="275" r="5.5" fill="#0f172a"/><circle cx="95" cy="255" r="5.5" fill="#0f172a"/>
+        <circle cx="165" cy="285" r="6.5" fill="#dc2626"/>
+        <text x="155" y="313" font-size="18" font-weight="800" font-style="italic" fill="#dc2626">W</text>
+      `;
+      if (wStep >= 1) h += `<line x1="95" y1="335" x2="162" y2="221" stroke="#dc2626" stroke-width="3.5"/>`;
+      if (wStep >= 2) h += `<line x1="162" y1="221" x2="245" y2="228" stroke="#dc2626" stroke-width="3.5"/>`;
+      if (wStep >= 3) h += `<line x1="245" y1="228" x2="248" y2="335" stroke="#dc2626" stroke-width="3.5"/>`;
+      svg.innerHTML = h;
+    }
+    function stepW(d) { wStep = Math.max(0, Math.min(3, wStep + d)); if (wStep === 3) wErased = false; renderW(); }
+    renderW();
+
+    // =========================================================================
+    // SLIDE 7: IB PRACTICE (LEVELS 1 TO 3)
+    // =========================================================================
+    const p1Data = {
+      1: {
+        prompt: `<span style="display:inline-block; padding:0.15rem 0.65rem; border-radius:9999px; background:#d1fae5; color:#064e3b; font-size:0.78rem; font-weight:800; margin-bottom:0.35rem;">Level 1 of 3 ★☆☆☆☆ • Foundation (7 marks)</span>
+          <p style="font-weight:700; margin:0 0 0.35rem 0;">Community Coffee Kiosks: $A(2,2)$, $B(6,2)$, $C(6,8)$, and new kiosk $D(2,6)$.</p>
+          <p style="margin:0.2rem 0;">(a) State which kiosk's cell contains $D(2,6)$. <em>[1]</em></p>
+          <p style="margin:0.2rem 0;">(b) Find the equations of the perpendicular bisectors $AD$ and $CD$. <em>[2]</em></p>
+          <p style="margin:0.2rem 0;">(c) Find the equation of the perpendicular bisector $BD$ in the form $y = mx + c$. <em>[2]</em></p>
+          <p style="margin:0.2rem 0;">(d) Sketch the updated Voronoi diagram, erasing unneeded old edges. <em>[2]</em></p>`,
+        ans: `<p style="margin:0 0 0.3rem 0;"><strong>(a)</strong> Cell <strong>$A$</strong>.</p>
+          <p style="margin:0 0 0.3rem 0;"><strong>(b)</strong> Bisector $AD$: <strong>$y = 4$</strong>; Bisector $CD$: <strong>$y = -2x + 15$</strong>.</p>
+          <p style="margin:0 0 0.3rem 0;"><strong>(c)</strong> Midpoint $(4,4)$, $m_{BD} = -1 \\implies$ <strong>$y = x$</strong>.</p>
+          <p style="margin:0;"><strong>(d)</strong> Ray $y = 4$ ($x \\le 4$), segment $y = x$ from $(4,4)$ to $(5,5)$, ray $y = -2x + 15$ from $(5,5)$ to $(2.5, 10)$; erase old segments meeting at $(4,5)$.</p>`,
+        drawSvg: () => {
+          const sx = x => 38 + x * 35, sy = y => 352 - y * 35;
+          let g = '';
+          for (let i = 0; i <= 10; i++) {
+            g += `<line x1="${sx(i)}" y1="${sy(0)}" x2="${sx(i)}" y2="${sy(10)}" stroke="#94a3b8" stroke-width="1"/>`;
+            g += `<line x1="${sx(0)}" y1="${sy(i)}" x2="${sx(10)}" y2="${sy(i)}" stroke="#94a3b8" stroke-width="1"/>`;
+            g += `<text x="${sx(i)}" y="${sy(0)+16}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${i}</text>`;
+            if (i > 0) g += `<text x="${sx(0)-7}" y="${sy(i)+4}" text-anchor="end" font-size="11" font-weight="700" fill="#334155">${i}</text>`;
+          }
+          g += `<line x1="${sx(4)}" y1="${sy(0)}" x2="${sx(4)}" y2="${sy(5)}" stroke="#0f172a" stroke-width="2.5"/>`;
+          g += `<line x1="${sx(4)}" y1="${sy(5)}" x2="${sx(10)}" y2="${sy(5)}" stroke="#0f172a" stroke-width="2.5"/>`;
+          g += `<line x1="${sx(4)}" y1="${sy(5)}" x2="${sx(0)}" y2="${sy(23/3)}" stroke="#0f172a" stroke-width="2.5"/>`;
+          [['A(2,2)',2,2,'#0f172a'],['B(6,2)',6,2,'#0f172a'],['C(6,8)',6,8,'#0f172a'],['D(2,6)',2,6,'#dc2626']].forEach(([l,x,y,c])=>{
+            g += `<circle cx="${sx(x)}" cy="${sy(y)}" r="5.5" fill="${c}"/><text x="${sx(x)+7}" y="${sy(y)-6}" font-size="13" font-weight="800" fill="${c}">${l}</text>`;
+          });
+          return g;
+        }
+      },
+      2: {
+        prompt: `<span style="display:inline-block; padding:0.15rem 0.65rem; border-radius:9999px; background:#ccfbf1; color:#134e4a; font-size:0.78rem; font-weight:800; margin-bottom:0.35rem;">Level 2 of 3 ★★☆☆☆ • Developing (8 marks)</span>
+          <p style="font-weight:700; margin:0 0 0.35rem 0;">Exercise 5.2 Q1: New site $W(15, 15)$ in the 8-site Voronoi diagram ($A$–$H$).</p>
+          <p style="margin:0.2rem 0;">(a) Write down the letter of the site whose cell will contain $W$. <em>[1]</em></p>
+          <p style="margin:0.2rem 0;">(b) Find the equation of the edge separating $W$ from site $G(7, 23)$. <em>[3]</em></p>
+          <p style="margin:0.2rem 0;">(c) Sketch the new bisectors and list the sites whose cells change. <em>[2]</em></p>
+          <p style="margin:0.2rem 0;">(d) Additional site $X(5, 5)$: will every edge of $X$'s cell be a line segment? Give a reason. <em>[2]</em></p>`,
+        ans: `<p style="margin:0 0 0.3rem 0;"><strong>(a)</strong> Cell <strong>$G$</strong>.</p>
+          <p style="margin:0 0 0.3rem 0;"><strong>(b)</strong> Midpoint $(11, 19)$, $m_{GW} = -1 \\implies$ <strong>$y = x + 8$</strong>.</p>
+          <p style="margin:0 0 0.3rem 0;"><strong>(c)</strong> Cells changed: <strong>$G, H, F, B, C$</strong>.</p>
+          <p style="margin:0;"><strong>(d)</strong> <strong>No</strong> — $X(5,5)$ lies on the outer boundary of the site set, so two edges extend infinitely as <strong>rays</strong>.</p>`,
+        drawSvg: () => {
+          const sx = x => 38 + x * 10.3, sy = y => 352 - y * 10.6;
+          let g = '';
+          for (let x = 0; x <= 34; x += 5) {
+            g += `<line x1="${sx(x)}" y1="${sy(0)}" x2="${sx(x)}" y2="${sy(32)}" stroke="#94a3b8" stroke-width="1"/>`;
+            g += `<text x="${sx(x)}" y="${sy(0)+15}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${x}</text>`;
+          }
+          for (let y = 0; y <= 32; y += 5) {
+            g += `<line x1="${sx(0)}" y1="${sy(y)}" x2="${sx(34)}" y2="${sy(y)}" stroke="#94a3b8" stroke-width="1"/>`;
+            if (y > 0) g += `<text x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end" font-size="11" font-weight="700" fill="#334155">${y}</text>`;
+          }
+          const segs = [
+            [13.5,32,13.5,16.86],[0,17.77,12.03,14.99],[12.03,14.99,13.5,16.86],
+            [13.5,16.86,21.93,17.63],[21.93,17.63,24.94,20.26],[24.94,20.26,22,32],
+            [24.94,20.26,34,19.35],[21.93,17.63,26,9.5],[26,9.5,34,8.14],
+            [26,9.5,18.8,5.9],[18.8,5.9,19.29,0],[18.8,5.9,12.43,11.56],
+            [12.43,11.56,12.03,14.99],[12.43,11.56,3.44,0]
+          ];
+          segs.forEach(([x1,y1,x2,y2]) => g += `<line x1="${sx(x1)}" y1="${sy(y1)}" x2="${sx(x2)}" y2="${sy(y2)}" stroke="#0f172a" stroke-width="2.2"/>`);
+          const sites = [['G',7,23],['H',20,23],['E',28,25],['D',27,15],['F',21,12],['C',4,10],['B',13,3],['A',25,4]];
+          sites.forEach(([l,x,y]) => g += `<circle cx="${sx(x)}" cy="${sy(y)}" r="4.5" fill="#0f172a"/><text x="${sx(x)+6}" y="${sy(y)+4}" font-size="12" font-weight="800" fill="#0f172a">${l}</text>`);
+          g += `<circle cx="${sx(15)}" cy="${sy(15)}" r="5.5" fill="#dc2626"/><text x="${sx(15)+6}" y="${sy(15)-4}" font-size="13" font-weight="800" fill="#dc2626">W(15,15)</text>`;
+          return g;
+        }
+      },
+      3: {
+        prompt: `<span style="display:inline-block; padding:0.15rem 0.65rem; border-radius:9999px; background:#fef3c7; color:#78350f; font-size:0.78rem; font-weight:800; margin-bottom:0.35rem;">Level 3 of 3 ★★★☆☆ • Intermediate (9 marks)</span>
+          <p style="font-weight:700; margin:0 0 0.35rem 0;">Urban Recycling Centres ($1\\text{ unit} = 1\\text{ km}$): $A(1,2)$, $B(9,2)$, $C(5,8)$; Maya at $M(4,3)$.</p>
+          <p style="margin:0.2rem 0;">(a) Determine which existing centre is closest to Maya before any new centre is built. <em>[2]</em></p>
+          <p style="margin:0.2rem 0;">(b) A fourth centre is built at $D(5, 2)$. Find the equations of the three new bisectors $AD$, $BD$, and $CD$. <em>[3]</em></p>
+          <p style="margin:0.2rem 0;">(c) State whether Maya's closest centre changes and find her new shortest distance. <em>[2]</em></p>
+          <p style="margin:0.2rem 0;">(d) Calculate the area, in $\\text{km}^2$, of $D$'s Voronoi cell within the $10 \\times 10$ district. <em>[2]</em></p>`,
+        ans: `<p style="margin:0 0 0.3rem 0;"><strong>(a)</strong> $d(M,A) = \\sqrt{10} \\approx 3.16\\text{ km}$ (vs. $\\sqrt{26}$ to $B, C$) $\\implies$ <strong>$A$</strong> is closest.</p>
+          <p style="margin:0 0 0.3rem 0;"><strong>(b)</strong> $AD$: <strong>$x = 3$</strong>; $BD$: <strong>$x = 7$</strong>; $CD$: <strong>$y = 5$</strong>.</p>
+          <p style="margin:0 0 0.3rem 0;"><strong>(c)</strong> <strong>Yes</strong>, Maya is inside $D$'s cell ($3 < x < 7$, $y < 5$), so <strong>$D$</strong> is closest at <strong>$\\sqrt{2}\\text{ km}$</strong> ($\\approx 1.41\\text{ km}$).</p>
+          <p style="margin:0;"><strong>(d)</strong> Rectangle $3 \\le x \\le 7$, $0 \\le y \\le 5 \\implies \\text{Area} = 4 \\times 5 = \\mathbf{20\\text{ km}^2}$.</p>`,
+        drawSvg: () => {
+          const sx = x => 38 + x * 35, sy = y => 352 - y * 35;
+          let g = '';
+          for (let i = 0; i <= 10; i++) {
+            g += `<line x1="${sx(i)}" y1="${sy(0)}" x2="${sx(i)}" y2="${sy(10)}" stroke="#94a3b8" stroke-width="1"/>`;
+            g += `<line x1="${sx(0)}" y1="${sy(i)}" x2="${sx(10)}" y2="${sy(i)}" stroke="#94a3b8" stroke-width="1"/>`;
+            g += `<text x="${sx(i)}" y="${sy(0)+16}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${i}</text>`;
+            if (i > 0) g += `<text x="${sx(0)-7}" y="${sy(i)+4}" text-anchor="end" font-size="11" font-weight="700" fill="#334155">${i}</text>`;
+          }
+          g += `<line x1="${sx(5)}" y1="${sy(0)}" x2="${sx(5)}" y2="${sy(11/3)}" stroke="#0f172a" stroke-width="2.5"/>`;
+          g += `<line x1="${sx(5)}" y1="${sy(11/3)}" x2="${sx(0)}" y2="${sy(7)}" stroke="#0f172a" stroke-width="2.5"/>`;
+          g += `<line x1="${sx(5)}" y1="${sy(11/3)}" x2="${sx(10)}" y2="${sy(7)}" stroke="#0f172a" stroke-width="2.5"/>`;
+          [['A(1,2)',1,2,'#0f172a'],['B(9,2)',9,2,'#0f172a'],['C(5,8)',5,8,'#0f172a'],['M(4,3)',4,3,'#2563eb'],['D(5,2)',5,2,'#dc2626']].forEach(([l,x,y,c])=>{
+            g += `<circle cx="${sx(x)}" cy="${sy(y)}" r="5" fill="${c}"/><text x="${sx(x)+6}" y="${sy(y)-6}" font-size="12" font-weight="800" fill="${c}">${l}</text>`;
+          });
+          return g;
+        }
+      }
+    };
+    function selectPart1(n) {
+      [1,2,3].forEach(i => {
+        const b = document.getElementById('p1Btn'+i);
+        b.className = (i === n) ? 'btn btn-indigo' : 'btn btn-slate';
+      });
+      const promptEl = document.getElementById('p1Prompt');
+      const ansEl = document.getElementById('p1Ans');
+      promptEl.innerHTML = p1Data[n].prompt;
+      ansEl.innerHTML = p1Data[n].ans;
+      document.getElementById('p1Svg').innerHTML = p1Data[n].drawSvg();
+      runMathRender(promptEl);
+      runMathRender(ansEl);
+    }
+    selectPart1(1);
+
+    // =========================================================================
+    // PRINTABLE 3-QUESTION WORKSHEET
+    // =========================================================================
+    function buildPrintableWorksheet() {
+      const container = document.getElementById('printableWorksheetBody');
+      if (!container) return;
+      const allQs = [
+        { num: 1, prompt: p1Data[1].prompt, svg: p1Data[1].drawSvg(), boxH: 140, pageBreak: false },
+        { num: 2, prompt: p1Data[2].prompt, svg: p1Data[2].drawSvg(), boxH: 140, pageBreak: true },
+        { num: 3, prompt: p1Data[3].prompt, svg: p1Data[3].drawSvg(), boxH: 140, pageBreak: false }
+      ];
+      container.innerHTML = allQs.map(q => `
+        <div class="ws-question-card ${q.pageBreak ? 'ws-page-break' : ''}">
+          <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; align-items: start;">
+            <div style="font-size: 12.5px; line-height: 1.48;">
+              <div style="font-weight: 800; font-size: 14px; color: #0f172a; margin-bottom: 4px;">Question ${q.num}</div>
+              ${q.prompt}
+            </div>
+            <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px; background: #ffffff;">
+              <svg viewBox="0 0 420 390" style="width: 100%; height: auto; display: block;">${q.svg}</svg>
+            </div>
+          </div>
+          <div style="margin-top: 8px; border: 1px solid #94a3b8; border-radius: 6px; height: ${q.boxH}px; padding: 6px 10px; background: #f8fafc;">
+            <span style="font-size: 10px; font-weight: 700; color: #64748b;">Working:</span>
+          </div>
+        </div>
+      `).join('');
+      runMathRender(container);
+    }
+
+    function printThreeQuestionWorksheet() {
+      buildPrintableWorksheet();
+      document.body.classList.add('print-worksheet-mode');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => document.body.classList.remove('print-worksheet-mode'), 500);
+      }, 80);
+    }
+
+    function handleSmartPrint() {
+      if (currentSlide === 6) {
+        printThreeQuestionWorksheet();
+      } else {
+        document.body.classList.remove('print-worksheet-mode');
+        window.print();
+      }
+    }
+
+    window.addEventListener('beforeprint', () => {
+      if (currentSlide === 6) {
+        buildPrintableWorksheet();
+        document.body.classList.add('print-worksheet-mode');
+      }
+    });
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('print-worksheet-mode');
+    });
+
+    // =========================================================================
+    // MINI & FULLSCREEN WHITEBOARDS
+    // =========================================================================
+    const miniStates = {
+      miniWb7Canvas: { color: '#2563eb', width: 3, erasing: false, drawing: false }
+    };
+
+    function resizeMiniCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const temp = document.createElement('canvas');
+      temp.width = canvas.width;
+      temp.height = canvas.height;
+      if (canvas.width > 0 && canvas.height > 0) temp.getContext('2d').drawImage(canvas, 0, 0);
+
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      if (temp.width > 0 && temp.height > 0) {
+        ctx.drawImage(temp, 0, 0, temp.width / dpr, temp.height / dpr);
+      }
+    }
+
+    function initMiniCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      const st = miniStates[canvasId];
+
+      canvas.addEventListener('pointerdown', e => {
+        if (canvas.width === 0) resizeMiniCanvas(canvasId);
+        st.drawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        const rect = canvas.getBoundingClientRect();
+        ctx.beginPath();
+        ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!st.drawing) return;
+        const rect = canvas.getBoundingClientRect();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (st.erasing) {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = 22;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = st.color;
+          ctx.lineWidth = st.width;
+        }
+        ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        ctx.stroke();
+      });
+      const stopDraw = () => {
+        st.drawing = false;
+        ctx.globalCompositeOperation = 'source-over';
+      };
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', stopDraw);
+    }
+    initMiniCanvas('miniWb7Canvas');
+
+    function setMiniPen(canvasId, color, width) {
+      miniStates[canvasId].color = color;
+      miniStates[canvasId].width = width;
+      miniStates[canvasId].erasing = false;
+    }
+    function setMiniEraser(canvasId) { miniStates[canvasId].erasing = true; }
+    function clearMiniWb(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const dpr = window.devicePixelRatio || 1;
+      canvas.getContext('2d').clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+    }
+    function toggleMiniWb(bodyId, toolsId, btnId, canvasId) {
+      const body = document.getElementById(bodyId);
+      const tools = document.getElementById(toolsId);
+      const btn = document.getElementById(btnId);
+      const isHidden = body.classList.toggle('hidden');
+      tools.classList.toggle('hidden', isHidden);
+      btn.textContent = isHidden ? 'Open Mini Whiteboard' : 'Collapse Board';
+      if (!isHidden) setTimeout(() => resizeMiniCanvas(canvasId), 20);
+    }
+
+    const wbModal = document.getElementById('wbModal'), wbCanvas = document.getElementById('wbCanvas'), wbCtx = wbCanvas.getContext('2d');
+    let drawing = false, penColor = '#2563eb', penWidth = 4, wbErasing = false;
+
+    function openWhiteboard() {
+      wbModal.classList.remove('hidden');
+      wbCanvas.width = window.innerWidth;
+      wbCanvas.height = window.innerHeight - 52;
+    }
+    function closeWhiteboard() { wbModal.classList.add('hidden'); }
+    function setPen(c, w) { penColor = c; penWidth = w; wbErasing = false; }
+    function setEraser() { wbErasing = true; }
+    function clearWb() { wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height); }
+
+    wbCanvas.addEventListener('pointerdown', e => {
+      drawing = true;
+      wbCanvas.setPointerCapture(e.pointerId);
+      wbCtx.beginPath();
+      wbCtx.moveTo(e.offsetX, e.offsetY);
+    });
+    wbCanvas.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      wbCtx.lineCap = 'round';
+      wbCtx.lineJoin = 'round';
+      if (wbErasing) {
+        wbCtx.strokeStyle = '#ffffff';
+        wbCtx.lineWidth = 28;
+      } else {
+        wbCtx.strokeStyle = penColor;
+        wbCtx.lineWidth = penWidth;
+      }
+      wbCtx.lineTo(e.offsetX, e.offsetY);
+      wbCtx.stroke();
+    });
+    wbCanvas.addEventListener('pointerup', () => drawing = false);
+    wbCanvas.addEventListener('pointercancel', () => drawing = false);
+
+    // =========================================================================
+    // SLIDE 8: INTERACTIVE VORONOI DIAGRAM GENERATOR (10 x 10 NUMBERED GRID)
+    // =========================================================================
+    const VORONOI_PALETTE = [
+      '#1b24cf', // Vibrant Royal Blue (starting left cell)
+      '#b57614', // Rich Golden Ochre / Amber (starting right cell)
+      '#8f1666', // Deep Magenta / Plum
+      '#1f6b24', // Rich Forest Green
+      '#56d887', // Bright Mint Emerald
+      '#0e8a9c', // Deep Ocean Teal
+      '#6d28d9', // Vivid Violet
+      '#dc2626', // Crimson Red
+      '#e67e22', // Warm Tangerine Orange
+      '#0284c7', // Bright Sky Blue
+      '#db2777', // Vibrant Rose
+      '#65a30d'  // Crisp Lime Green
+    ];
+
+    let voronoiColorOffset = 0;
+    // Starts with 2 nodes: A(3.5, 5.5) in royal blue on the left, B(6.5, 4.0) in golden ochre on the right
+    let voronoiSites = [
+      { x: 3.5, y: 5.5, colorIdx: 0 },
+      { x: 6.5, y: 4.0, colorIdx: 1 }
+    ];
+    let voronoiDragIdx = -1;
+    let voronoiHoverPt = null;
+
+    function getVoronoiColor(colorIdx) {
+      return VORONOI_PALETTE[(colorIdx + voronoiColorOffset) % VORONOI_PALETTE.length];
+    }
+
+    function siteLabel(idx) {
+      let s = '', n = idx;
+      do {
+        s = String.fromCharCode(65 + (n % 26)) + s;
+        n = Math.floor(n / 26) - 1;
+      } while (n >= 0);
+      return s;
+    }
+
+    function polygonArea(poly) {
+      if (!poly || poly.length < 3) return 0;
+      let sum = 0;
+      for (let i = 0; i < poly.length; i++) {
+        const p1 = poly[i];
+        const p2 = poly[(i + 1) % poly.length];
+        sum += p1.x * p2.y - p2.x * p1.y;
+      }
+      return Math.abs(sum) * 0.5;
+    }
+
+    // Exact Sutherland-Hodgman half-plane clipping inside [0, 10] x [0, 10]
+    function computeVoronoiCells(sitesArr) {
+      return sitesArr.map((s1, i) => {
+        let poly = [
+          { x: 0, y: 0 },
+          { x: 10, y: 0 },
+          { x: 10, y: 10 },
+          { x: 0, y: 10 }
+        ];
+        for (let j = 0; j < sitesArr.length; j++) {
+          if (i === j || poly.length === 0) continue;
+          const s2 = sitesArr[j];
+          const a = 2 * (s2.x - s1.x);
+          const b = 2 * (s2.y - s1.y);
+          const c = (s2.x * s2.x + s2.y * s2.y) - (s1.x * s1.x + s1.y * s1.y);
+          if (Math.abs(a) < 1e-11 && Math.abs(b) < 1e-11) continue;
+
+          const nextPoly = [];
+          for (let k = 0; k < poly.length; k++) {
+            const p1 = poly[k];
+            const p2 = poly[(k + 1) % poly.length];
+            const d1 = a * p1.x + b * p1.y - c;
+            const d2 = a * p2.x + b * p2.y - c;
+            const in1 = d1 <= 1e-9;
+            const in2 = d2 <= 1e-9;
+
+            if (in1 && in2) {
+              nextPoly.push(p2);
+            } else if (in1 && !in2) {
+              const t = d1 / (d1 - d2);
+              nextPoly.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
+            } else if (!in1 && in2) {
+              const t = d1 / (d1 - d2);
+              nextPoly.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
+              nextPoly.push(p2);
+            }
+          }
+          poly = nextPoly;
+        }
+        return poly;
+      });
+    }
+
+    function getExplorerMetrics(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = (canvas.width / dpr) || 490;
+      const h = (canvas.height / dpr) || 490;
+      const padLeft = 40;
+      const padBottom = 36;
+      const padTop = 16;
+      const padRight = 18;
+      const plotSize = Math.max(80, Math.min(w - padLeft - padRight, h - padTop - padBottom));
+      const originX = padLeft + ((w - padLeft - padRight) - plotSize) * 0.5;
+      const originY = padTop + ((h - padTop - padBottom) - plotSize) * 0.5;
+      return {
+        w, h, plotSize, originX, originY,
+        toPxX: x => originX + (x / 10) * plotSize,
+        toPxY: y => originY + ((10 - y) / 10) * plotSize,
+        toMathX: px => ((px - originX) / plotSize) * 10,
+        toMathY: py => 10 - ((py - originY) / plotSize) * 10
+      };
+    }
+
+    function snapCoord(val) {
+      const snapEl = document.getElementById('voronoiSnapSelect');
+      const step = snapEl ? parseFloat(snapEl.value) : 0;
+      const clamped = Math.max(0, Math.min(10, val));
+      if (step > 0) {
+        return Math.round(clamped / step) * step;
+      }
+      return Math.round(clamped * 10) / 10;
+    }
+
+    function renderVoronoiExplorer() {
+      const canvas = document.getElementById('voronoiExplorerCanvas');
+      if (!canvas) return;
+      if (canvas.width === 0 || canvas.height === 0) {
+        canvas.width = 490;
+        canvas.height = 490;
+      }
+      const ctx = canvas.getContext('2d');
+      const m = getExplorerMetrics(canvas);
+      const showGrid = document.getElementById('chkVoronoiGrid')?.checked ?? true;
+      const showLabels = document.getElementById('chkVoronoiLabels')?.checked ?? true;
+      const showBorders = document.getElementById('chkVoronoiBorders')?.checked ?? false;
+      const hoverPreview = document.getElementById('chkVoronoiHoverPreview')?.checked ?? false;
+
+      ctx.clearRect(0, 0, m.w, m.h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, m.w, m.h);
+
+      // Base background of 10x10 region
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(m.originX, m.originY, m.plotSize, m.plotSize);
+
+      // Compute & fill Voronoi cells
+      const cells = computeVoronoiCells(voronoiSites);
+      cells.forEach((poly, idx) => {
+        if (!poly || poly.length < 3) return;
+        ctx.beginPath();
+        poly.forEach((pt, k) => {
+          const px = m.toPxX(pt.x);
+          const py = m.toPxY(pt.y);
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fillStyle = getVoronoiColor(voronoiSites[idx].colorIdx);
+        ctx.fill();
+
+        if (showBorders) {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.stroke();
+        }
+      });
+
+      // Optional Live Hover Preview ("Stolen Area" polygon)
+      const stolenBanner = document.getElementById('voronoiStolenBanner');
+      if (hoverPreview && voronoiHoverPt && voronoiDragIdx === -1 && voronoiSites.length > 0) {
+        const testSites = [...voronoiSites, { x: voronoiHoverPt.x, y: voronoiHoverPt.y, colorIdx: voronoiSites.length }];
+        const testCells = computeVoronoiCells(testSites);
+        const newCell = testCells[testCells.length - 1];
+        if (newCell && newCell.length >= 3) {
+          ctx.save();
+          ctx.beginPath();
+          newCell.forEach((pt, k) => {
+            const px = m.toPxX(pt.x);
+            const py = m.toPxY(pt.y);
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(m.toPxX(voronoiHoverPt.x), m.toPxY(voronoiHoverPt.y), 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
+
+          if (stolenBanner) {
+            const stolenList = [];
+            cells.forEach((oldPoly, idx) => {
+              const oldA = polygonArea(oldPoly);
+              const newA = polygonArea(testCells[idx]);
+              const diff = oldA - newA;
+              if (diff > 0.05) {
+                stolenList.push(`${siteLabel(idx)}: −${diff.toFixed(1)}`);
+              }
+            });
+            const totalNewA = polygonArea(newCell);
+            stolenBanner.classList.remove('hidden');
+            stolenBanner.innerHTML = `Preview at (${voronoiHoverPt.x.toFixed(1)}, ${voronoiHoverPt.y.toFixed(1)}) &rarr; New Cell Area: <strong>${totalNewA.toFixed(1)} units²</strong>` +
+              (stolenList.length ? ` &nbsp;|&nbsp; Stolen: ${stolenList.join(', ')}` : '');
+          }
+        }
+      } else if (stolenBanner) {
+        stolenBanner.classList.add('hidden');
+      }
+
+      // 10 x 10 Gridlines: lighter grey subdivisions (every 0.2 units) + darker whole-unit lines
+      if (showGrid) {
+        // 1. Lighter grey lines in between (0.2-unit subdivisions)
+        for (let step = 1; step < 50; step++) {
+          if (step % 5 === 0) continue;
+          const val = step * 0.2;
+          const px = m.toPxX(val);
+          const py = m.toPxY(val);
+
+          ctx.beginPath();
+          ctx.moveTo(px, m.originY);
+          ctx.lineTo(px, m.originY + m.plotSize);
+          ctx.moveTo(m.originX, py);
+          ctx.lineTo(m.originX + m.plotSize, py);
+          ctx.lineWidth = 0.85;
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.34)';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(px, m.originY);
+          ctx.lineTo(px, m.originY + m.plotSize);
+          ctx.moveTo(m.originX, py);
+          ctx.lineTo(m.originX + m.plotSize, py);
+          ctx.lineWidth = 0.75;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+          ctx.stroke();
+        }
+
+        // 2. Darker gridlines for every whole unit (1 to 9)
+        for (let u = 1; u < 10; u++) {
+          const px = m.toPxX(u);
+          const py = m.toPxY(u);
+
+          ctx.beginPath();
+          ctx.moveTo(px + 0.8, m.originY);
+          ctx.lineTo(px + 0.8, m.originY + m.plotSize);
+          ctx.moveTo(m.originX, py + 0.8);
+          ctx.lineTo(m.originX + m.plotSize, py + 0.8);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(px, m.originY);
+          ctx.lineTo(px, m.originY + m.plotSize);
+          ctx.moveTo(m.originX, py);
+          ctx.lineTo(m.originX + m.plotSize, py);
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.stroke();
+        }
+      }
+
+      // Outer 10 x 10 Frame & Numbered Axes (0 to 10)
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#0f172a';
+      ctx.strokeRect(m.originX, m.originY, m.plotSize, m.plotSize);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 12px Inter, sans-serif';
+      for (let u = 0; u <= 10; u++) {
+        const px = m.toPxX(u);
+        const py = m.toPxY(u);
+
+        ctx.beginPath();
+        ctx.moveTo(px, m.originY + m.plotSize);
+        ctx.lineTo(px, m.originY + m.plotSize + 5);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(u), px, m.originY + m.plotSize + 8);
+
+        ctx.beginPath();
+        ctx.moveTo(m.originX - 5, py);
+        ctx.lineTo(m.originX, py);
+        ctx.stroke();
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(u), m.originX - 8, py);
+      }
+
+      // Site Points & Optional Coordinate Labels
+      voronoiSites.forEach((site, idx) => {
+        const px = m.toPxX(site.x);
+        const py = m.toPxY(site.y);
+
+        ctx.beginPath();
+        ctx.arc(px, py, 5.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#090d16';
+        ctx.fill();
+        ctx.lineWidth = 1.7;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.stroke();
+
+        if (showLabels) {
+          const text = `${siteLabel(idx)}(${Number(site.x.toFixed(1))}, ${Number(site.y.toFixed(1))})`;
+          ctx.font = '800 12px Inter, sans-serif';
+          const tw = ctx.measureText(text).width;
+          const bx = Math.min(m.originX + m.plotSize - tw - 10, Math.max(m.originX + 4, px + 8));
+          const by = Math.max(m.originY + 4, py - 22);
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(bx, by, tw + 8, 18, 5);
+          } else {
+            ctx.rect(bx, by, tw + 8, 18);
+          }
+          ctx.fill();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, bx + 4, by + 9.5);
+        }
+      });
+
+      updateVoronoiSiteList(cells);
+    }
+
+    function updateVoronoiSiteList(cells) {
+      const listEl = document.getElementById('voronoiSiteList');
+      const countEl = document.getElementById('voronoiSiteCount');
+      if (!listEl || !countEl) return;
+      countEl.textContent = `${voronoiSites.length} site${voronoiSites.length === 1 ? '' : 's'}`;
+      if (voronoiSites.length === 0) {
+        listEl.innerHTML = `<div style="grid-column:1/-1; color:#64748b; font-style:italic; padding:0.4rem 0;">Click anywhere on the 10 × 10 grid to place your first site.</div>`;
+        return;
+      }
+      listEl.innerHTML = voronoiSites.map((s, idx) => {
+        const area = polygonArea(cells[idx]).toFixed(1);
+        const col = getVoronoiColor(s.colorIdx);
+        return `
+          <div class="site-chip">
+            <div style="display:flex; align-items:center; gap:0.45rem; min-width:0;">
+              <span class="site-swatch" style="background:${col};"></span>
+              <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.25;">
+                <div style="font-weight:800; color:#0f172a;">${siteLabel(idx)}(${Number(s.x.toFixed(1))}, ${Number(s.y.toFixed(1))})</div>
+                <div class="mono-font" style="font-size:0.72rem; color:#475569;">Area: ${area} u²</div>
+              </div>
+            </div>
+            <button onclick="removeVoronoiSite(${idx})" title="Remove site" style="background:transparent; color:#64748b; font-weight:800; font-size:1rem; padding:0 0.2rem;">&times;</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resizeVoronoiExplorer() {
+      const canvas = document.getElementById('voronoiExplorerCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const size = Math.max(360, Math.round(rect.width || 490));
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(size * dpr);
+      canvas.height = Math.round(size * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderVoronoiExplorer();
+    }
+
+    (function initVoronoiExplorerEvents() {
+      const canvas = document.getElementById('voronoiExplorerCanvas');
+      if (!canvas) return;
+
+      // Observe container size changes so Slide 8 canvas is never blank on reveal
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => {
+          if (currentSlide === 7) resizeVoronoiExplorer();
+        });
+        ro.observe(canvas);
+      }
+
+      function getPointerMathCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const m = getExplorerMetrics(canvas);
+        const rawX = m.toMathX(px);
+        const rawY = m.toMathY(py);
+        const inside = rawX >= -0.3 && rawX <= 10.3 && rawY >= -0.3 && rawY <= 10.3;
+        return { px, py, rawX, rawY, inside, m };
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        if (canvas.width === 0) resizeVoronoiExplorer();
+        const { px, py, rawX, rawY, inside, m } = getPointerMathCoords(e);
+        if (!inside) return;
+
+        canvas.setPointerCapture(e.pointerId);
+        let hitIdx = -1;
+        let minDist = 16;
+        voronoiSites.forEach((s, idx) => {
+          const d = Math.hypot(m.toPxX(s.x) - px, m.toPxY(s.y) - py);
+          if (d < minDist) {
+            minDist = d;
+            hitIdx = idx;
+          }
+        });
+
+        if (hitIdx !== -1) {
+          voronoiDragIdx = hitIdx;
+        } else {
+          const sx = snapCoord(rawX);
+          const sy = snapCoord(rawY);
+          voronoiSites.push({ x: sx, y: sy, colorIdx: voronoiSites.length });
+          voronoiDragIdx = voronoiSites.length - 1;
+        }
+        renderVoronoiExplorer();
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        const { rawX, rawY, inside } = getPointerMathCoords(e);
+        const readout = document.getElementById('voronoiCursorReadout');
+        if (inside) {
+          const sx = snapCoord(rawX);
+          const sy = snapCoord(rawY);
+          voronoiHoverPt = { x: sx, y: sy };
+          if (readout) readout.textContent = `Cursor: (${sx.toFixed(1)}, ${sy.toFixed(1)})`;
+          if (voronoiDragIdx !== -1 && voronoiSites[voronoiDragIdx]) {
+            voronoiSites[voronoiDragIdx].x = sx;
+            voronoiSites[voronoiDragIdx].y = sy;
+          }
+        } else {
+          voronoiHoverPt = null;
+          if (readout) readout.textContent = `Cursor: (—, —)`;
+        }
+        renderVoronoiExplorer();
+      });
+
+      const endDrag = () => {
+        voronoiDragIdx = -1;
+        renderVoronoiExplorer();
+      };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('pointerleave', () => {
+        voronoiHoverPt = null;
+        const readout = document.getElementById('voronoiCursorReadout');
+        if (readout) readout.textContent = `Cursor: (—, —)`;
+        if (voronoiDragIdx === -1) renderVoronoiExplorer();
+      });
+    })();
+
+    function loadVoronoiPreset(name) {
+      voronoiColorOffset = 0;
+      if (name === 'two') {
+        voronoiSites = [
+          { x: 3.5, y: 5.5, colorIdx: 0 },
+          { x: 6.5, y: 4.0, colorIdx: 1 }
+        ];
+      } else if (name === 'example') {
+        voronoiSites = [
+          { x: 2.5, y: 6.0, colorIdx: 2 },
+          { x: 7.5, y: 7.5, colorIdx: 0 },
+          { x: 3.0, y: 2.0, colorIdx: 3 },
+          { x: 7.0, y: 2.5, colorIdx: 4 }
+        ];
+      } else if (name === 'q1') {
+        voronoiSites = [
+          { x: 2, y: 2, colorIdx: 3 },
+          { x: 6, y: 2, colorIdx: 4 },
+          { x: 6, y: 8, colorIdx: 0 }
+        ];
+      } else if (name === 'q3') {
+        voronoiSites = [
+          { x: 1, y: 2, colorIdx: 2 },
+          { x: 9, y: 2, colorIdx: 0 },
+          { x: 5, y: 8, colorIdx: 4 }
+        ];
+      } else if (name === 'random6') {
+        voronoiSites = Array.from({ length: 6 }, (_, i) => ({
+          x: Math.round((0.8 + Math.random() * 8.4) * 2) / 2,
+          y: Math.round((0.8 + Math.random() * 8.4) * 2) / 2,
+          colorIdx: i
+        }));
+      }
+      renderVoronoiExplorer();
+    }
+
+    function shuffleVoronoiColors() {
+      voronoiColorOffset = (voronoiColorOffset + 1 + Math.floor(Math.random() * (VORONOI_PALETTE.length - 1))) % VORONOI_PALETTE.length;
+      renderVoronoiExplorer();
+    }
+
+    function undoVoronoiSite() {
+      voronoiSites.pop();
+      renderVoronoiExplorer();
+    }
+
+    function clearVoronoiSites() {
+      voronoiSites = [];
+      renderVoronoiExplorer();
+    }
+
+    function removeVoronoiSite(idx) {
+      voronoiSites.splice(idx, 1);
+      renderVoronoiExplorer();
+    }
+
+    function addVoronoiSiteFromInput(e) {
+      e.preventDefault();
+      const xEl = document.getElementById('voronoiInputX');
+      const yEl = document.getElementById('voronoiInputY');
+      const x = Math.max(0, Math.min(10, parseFloat(xEl.value)));
+      const y = Math.max(0, Math.min(10, parseFloat(yEl.value)));
+      if (!isNaN(x) && !isNaN(y)) {
+        voronoiSites.push({ x, y, colorIdx: voronoiSites.length });
+        xEl.value = '';
+        yEl.value = '';
+        renderVoronoiExplorer();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (currentSlide === 6) resizeMiniCanvas('miniWb7Canvas');
+      if (currentSlide === 7) resizeVoronoiExplorer();
+    });
+
+    // Initial render pass on load (ensures math & Slide 8 canvas buffer are ready immediately)
+    window.addEventListener('DOMContentLoaded', () => {
+      runMathRender(document.body);
+      renderVoronoiExplorer();
+    });
+  </script>
+</body>
+</html>
