@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 11 Maths AI SL — Voronoi Diagrams: The Toxic Waste Dump Problem</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX 0.16.11 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderAllMath();"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0f172a;
+      color: #0f172a;
+      font-size: 18px;
+      overflow-x: hidden;
+    }
+    .mono-font { font-family: 'JetBrains Mono', monospace; }
+    .slide {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 5.15rem 1.5rem 2.25rem 1.5rem;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .wb-canvas-plain {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+    }
+    /* Pure plain white blank scratchpads (no dots) */
+    .mini-wb-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+    }
+    #printableWorksheet { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 11mm; }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 12.5px !important;
+      }
+      header, .no-print, #wbModal { display: none !important; }
+      body.print-worksheet-mode main { display: none !important; }
+      body.print-worksheet-mode #printableWorksheet { display: block !important; width: 100% !important; }
+      body:not(.print-worksheet-mode) main { display: block !important; max-width: 100% !important; }
+      body:not(.print-worksheet-mode) .slide {
+        display: block !important;
+        min-height: 0 !important;
+        padding: 0.4rem 0 !important;
+        break-after: page;
+      }
+      .ws-card {
+        break-inside: avoid;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px 13px;
+        margin-bottom: 11px;
+        background: #ffffff;
+      }
+      .ws-break { break-before: page; }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-900 antialiased">
+
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION BAR                                        -->
+  <!-- ========================================================= -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 shadow-lg">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 font-extrabold text-base border border-amber-500/30 shrink-0 select-none">V</span>
+      <select id="slideSelect" onchange="goToSlide(parseInt(this.value, 10))"
+        class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm sm:text-base font-semibold rounded-lg px-3 py-1.5 border border-slate-700 cursor-pointer max-w-[220px] sm:max-w-[330px] truncate">
+        <option value="0">1. Starter: Ani's Four Cafes</option>
+        <option value="1">2. Concept &amp; Video: Toxic Waste Dump</option>
+        <option value="2">3. Interactive Diagram: Testing Vertices</option>
+        <option value="3">4. Example 1: Three Schools (Ex 4J Q1)</option>
+        <option value="4">5. Example 2: Largest Empty Circle (Ex 5.9)</option>
+        <option value="5">6. IBmaths.com Practice (Q1 &amp; Q2)</option>
+        <option value="6">7. Assessment: Voronoi Diagrams Level 2 Quiz</option>
+      </select>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="printLessonWorksheet()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-3 py-1.5 rounded-lg shadow cursor-pointer whitespace-nowrap">
+        Print Worksheet
+      </button>
+      <div class="flex items-center bg-slate-800 rounded-lg p-1 border border-slate-700">
+        <button onclick="changeSlide(-1)" class="px-2.5 py-1 rounded-md text-slate-200 hover:bg-slate-700 text-sm font-semibold cursor-pointer">&lsaquo; Prev</button>
+        <span id="slideCounter" class="px-2.5 text-sm font-bold text-amber-400 mono-font">1 / 7</span>
+        <button onclick="changeSlide(1)" class="px-2.5 py-1 rounded-md text-slate-200 hover:bg-slate-700 text-sm font-semibold cursor-pointer">Next &rsaquo;</button>
+      </div>
+      <button onclick="openWhiteboard()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm px-3 py-1.5 rounded-lg shadow cursor-pointer whitespace-nowrap">
+        Whiteboard
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto">
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 1: STARTER: ANI'S FOUR CAFES (NO DATE)              -->
+    <!-- ========================================================= -->
+    <section class="slide active">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8 flex-1 flex flex-col justify-center">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+          <div>
+            <span class="text-sm font-extrabold uppercase tracking-wider text-indigo-600">Starter &bull; Voronoi Diagrams</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Ani's Four Cafes — Delivery Regions</h2>
+          </div>
+          <div class="no-print flex flex-wrap gap-2">
+            <button onclick="toggleStarterEdge()" id="starterEdgeBtn" class="bg-sky-600 hover:bg-sky-700 text-white text-sm sm:text-base font-bold px-4 py-2 rounded-xl shadow cursor-pointer">
+              Complete Diagram (b)
+            </button>
+            <button onclick="toggleStarterSolutions()" id="starterSolBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm sm:text-base font-bold px-4 py-2 rounded-xl shadow cursor-pointer">
+              Show Solutions
+            </button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <svg id="starterSvg" viewBox="0 0 540 410" class="w-full h-auto bg-white rounded-xl border border-slate-300"></svg>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <p class="text-lg sm:text-xl text-slate-800 leading-relaxed">
+              Ani owns four cafes represented by points <strong>$A(1,1)$</strong>, <strong>$B(5,5)$</strong>, <strong>$C(7,2)$</strong>, and <strong>$D(4,1)$</strong>, where $1\text{ unit} = 1\text{ km}$. The midpoint of $CD$ is $(5.5, 1.5)$.
+            </p>
+            <ol class="list-none space-y-2.5 text-lg sm:text-xl font-semibold text-slate-900">
+              <li><strong>(a)</strong> Show that the equation of the perpendicular bisector of $[CD]$ is $y = -3x + 18$. <span class="text-slate-500 font-bold">[3]</span></li>
+              <li><strong>(b)</strong> Complete the Voronoi diagram shown above. <span class="text-slate-500 font-bold">[1]</span></li>
+            </ol>
+
+            <!-- Collapsible Clear Whiteboard (auto-collapses when Show Solutions reveals answers) -->
+            <div class="no-print bg-slate-50 border-2 border-slate-300 rounded-2xl overflow-hidden shadow-sm">
+              <div class="bg-slate-800 text-white px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs sm:text-sm font-extrabold tracking-wide text-amber-300">Starter Whiteboard</span>
+                  <div id="miniWb1Tools" class="flex items-center gap-1.5">
+                    <button onclick="setMiniPen('miniWb1Canvas', '#2563eb', 3)" class="w-5 h-5 rounded-full bg-blue-500 border border-white cursor-pointer" title="Blue Pen"></button>
+                    <button onclick="setMiniPen('miniWb1Canvas', '#0f172a', 3)" class="w-5 h-5 rounded-full bg-slate-900 border border-white cursor-pointer" title="Black Pen"></button>
+                    <button onclick="setMiniPen('miniWb1Canvas', '#dc2626', 3)" class="w-5 h-5 rounded-full bg-red-500 border border-white cursor-pointer" title="Red Pen"></button>
+                    <button onclick="setMiniPen('miniWb1Canvas', '#16a34a', 3)" class="w-5 h-5 rounded-full bg-green-500 border border-white cursor-pointer" title="Green Pen"></button>
+                    <button onclick="setMiniEraser('miniWb1Canvas')" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded text-xs font-semibold cursor-pointer">Eraser</button>
+                    <button onclick="clearMiniWb('miniWb1Canvas')" class="px-2 py-0.5 bg-rose-600 hover:bg-rose-500 rounded text-xs font-semibold cursor-pointer">Clear</button>
+                  </div>
+                </div>
+                <button onclick="toggleMiniWb('miniWb1Body', 'miniWb1Tools', 'miniWb1ToggleBtn', 'miniWb1Canvas')" id="miniWb1ToggleBtn"
+                  class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-extrabold cursor-pointer">
+                  Collapse Board
+                </button>
+              </div>
+              <div id="miniWb1Body" class="p-2 bg-white">
+                <canvas id="miniWb1Canvas" class="w-full h-36 mini-wb-canvas rounded-xl border border-slate-200 block"></canvas>
+              </div>
+            </div>
+
+            <!-- Solutions Box -->
+            <div id="starterAns" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 space-y-2.5 text-base sm:text-lg text-slate-900">
+              <p><strong>(a)</strong> $m_{CD} = \dfrac{2 - 1}{7 - 4} = \dfrac{1}{3} \implies m_{\perp} = -3$ <strong>(M1)(A1)</strong></p>
+              <p>$y - 1.5 = -3(x - 5.5)$ or $1.5 = -3(5.5) + c \implies c = 18$ <strong>(M1)</strong></p>
+              <p>$\implies \mathbf{y = -3x + 18}$ <strong>(AG)</strong></p>
+              <p><strong>(b)</strong> Perpendicular bisector of $[AD]$ ($A(1,1), D(4,1)$): vertical line <strong>$x = 2.5$</strong> from $y = 0$ stopping at vertex $(2.5, 3.5)$ (must not enter cell $B$). <strong>(A1)</strong></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 2: CONCEPT, VISUAL DIAGRAM, VIDEO & EXAM STRATEGY   -->
+    <!-- ========================================================= -->
+    <section class="slide">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-7 flex-1 flex flex-col justify-center">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-sm font-extrabold uppercase tracking-wider text-indigo-600">Voronoi Diagrams &bull; Page 193 &amp; Video Walkthrough</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-0.5">
+              The <span class="text-red-600">Toxic Waste Dump</span> Problem
+            </h2>
+          </div>
+          <!-- Yellow Triangular Caution Hazard Badge -->
+          <div class="flex items-center gap-2.5 bg-amber-50 border border-amber-300 rounded-2xl px-3 py-1.5 shadow-xs select-none">
+            <svg viewBox="0 0 100 88" class="w-11 h-10 shrink-0">
+              <polygon points="50,5 95,82 5,82" fill="#facc15" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M39,46 L61,68 M61,46 L39,68" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+            </svg>
+            <div class="bg-yellow-400 text-slate-950 rounded px-2 py-0.5 leading-tight">
+              <div class="text-xs font-extrabold">Caution</div>
+              <div class="text-[9px] font-bold">Dangerous Chemicals</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <!-- Left Column (7 cols): Textbook Definition + 5-Region Visual Diagram + Video -->
+          <div class="lg:col-span-7 space-y-3.5">
+            <!-- Definition & 5-Region Visual Diagram Card -->
+            <div class="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-4 grid sm:grid-cols-12 gap-3.5 items-center shadow-sm">
+              <div class="sm:col-span-6 text-sm sm:text-base text-slate-900 leading-relaxed">
+                <p class="font-extrabold text-amber-950 text-xs uppercase tracking-wider mb-1">Page 193 Definition</p>
+                <p>
+                  This problem is to find the point on the Voronoi diagram that is <span class="font-extrabold text-blue-700">as far as possible</span> from any of the sites. It is called the <span class="font-extrabold text-red-600">toxic waste dump problem</span> because one application might be to find where waste can be deposited so that it is as far as possible from habitation (or where to open a new store/school far from competitors).
+                </p>
+              </div>
+              <!-- 5-Region Colored Textbook Visual Diagram -->
+              <div class="sm:col-span-6 bg-[#fef9c3] p-1.5 rounded-xl border border-amber-400 shadow-xs">
+                <svg viewBox="0 0 360 230" class="w-full h-auto block rounded-lg bg-white">
+                  <!-- Top-left peach cell (D) -->
+                  <polygon points="4,4 125,4 152,78 4,164" fill="#fed7aa"/>
+                  <!-- Top-middle lavender cell (E) -->
+                  <polygon points="125,4 294,4 186,106 152,78" fill="#ddd6fe"/>
+                  <!-- Right light-green cell (B) -->
+                  <polygon points="294,4 356,4 356,205 189,134 186,106" fill="#bbf7d0"/>
+                  <!-- Middle-left light-blue cell (A) -->
+                  <polygon points="4,164 152,78 186,106 189,134 90,226 4,226" fill="#bae6fd"/>
+                  <!-- Bottom pink cell (C) -->
+                  <polygon points="90,226 189,134 356,205 356,226" fill="#fbcfe8"/>
+
+                  <!-- Outer frame -->
+                  <rect x="4" y="4" width="352" height="222" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+
+                  <!-- Dark cell boundary edges -->
+                  <line x1="125" y1="4" x2="152" y2="78" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="4" y1="164" x2="152" y2="78" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="152" y1="78" x2="186" y2="106" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="294" y1="4" x2="186" y2="106" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="186" y1="106" x2="189" y2="134" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="189" y1="134" x2="90" y2="226" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="189" y1="134" x2="356" y2="205" stroke="#0f172a" stroke-width="2"/>
+
+                  <!-- Sites D, E, B, A, C -->
+                  <circle cx="98" cy="78" r="3.6" fill="#0f172a"/>
+                  <text x="98" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">D</text>
+
+                  <circle cx="190" cy="54" r="3.6" fill="#0f172a"/>
+                  <text x="202" y="59" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">E</text>
+
+                  <circle cx="252" cy="108" r="3.6" fill="#0f172a"/>
+                  <text x="240" y="113" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">B</text>
+
+                  <circle cx="121" cy="121" r="3.6" fill="#0f172a"/>
+                  <text x="133" y="126" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">A</text>
+
+                  <circle cx="200" cy="187" r="3.6" fill="#0f172a"/>
+                  <text x="188" y="192" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">C</text>
+
+                  <!-- Vertex labels V1, V2, V3 -->
+                  <text x="155" y="72" font-size="13" font-weight="700" fill="#334155">V&#x2081;</text>
+                  <text x="184" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">V&#x2082;</text>
+                  <text x="193" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">V&#x2083;</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- HTML5 Video Player -->
+            <div class="space-y-2">
+              <video id="lessonVideo" controls preload="metadata" playsinline class="w-full rounded-2xl shadow-lg bg-slate-950 aspect-video max-h-[290px]">
+                <source src="02a - Toxic waste dump problem-Mitch Campbell.mp4" type="video/mp4">
+                Your browser does not support HTML5 video.
+              </video>
+              <div class="no-print flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
+                <span>File: <code class="font-bold text-slate-800">02a - Toxic waste dump problem-Mitch Campbell.mp4</code></span>
+                <label class="cursor-pointer text-indigo-600 hover:underline font-bold">
+                  Load local .mp4 file
+                  <input type="file" accept="video/mp4" class="hidden" onchange="loadLocalVideo(event)">
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (5 cols): Exam Strategy Checklist -->
+          <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4 text-lg">
+            <h3 class="font-extrabold text-slate-900 text-xl sm:text-2xl">Exam Strategy Checklist</h3>
+            <ol class="list-decimal list-inside space-y-3.5 text-slate-800 leading-relaxed">
+              <li><strong>Identify Candidate Vertices:</strong> Locate all Voronoi vertices inside the region (plus boundary intersections if bounded).</li>
+              <li><strong>Find Vertex Coordinates:</strong> Intersect two perpendicular bisectors meeting at that vertex.</li>
+              <li><strong>Compute Distances:</strong> Calculate $d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$ from each candidate vertex to one of its equidistant sites.</li>
+              <li><strong>Compare &amp; Conclude:</strong> The vertex with the greatest distance gives the centre and radius of the <strong>Largest Empty Circle (LEC)</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 3: INTERACTIVE DIAGRAM: TESTING CANDIDATE VERTICES    -->
+    <!-- ========================================================= -->
+    <section class="slide">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8 flex-1 flex flex-col justify-center">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div>
+            <span class="text-sm font-extrabold uppercase tracking-wider text-amber-600">Interactive Diagram &bull; Page 193</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Testing Candidate Vertices &amp; The Largest Empty Circle</h2>
+          </div>
+          <div class="no-print flex flex-wrap gap-2">
+            <button onclick="setConceptVertex(1)" id="vBtn1" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer">Test V&#x2081;</button>
+            <button onclick="setConceptVertex(2)" id="vBtn2" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer">Test V&#x2082;</button>
+            <button onclick="setConceptVertex(3)" id="vBtn3" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer">Test V&#x2083;</button>
+            <button onclick="setConceptVertex(0)" id="vBtnClear" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-sm font-bold cursor-pointer">Clear</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <svg id="conceptSvg" viewBox="0 0 460 330" class="w-full h-auto bg-white rounded-xl border border-slate-300"></svg>
+          </div>
+          <div class="lg:col-span-6 space-y-4 text-lg sm:text-xl text-slate-800 leading-relaxed">
+            <div id="conceptStatusBox" class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5">
+              <p class="font-extrabold text-amber-950 mb-1">Select a Candidate Vertex to Test</p>
+              <p class="text-base sm:text-lg">Click <strong>Test V&#x2081;</strong>, <strong>Test V&#x2082;</strong>, or <strong>Test V&#x2083;</strong> above (or click directly on $V_1$, $V_2$, or $V_3$ on the diagram) to inspect its empty circle and compare radii.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2.5">
+              <p class="font-extrabold text-slate-900">Why Must the Optimal Point Be a Voronoi Vertex?</p>
+              <ul class="list-disc list-inside space-y-2 text-base sm:text-lg">
+                <li>Each <strong>Voronoi vertex</strong> ($V_1, V_2, V_3$) is equidistant from 3 (or more) nearest sites.</li>
+                <li>It is the centre of an <strong>empty circle</strong> passing through those sites with no sites strictly inside.</li>
+                <li>Compare the radius $r$ at each vertex: the vertex with the <strong>largest radius</strong> ($V_2$) is the centre of the <strong>Largest Empty Circle (LEC)</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 4: WORKED EXAMPLE 1 (EX 4J Q1 — THREE SCHOOLS)      -->
+    <!-- ========================================================= -->
+    <section class="slide">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8 flex-1 flex flex-col justify-center">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div>
+            <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-700">Worked Example 1 &bull; Completed on Student Worksheet (Ex 4J Q1, p. 195)</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">Three Schools: $A(1,3)$, $B(6,4)$, and $C(6,1)$</h2>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button onclick="stepEx1(-1)" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-sm font-bold cursor-pointer">Step &minus;</button>
+            <span id="ex1StepLabel" class="text-sm font-extrabold text-indigo-700 px-2 mono-font">Step 1 / 4</span>
+            <button onclick="stepEx1(1)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer">Step +</button>
+            <button onclick="toggleEl('ex1Sol')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer">Toggle Full IB Solution</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <svg id="ex1Svg" viewBox="0 0 420 380" class="w-full h-auto bg-white rounded-xl border border-slate-300"></svg>
+          </div>
+          <div class="lg:col-span-7 space-y-3.5">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-base sm:text-lg text-slate-900 space-y-1.5">
+              <p>Three schools are at $A(1,3)$, $B(6,4)$, and $C(6,1)$ (in km). A new school is built at a point farthest from all three existing schools.</p>
+              <p><strong>(a)</strong> Explain why this point is at the intersection of the perpendicular bisectors of $[AB]$, $[BC]$, and $[AC]$.</p>
+              <p><strong>(b)</strong> Find the equations of the perpendicular bisectors of $[AB]$ and $[BC]$.</p>
+              <p><strong>(c)</strong> Hence find the coordinates where the new school should be built.</p>
+              <p><strong>(d)</strong> Determine how far the new school will be from each of the other schools.</p>
+            </div>
+            <div id="ex1StepBox" class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 text-base sm:text-lg text-slate-900"></div>
+            <div id="ex1Sol" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-base sm:text-lg text-slate-900 space-y-1.5">
+              <p><strong>(a)</strong> The intersection is a Voronoi vertex equidistant from $A$, $B$, and $C$ (centre of the circle through $A, B, C$).</p>
+              <p><strong>(b)</strong> $[AB]$: Midpoint $(3.5, 3.5)$, $m_{AB} = \frac{1}{5} \implies m_{\perp} = -5 \implies y - 3.5 = -5(x - 3.5) \implies \mathbf{y = -5x + 21}$.<br>
+              $[BC]$: Midpoint $(6, 2.5)$, vertical segment $\implies \mathbf{y = 2.5}$.</p>
+              <p><strong>(c)</strong> $2.5 = -5x + 21 \implies 5x = 18.5 \implies \mathbf{(3.7, 2.5)}$.</p>
+              <p><strong>(d)</strong> Using site <strong>$C(6,1)$</strong> (any of $A$, $B$, or $C$ gives the same distance): $d = \sqrt{(6 - 3.7)^2 + (1 - 2.5)^2} = \sqrt{5.29 + 2.25} = \sqrt{7.54} \approx \mathbf{2.75\text{ km}}$.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 5: GUIDED WORKED EXAMPLE 2 (EXAMPLE 5.9)            -->
+    <!-- ========================================================= -->
+    <section class="slide">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-7 flex-1 flex flex-col justify-center">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div>
+            <span class="text-sm font-extrabold uppercase tracking-wider text-amber-700">Guided Example 2 &bull; Work Together on Scratchpad (Example 5.9)</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">Largest Empty Circle: $A(2,0)$, $B(6,6)$, $C(6,0)$, $D(15,3)$</h2>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button onclick="toggleEx2Circles()" id="ex2CircleBtn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold cursor-pointer">
+              Show Empty Circles
+            </button>
+            <button onclick="toggleEl('ex2Sol')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer">
+              Toggle IB Solution
+            </button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-6 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <svg id="ex2Svg" viewBox="0 0 560 340" class="w-full h-auto bg-white rounded-xl border border-slate-300"></svg>
+          </div>
+
+          <div class="lg:col-span-6 space-y-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-base sm:text-lg text-slate-900">
+              <p class="font-bold">Question:</p>
+              <p>Find the coordinates of the centre and the radius of the <strong>Largest Empty Circle (LEC)</strong> in the Voronoi diagram above with sites $A(2,0)$, $B(6,6)$, $C(6,0)$, and $D(15,3)$.</p>
+            </div>
+
+            <!-- Completely Blank Pure White Collapsible Class Scratchpad -->
+            <div class="no-print bg-amber-50/70 border-2 border-amber-300 rounded-2xl overflow-hidden shadow-sm">
+              <div class="bg-slate-800 text-white px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs sm:text-sm font-extrabold tracking-wide text-amber-300">Class Scratchpad</span>
+                  <div id="miniWb5Tools" class="flex items-center gap-1.5">
+                    <button onclick="setMiniPen('miniWb5Canvas', '#2563eb', 3)" class="w-5 h-5 rounded-full bg-blue-500 border border-white cursor-pointer" title="Blue"></button>
+                    <button onclick="setMiniPen('miniWb5Canvas', '#0f172a', 3)" class="w-5 h-5 rounded-full bg-slate-900 border border-white cursor-pointer" title="Black"></button>
+                    <button onclick="setMiniPen('miniWb5Canvas', '#16a34a', 3)" class="w-5 h-5 rounded-full bg-green-500 border border-white cursor-pointer" title="Green"></button>
+                    <button onclick="setMiniPen('miniWb5Canvas', '#dc2626', 3)" class="w-5 h-5 rounded-full bg-red-500 border border-white cursor-pointer" title="Red"></button>
+                    <button onclick="setMiniEraser('miniWb5Canvas')" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded text-xs font-semibold cursor-pointer">Eraser</button>
+                    <button onclick="clearMiniWb('miniWb5Canvas')" class="px-2 py-0.5 bg-rose-600 hover:bg-rose-500 rounded text-xs font-semibold cursor-pointer">Clear</button>
+                  </div>
+                </div>
+                <button onclick="toggleMiniWb('miniWb5Body', 'miniWb5Tools', 'miniWb5ToggleBtn', 'miniWb5Canvas')" id="miniWb5ToggleBtn"
+                  class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-extrabold cursor-pointer">
+                  Collapse Board
+                </button>
+              </div>
+              <div id="miniWb5Body" class="p-2 bg-white">
+                <canvas id="miniWb5Canvas" class="w-full h-48 mini-wb-canvas rounded-xl border border-slate-200 block"></canvas>
+              </div>
+            </div>
+
+            <div id="ex2Sol" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-base sm:text-lg text-slate-900 space-y-2">
+              <p><strong>Candidate Vertices:</strong> $(4, 3)$ and $(10, 3)$.</p>
+              <p>&bull; At <strong>$(4, 3)$</strong> (equidistant from $A, B, C$): $r_1 = \sqrt{(4 - 2)^2 + (3 - 0)^2} = \sqrt{4 + 9} = \mathbf{\sqrt{13}} \approx 3.61$.</p>
+              <p>&bull; At <strong>$(10, 3)$</strong> (equidistant from $B, C, D$): $r_2 = \sqrt{(10 - 6)^2 + (3 - 0)^2} = \sqrt{16 + 9} = \sqrt{25} = \mathbf{5}$.</p>
+              <p>Since $5 > \sqrt{13}$, the LEC has <strong>centre $(10, 3)$</strong> and <strong>radius $5$</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 6: IBMATHS.COM PRACTICE (Q1 & Q2)                   -->
+    <!-- ========================================================= -->
+    <section class="slide">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-7 flex-1 flex flex-col justify-center">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div>
+            <span class="text-sm font-extrabold uppercase tracking-wider text-indigo-600">IBmaths.com Practice &bull; Questions 1 &amp; 2</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">Exam-Style Voronoi Applications</h2>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button onclick="selectIbQ(1)" id="ibBtn1" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold cursor-pointer">Question 1 (Car Parks)</button>
+            <button onclick="selectIbQ(2)" id="ibBtn2" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-bold cursor-pointer">Question 2 (Missing Site)</button>
+            <button onclick="toggleIbOverlay()" id="ibOverlayBtn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold cursor-pointer">Show Diagram Answer</button>
+            <button onclick="toggleIbSolution()" id="ibSolBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer">Toggle IB Solution</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+            <svg id="ibSvg" viewBox="0 0 520 400" class="w-full h-auto bg-white rounded-xl border border-slate-300"></svg>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3">
+            <div id="ibPrompt" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-base sm:text-lg text-slate-900 leading-relaxed"></div>
+
+            <!-- Completely Blank Pure White Collapsible Working Scratchpad -->
+            <div class="no-print bg-amber-50/70 border-2 border-amber-300 rounded-2xl overflow-hidden shadow-sm">
+              <div class="bg-slate-800 text-white px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs sm:text-sm font-extrabold tracking-wide text-amber-300">Working Scratchpad</span>
+                  <div id="miniWb6Tools" class="flex items-center gap-1.5">
+                    <button onclick="setMiniPen('miniWb6Canvas', '#2563eb', 3)" class="w-5 h-5 rounded-full bg-blue-500 border border-white cursor-pointer" title="Blue"></button>
+                    <button onclick="setMiniPen('miniWb6Canvas', '#0f172a', 3)" class="w-5 h-5 rounded-full bg-slate-900 border border-white cursor-pointer" title="Black"></button>
+                    <button onclick="setMiniPen('miniWb6Canvas', '#16a34a', 3)" class="w-5 h-5 rounded-full bg-green-500 border border-white cursor-pointer" title="Green"></button>
+                    <button onclick="setMiniPen('miniWb6Canvas', '#dc2626', 3)" class="w-5 h-5 rounded-full bg-red-500 border border-white cursor-pointer" title="Red"></button>
+                    <button onclick="setMiniEraser('miniWb6Canvas')" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded text-xs font-semibold cursor-pointer">Eraser</button>
+                    <button onclick="clearMiniWb('miniWb6Canvas')" class="px-2 py-0.5 bg-rose-600 hover:bg-rose-500 rounded text-xs font-semibold cursor-pointer">Clear</button>
+                  </div>
+                </div>
+                <button onclick="toggleMiniWb('miniWb6Body', 'miniWb6Tools', 'miniWb6ToggleBtn', 'miniWb6Canvas')" id="miniWb6ToggleBtn"
+                  class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-extrabold cursor-pointer">
+                  Collapse Board
+                </button>
+              </div>
+              <div id="miniWb6Body" class="p-2 bg-white">
+                <canvas id="miniWb6Canvas" class="w-full h-44 mini-wb-canvas rounded-xl border border-slate-200 block"></canvas>
+              </div>
+            </div>
+
+            <div id="ibSol" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-base sm:text-lg text-slate-900 leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 7: EMBEDDED VORONOI DIAGRAMS LEVEL 2 QUIZ           -->
+    <!-- ========================================================= -->
+    <section class="slide">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-7 flex-1 flex flex-col justify-center">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div>
+            <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-700">Interactive Assessment &bull; 10 Points &bull; Auto-Graded</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">Voronoi Diagrams — Level 2 Quiz</h2>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSc3eWh6XHmb9no-B1u_QAMb8Ef_TKLDQROlyr5XrjiA4mTh9Q/viewform?usp=header" target="_blank" rel="noopener noreferrer"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow cursor-pointer inline-flex items-center gap-1.5">
+              Open Quiz in New Tab &#8599;
+            </a>
+            <a href="https://docs.google.com/forms/d/1RPkKDJpLqCzdXGM_CiZkhX9GJEszWLj-ojPLDgDNpk/edit#responses" target="_blank" rel="noopener noreferrer"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs sm:text-sm font-bold shadow cursor-pointer inline-flex items-center gap-1.5">
+              Teacher: View Responses &#8599;
+            </a>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <!-- Left (8 cols): Form Header Banner + Embedded Google Form -->
+          <div class="lg:col-span-8 rounded-2xl overflow-hidden border-2 border-slate-300 shadow-sm bg-white">
+            <div class="bg-emerald-800 text-white px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+              <span>Google Forms &bull; Voronoi Diagrams - Level 2 (Holiday Edition)</span>
+              <div class="flex items-center gap-3">
+                <span class="text-emerald-200 font-semibold hidden sm:inline">Scroll inside &amp; click Submit</span>
+                <label class="no-print cursor-pointer text-amber-300 hover:underline font-bold text-xs">
+                  Load banner image
+                  <input type="file" accept="image/*" class="hidden" onchange="loadQuizBanner(event)">
+                </label>
+              </div>
+            </div>
+
+            <!-- Google Form Header Banner (auto-uses voronoi-quiz-banner.png if saved alongside HTML, otherwise renders crisp SVG recreation) -->
+            <div class="w-full bg-[#081b3a] border-b border-slate-200 overflow-hidden">
+              <img id="quizBannerImg" src="voronoi-quiz-banner.png" alt="Voronoi Diagrams - Level 2 Quiz • Holiday Edition"
+                class="w-full h-auto max-h-[210px] object-cover block"
+                onerror="this.style.display='none'; document.getElementById('quizBannerSvg').style.display='block';" />
+
+              <svg id="quizBannerSvg" style="display:none;" viewBox="0 0 800 200" class="w-full h-auto block" role="img" aria-label="Voronoi Diagrams - Level 2 Quiz • Holiday Edition">
+                <defs>
+                  <linearGradient id="vSkyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#06142e"/>
+                    <stop offset="50%" stop-color="#0d2957"/>
+                    <stop offset="100%" stop-color="#143a73"/>
+                  </linearGradient>
+                  <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                    <stop offset="45%" stop-color="#facc15" stop-opacity="0.38"/>
+                    <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="goldTextGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#fef9c3"/>
+                    <stop offset="55%" stop-color="#fde047"/>
+                    <stop offset="100%" stop-color="#eab308"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Midnight Winter Sky -->
+                <rect width="800" height="200" fill="url(#vSkyGrad)"/>
+
+                <!-- Voronoi Tessellation Overlay Across Sky -->
+                <g stroke="#60a5fa" stroke-opacity="0.28" stroke-width="1.2" fill="none">
+                  <polygon points="0,0 92,0 64,54 0,48"/>
+                  <polygon points="92,0 185,0 156,46 64,54"/>
+                  <polygon points="185,0 288,0 245,52 156,46"/>
+                  <polygon points="288,0 392,0 355,48 245,52"/>
+                  <polygon points="392,0 495,0 462,56 355,48"/>
+                  <polygon points="495,0 605,0 572,50 462,56"/>
+                  <polygon points="605,0 710,0 684,54 572,50"/>
+                  <polygon points="710,0 800,0 800,52 684,54"/>
+
+                  <polygon points="0,48 64,54 44,118 0,114"/>
+                  <polygon points="64,54 156,46 138,112 44,118"/>
+                  <polygon points="156,46 245,52 225,115 138,112"/>
+                  <polygon points="245,52 355,48 332,114 225,115"/>
+                  <polygon points="355,48 462,56 442,118 332,114"/>
+                  <polygon points="462,56 572,50 552,115 442,118"/>
+                  <polygon points="572,50 684,54 666,118 552,115"/>
+                  <polygon points="684,54 800,52 800,122 666,118"/>
+
+                  <polygon points="0,114 44,118 35,168 0,168"/>
+                  <polygon points="44,118 138,112 125,166 35,168"/>
+                  <polygon points="138,112 225,115 215,166 125,166"/>
+                  <polygon points="225,115 332,114 318,166 215,166"/>
+                  <polygon points="332,114 442,118 428,166 318,166"/>
+                  <polygon points="442,118 552,115 542,174 428,166"/>
+                  <polygon points="552,115 666,118 656,178 542,174"/>
+                  <polygon points="666,118 800,122 800,182 656,178"/>
+                </g>
+
+                <!-- Voronoi Vertex Nodes & Subtle Sites -->
+                <g fill="#93c5fd" fill-opacity="0.45">
+                  <circle cx="64" cy="54" r="2.3"/><circle cx="156" cy="46" r="2.3"/><circle cx="245" cy="52" r="2.3"/>
+                  <circle cx="355" cy="48" r="2.3"/><circle cx="462" cy="56" r="2.3"/><circle cx="572" cy="50" r="2.3"/>
+                  <circle cx="684" cy="54" r="2.3"/><circle cx="44" cy="118" r="2.3"/><circle cx="138" cy="112" r="2.3"/>
+                  <circle cx="332" cy="114" r="2.3"/><circle cx="442" cy="118" r="2.3"/><circle cx="552" cy="115" r="2.3"/>
+                  <circle cx="666" cy="118" r="2.3"/>
+                </g>
+
+                <!-- Snowflakes & Twinkling Stars -->
+                <g fill="#ffffff" fill-opacity="0.75">
+                  <circle cx="32" cy="24" r="1.6"/><circle cx="118" cy="22" r="1.4"/><circle cx="195" cy="28" r="1.8"/>
+                  <circle cx="295" cy="20" r="1.5"/><circle cx="430" cy="24" r="1.7"/><circle cx="515" cy="28" r="1.5"/>
+                  <circle cx="745" cy="24" r="1.8"/><circle cx="772" cy="88" r="1.5"/><circle cx="24" cy="84" r="1.5"/>
+                  <circle cx="310" cy="82" r="1.8"/><circle cx="418" cy="78" r="1.6"/><circle cx="765" cy="155" r="1.5"/>
+                </g>
+
+                <!-- Santa's Sleigh & Reindeer Silhouette in Upper Sky -->
+                <g fill="#cbd5e1" fill-opacity="0.82" transform="translate(275, 16) scale(0.85)">
+                  <!-- Sleigh -->
+                  <path d="M0,22 Q8,26 24,24 L32,14 L26,14 L22,20 L10,20 L6,12 L2,12 Z"/>
+                  <path d="M-2,27 L28,27 Q33,27 35,23" stroke="#cbd5e1" stroke-width="1.8" fill="none"/>
+                  <!-- Reins -->
+                  <line x1="31" y1="17" x2="76" y2="14" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="2,1"/>
+                  <!-- Reindeer 1 -->
+                  <ellipse cx="52" cy="16" rx="6" ry="3"/>
+                  <circle cx="58" cy="12" r="2.3"/>
+                  <path d="M58,10 L57,5 M59,10 L61,6 M48,18 L46,23 M55,18 L57,23" stroke="#cbd5e1" stroke-width="1.3"/>
+                  <!-- Reindeer 2 -->
+                  <ellipse cx="74" cy="14" rx="6" ry="3"/>
+                  <circle cx="80" cy="10" r="2.3"/>
+                  <path d="M80,8 L79,3 M81,8 L83,4 M70,16 L68,21 M77,16 L79,21" stroke="#cbd5e1" stroke-width="1.3"/>
+                </g>
+
+                <!-- Rolling Snow Hills -->
+                <path d="M0,162 Q130,148 265,160 T500,168 L500,200 L0,200 Z" fill="#cbd5e1"/>
+                <path d="M0,168 Q160,156 310,168 T520,174 L520,200 L0,200 Z" fill="#f1f5f9"/>
+                <path d="M0,176 Q190,168 380,178 T540,184 L540,200 L0,200 Z" fill="#ffffff"/>
+
+                <!-- Left Pine Trees -->
+                <g transform="translate(56, 86)">
+                  <rect x="15" y="64" width="6" height="14" fill="#5c3a21"/>
+                  <polygon points="18,4 2,32 34,32" fill="#14532d"/>
+                  <polygon points="18,18 0,48 36,48" fill="#166534"/>
+                  <polygon points="18,34 -3,66 39,66" fill="#15803d"/>
+                  <polygon points="18,4 11,16 25,16" fill="#f8fafc"/>
+                </g>
+                <g transform="translate(118, 102) scale(0.78)">
+                  <rect x="15" y="64" width="6" height="14" fill="#5c3a21"/>
+                  <polygon points="18,4 2,32 34,32" fill="#14532d"/>
+                  <polygon points="18,18 0,48 36,48" fill="#166534"/>
+                  <polygon points="18,34 -3,66 39,66" fill="#15803d"/>
+                  <polygon points="18,4 11,16 25,16" fill="#f8fafc"/>
+                </g>
+
+                <!-- Central Glowing Star & Decorated Christmas Tree -->
+                <circle cx="222" cy="36" r="34" fill="url(#starGlow)"/>
+                <g transform="translate(222, 42)">
+                  <!-- Trunk -->
+                  <rect x="-7" y="108" width="14" height="18" fill="#78350f"/>
+                  <!-- Tree Boughs -->
+                  <polygon points="0,4 -22,38 22,38" fill="#15803d"/>
+                  <polygon points="0,24 -30,64 30,64" fill="#16a34a"/>
+                  <polygon points="0,46 -38,88 38,88" fill="#15803d"/>
+                  <polygon points="0,68 -46,110 46,110" fill="#16a34a"/>
+                  <!-- Golden Garlands -->
+                  <path d="M-15,32 Q0,40 15,32 M-24,56 Q0,66 24,56 M-32,80 Q0,92 32,80 M-39,102 Q0,114 39,102"
+                    stroke="#fde047" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <!-- Ornaments -->
+                  <circle cx="-8" cy="26" r="3" fill="#ef4444"/><circle cx="9" cy="30" r="3" fill="#3b82f6"/>
+                  <circle cx="-14" cy="50" r="3.3" fill="#facc15"/><circle cx="12" cy="52" r="3.3" fill="#ef4444"/>
+                  <circle cx="-20" cy="76" r="3.5" fill="#3b82f6"/><circle cx="4" cy="74" r="3.5" fill="#ef4444"/>
+                  <circle cx="22" cy="78" r="3.5" fill="#facc15"/><circle cx="-26" cy="98" r="3.8" fill="#ef4444"/>
+                  <circle cx="-4" cy="100" r="3.8" fill="#facc15"/><circle cx="24" cy="99" r="3.8" fill="#3b82f6"/>
+                  <!-- Top Star -->
+                  <polygon points="0,-14 3.5,-5 13,-5 5.5,1 8.5,10 0,4.5 -8.5,10 -5.5,1 -13,-5 -3.5,-5" fill="#fef08a" stroke="#eab308" stroke-width="0.8"/>
+                  <!-- Gift Boxes under Tree -->
+                  <rect x="-36" y="116" width="16" height="12" rx="1.5" fill="#dc2626"/>
+                  <rect x="-30" y="116" width="4" height="12" fill="#facc15"/>
+                  <rect x="-16" y="118" width="14" height="10" rx="1.5" fill="#2563eb"/>
+                  <rect x="-11" y="118" width="4" height="10" fill="#f8fafc"/>
+                  <rect x="10" y="116" width="17" height="12" rx="1.5" fill="#eab308"/>
+                  <rect x="16" y="116" width="4" height="12" fill="#dc2626"/>
+                  <rect x="30" y="119" width="13" height="9" rx="1.5" fill="#16a34a"/>
+                </g>
+
+                <!-- Woodland Reindeer on Right Snowbank -->
+                <g transform="translate(362, 114)">
+                  <!-- Legs -->
+                  <line x1="12" y1="32" x2="10" y2="52" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="18" y1="32" x2="19" y2="52" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="32" y1="32" x2="31" y2="52" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="38" y1="32" x2="41" y2="52" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+                  <!-- Body & Neck -->
+                  <ellipse cx="25" cy="26" rx="16" ry="9" fill="#92400e"/>
+                  <path d="M12,24 L7,10 L14,10 L18,22 Z" fill="#92400e"/>
+                  <!-- Head & Antlers -->
+                  <ellipse cx="7" cy="9" rx="6" ry="4" fill="#b45309"/>
+                  <circle cx="5" cy="8" r="1.2" fill="#0f172a"/>
+                  <path d="M9,5 L8,-5 M8,-1 L4,-4 M8,-2 L12,-5 M12,6 L14,-4 M13,-1 L17,-3" stroke="#fde68a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- Right Side Title Typography -->
+                <g text-anchor="middle">
+                  <!-- Top Accent Star -->
+                  <polygon points="622,22 624.5,29 632,29 626,33.5 628,40.5 622,36 616,40.5 618,33.5 612,29 619.5,29" fill="#fde047"/>
+                  <text x="622" y="78" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" letter-spacing="3" fill="url(#goldTextGrad)">VORONOI</text>
+                  <text x="622" y="116" font-family="Georgia, 'Times New Roman', serif" font-size="36" font-weight="700" letter-spacing="2.5" fill="url(#goldTextGrad)">DIAGRAMS</text>
+                  <text x="622" y="141" font-family="Inter, sans-serif" font-size="12" font-weight="800" letter-spacing="1.8" fill="#fcd34d">LEVEL 2 QUIZ &bull; HOLIDAY EDITION</text>
+                  <text x="622" y="160" font-family="Inter, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.5" fill="#bae6fd">Voronoi Partitioning &amp; Cellular Geometry</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Embedded Google Form -->
+            <iframe
+              src="https://docs.google.com/forms/d/e/1FAIpQLSc3eWh6XHmb9no-B1u_QAMb8Ef_TKLDQROlyr5XrjiA4mTh9Q/viewform?embedded=true"
+              class="w-full h-[540px] sm:h-[580px] border-0 block bg-white"
+              title="Voronoi Diagrams - Level 2 Quiz"
+              loading="lazy">
+              Loading quiz…
+            </iframe>
+          </div>
+
+          <!-- Right (4 cols): Student Checklist, IB Formula Toolkit & Scratchpad -->
+          <div class="lg:col-span-4 space-y-3.5">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm sm:text-base text-slate-800">
+              <h3 class="font-extrabold text-slate-900 text-base sm:text-lg">Student Quiz Checklist</h3>
+              <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+                <li>Enter your <strong>Full Name</strong> and select your <strong>Teacher</strong>.</li>
+                <li>Answer all questions (<strong>10 points total</strong>).</li>
+                <li>Click <strong>Submit</strong> at the bottom of the form, then click <strong>View Score</strong> to check your answers.</li>
+              </ol>
+              <p class="text-xs text-slate-500 pt-1">
+                If your browser prompts you to sign in inside the frame, click <strong>Open Quiz in New Tab</strong> at the top right.
+              </p>
+            </div>
+
+            <div class="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-4 space-y-2 text-sm text-slate-900">
+              <h3 class="font-extrabold text-amber-950 text-base">IB Formula Booklet Toolkit</h3>
+              <div class="bg-white rounded-xl p-2.5 border border-amber-200 space-y-1.5">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block">Midpoint</span>
+                  <span class="text-sm">$M = \left(\dfrac{x_1 + x_2}{2},\; \dfrac{y_1 + y_2}{2}\right)$</span>
+                </div>
+                <div class="border-t border-slate-100 pt-1.5">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block">Gradient &amp; Perpendicular</span>
+                  <span class="text-sm">$m = \dfrac{y_2 - y_1}{x_2 - x_1}, \quad m_1 m_2 = -1$</span>
+                </div>
+                <div class="border-t border-slate-100 pt-1.5">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block">Euclidean Distance</span>
+                  <span class="text-sm">$d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Collapsible Quiz Scratchpad -->
+            <div class="no-print bg-slate-50 border-2 border-slate-300 rounded-2xl overflow-hidden shadow-sm">
+              <div class="bg-slate-800 text-white px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs sm:text-sm font-extrabold tracking-wide text-amber-300">Quiz Scratchpad</span>
+                  <div id="miniWb7Tools" class="flex items-center gap-1.5">
+                    <button onclick="setMiniPen('miniWb7Canvas', '#2563eb', 3)" class="w-5 h-5 rounded-full bg-blue-500 border border-white cursor-pointer" title="Blue"></button>
+                    <button onclick="setMiniPen('miniWb7Canvas', '#0f172a', 3)" class="w-5 h-5 rounded-full bg-slate-900 border border-white cursor-pointer" title="Black"></button>
+                    <button onclick="setMiniPen('miniWb7Canvas', '#16a34a', 3)" class="w-5 h-5 rounded-full bg-green-500 border border-white cursor-pointer" title="Green"></button>
+                    <button onclick="setMiniPen('miniWb7Canvas', '#dc2626', 3)" class="w-5 h-5 rounded-full bg-red-500 border border-white cursor-pointer" title="Red"></button>
+                    <button onclick="setMiniEraser('miniWb7Canvas')" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded text-xs font-semibold cursor-pointer">Eraser</button>
+                    <button onclick="clearMiniWb('miniWb7Canvas')" class="px-2 py-0.5 bg-rose-600 hover:bg-rose-500 rounded text-xs font-semibold cursor-pointer">Clear</button>
+                  </div>
+                </div>
+                <button onclick="toggleMiniWb('miniWb7Body', 'miniWb7Tools', 'miniWb7ToggleBtn', 'miniWb7Canvas')" id="miniWb7ToggleBtn"
+                  class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-extrabold cursor-pointer">
+                  Collapse Board
+                </button>
+              </div>
+              <div id="miniWb7Body" class="p-2 bg-white">
+                <canvas id="miniWb7Canvas" class="w-full h-44 mini-wb-canvas rounded-xl border border-slate-200 block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- PRINTABLE A4 WORKSHEET (4 PAGES)                          -->
+  <!-- ========================================================= -->
+  <div id="printableWorksheet">
+    <div style="border-bottom: 2.5px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end;">
+      <div>
+        <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: #0284c7; text-transform: uppercase;">Grade 11 IB Mathematics: Applications &amp; Interpretation SL</div>
+        <div style="font-size: 19px; font-weight: 800; color: #0f172a;">Voronoi Diagrams — Starter, Examples &amp; Practice</div>
+      </div>
+      <div style="font-size: 11px; font-weight: 700; text-align: right; line-height: 1.5;">
+        Name: ___________________________<br>
+        Date: ___________________________
+      </div>
+    </div>
+
+    <!-- PAGE 1 — SECTION 1: STARTER -->
+    <div class="ws-card">
+      <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; align-items: start;">
+        <div style="font-size: 12px; line-height: 1.45;">
+          <div style="font-weight: 800; font-size: 13.5px; color: #0f172a; margin-bottom: 3px;">Starter: Ani's Four Cafes</div>
+          <p style="margin: 0 0 5px 0;">Ani owns four cafes at <strong>$A(1,1)$</strong>, <strong>$B(5,5)$</strong>, <strong>$C(7,2)$</strong>, and <strong>$D(4,1)$</strong> ($1\text{ unit} = 1\text{ km}$). The midpoint of $CD$ is $(5.5, 1.5)$.</p>
+          <p style="margin: 0 0 4px 0;"><strong>(a)</strong> Show that the equation of the perpendicular bisector of $[CD]$ is $y = -3x + 18$. <em>[3]</em></p>
+          <p style="margin: 0;"><strong>(b)</strong> Complete the Voronoi diagram shown on the right. <em>[1]</em></p>
+          <div style="margin-top: 6px; border: 1px solid #94a3b8; border-radius: 6px; height: 86px; padding: 5px 8px; background: #f8fafc;">
+            <span style="font-size: 10px; font-weight: 700; color: #64748b;">Working for (a):</span>
+          </div>
+        </div>
+        <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px;">
+          <svg id="wsStarterSvg" viewBox="0 0 540 410" style="width: 100%; height: auto; display: block;"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 1 — SECTION 2: EXAMPLE 1 (COMPLETED WORKED EXAMPLE) -->
+    <div class="ws-card">
+      <div style="display: grid; grid-template-columns: 1.42fr 1fr; gap: 12px; align-items: start;">
+        <div style="font-size: 11.5px; line-height: 1.42;">
+          <div style="font-weight: 800; font-size: 13.5px; color: #065f46; margin-bottom: 3px;">Worked Example 1 (Completed Notes — Ex 4J Q1, p. 195)</div>
+          <p style="margin: 0 0 5px 0;">Three schools are located at <strong>$A(1,3)$</strong>, <strong>$B(6,4)$</strong>, and <strong>$C(6,1)$</strong> (in km). A new school is to be built at a point farthest from all three existing schools.</p>
+          <div style="background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 6px; padding: 7px 9px;">
+            <p style="margin: 0 0 4px 0;"><strong>(a) Why the intersection of perpendicular bisectors?</strong><br>
+            The intersection is a <strong>Voronoi vertex</strong> (circumcentre of $\triangle ABC$). It is <strong>equidistant from $A$, $B$, and $C$</strong>, forming the centre of the empty circle passing through all three sites—hence farthest from all three schools.</p>
+            <p style="margin: 0 0 4px 0;"><strong>(b) Equations of perpendicular bisectors of $[AB]$ and $[BC]$:</strong><br>
+            &bull; <strong>$[AB]$:</strong> Midpoint $M_{AB} = \left(\frac{1+6}{2}, \frac{3+4}{2}\right) = (3.5, 3.5)$; gradient $m_{AB} = \frac{4-3}{6-1} = \frac{1}{5} \implies m_{\perp} = -5$.<br>
+            &nbsp;&nbsp;$y - 3.5 = -5(x - 3.5) \implies y = -5x + 17.5 + 3.5 \implies \mathbf{y = -5x + 21}$.<br>
+            &bull; <strong>$[BC]$:</strong> Midpoint $M_{BC} = (6, 2.5)$. Since $[BC]$ is vertical ($x=6$), its perpendicular bisector is horizontal: $\mathbf{y = 2.5}$.</p>
+            <p style="margin: 0 0 4px 0;"><strong>(c) Coordinates of the new school:</strong><br>
+            Substitute $y = 2.5$ into $y = -5x + 21$: &nbsp; $2.5 = -5x + 21 \implies 5x = 18.5 \implies x = 3.7 \implies \mathbf{(3.7, 2.5)}$.</p>
+            <p style="margin: 0;"><strong>(d) Distance from each existing school (using site $C(6,1)$):</strong><br>
+            $d = \sqrt{(6 - 3.7)^2 + (1 - 2.5)^2} = \sqrt{2.3^2 + (-1.5)^2} = \sqrt{5.29 + 2.25} = \sqrt{7.54} \approx \mathbf{2.75\text{ km}}$.</p>
+          </div>
+        </div>
+        <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px;">
+          <svg id="wsEx1Svg" viewBox="0 0 420 380" style="width: 100%; height: auto; display: block;"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2 — SECTION 3: EXAMPLE 2 (FOR GUIDED CLASS WORK) -->
+    <div class="ws-card ws-break">
+      <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: start;">
+        <div style="font-size: 12px; line-height: 1.48;">
+          <div style="font-weight: 800; font-size: 13.5px; color: #92400e; margin-bottom: 4px;">Example 2 (Guided Practice — Largest Empty Circle, Example 5.9)</div>
+          <p style="margin: 0 0 6px 0;">Find the coordinates of the <strong>centre</strong> and the <strong>radius</strong> of the <strong>Largest Empty Circle (LEC)</strong> in the Voronoi diagram shown on the right, with sites $A(2,0)$, $B(6,6)$, $C(6,0)$, and $D(15,3)$.</p>
+          <p style="margin: 0 0 4px 0; font-weight: 700;">1. Candidate Voronoi vertices:</p>
+          <p style="margin: 0 0 6px 0; font-weight: 700;">2. Distance (radius) from each vertex to its nearest sites:</p>
+          <p style="margin: 0; font-weight: 700;">3. Conclusion (Centre &amp; Radius of LEC):</p>
+        </div>
+        <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px;">
+          <svg id="wsEx2Svg" viewBox="0 0 560 340" style="width: 100%; height: auto; display: block;"></svg>
+        </div>
+      </div>
+      <div style="margin-top: 8px; border: 1px solid #94a3b8; border-radius: 6px; height: 210px; padding: 6px 10px; background: #f8fafc;">
+        <span style="font-size: 10px; font-weight: 700; color: #64748b;">Class Working Space:</span>
+      </div>
+    </div>
+
+    <!-- PAGE 3 — SECTION 4: IBMATHS.COM PRACTICE QUESTION 1 -->
+    <div class="ws-card ws-break">
+      <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start;">
+        <div style="font-size: 12.5px; line-height: 1.52;">
+          <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: #4338ca; text-transform: uppercase;">IBmaths.com Practice &bull; Question 1</div>
+          <div style="font-weight: 800; font-size: 14.5px; color: #0f172a; margin-bottom: 6px;">Camberwick Green Car Parks</div>
+          <p style="margin: 0 0 7px 0;">Car parks are located at <strong>$A(7,-1)$</strong>, <strong>$B(1,-5)$</strong>, and <strong>$C(-5,1)$</strong>, and Windy Miller's shop is at <strong>$S(4,3)$</strong>.</p>
+          <p style="margin: 0 0 6px 0;"><strong>(a)</strong> &nbsp;<strong>(i)</strong> Which car park does he use?<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>(ii)</strong> How far is the shop from that car park?</p>
+          <p style="margin: 0;"><strong>(b)</strong> A new car park at <strong>$D(6,-6)$</strong> requires two new perpendicular bisectors:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>(i)</strong> Find their equations in the form $y = mx + c$.<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>(ii)</strong> Add point $D$ and the bisectors to the diagram on the right.</p>
+        </div>
+        <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px; background: #ffffff;">
+          <svg id="wsIbQ1Svg" viewBox="0 0 520 400" style="width: 100%; height: auto; display: block;"></svg>
+        </div>
+      </div>
+
+      <div style="margin-top: 10px; border: 1px solid #94a3b8; border-radius: 6px; height: 250px; padding: 7px 10px; background: #f8fafc;">
+        <span style="font-size: 10.5px; font-weight: 700; color: #475569;">Working for (a)(i) &amp; (a)(ii):</span>
+      </div>
+
+      <div style="margin-top: 10px; border: 1px solid #94a3b8; border-radius: 6px; height: 345px; padding: 7px 10px; background: #f8fafc;">
+        <span style="font-size: 10.5px; font-weight: 700; color: #475569;">Working for (b)(i) — Equations of the two new perpendicular bisectors:</span>
+      </div>
+    </div>
+
+    <!-- PAGE 4 — SECTION 5: IBMATHS.COM PRACTICE QUESTION 2 -->
+    <div class="ws-card ws-break">
+      <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start;">
+        <div style="font-size: 12.5px; line-height: 1.55;">
+          <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: #4338ca; text-transform: uppercase;">IBmaths.com Practice &bull; Question 2</div>
+          <div style="font-weight: 800; font-size: 14.5px; color: #0f172a; margin-bottom: 6px;">Incomplete Voronoi Diagram</div>
+          <p style="margin: 0 0 8px 0;">The incomplete Voronoi diagram shown on the right has one missing site.</p>
+          <p style="margin: 0 0 7px 0;"><strong>(a)</strong> Explain why a site is missing from the Voronoi diagram.</p>
+          <p style="margin: 0 0 7px 0;"><strong>(b)</strong> Shade the cell that contains the missing site on the diagram.</p>
+          <p style="margin: 0;"><strong>(c)</strong> Find the coordinates of the missing site.</p>
+        </div>
+        <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px; background: #ffffff;">
+          <svg id="wsIbQ2Svg" viewBox="0 0 520 400" style="width: 100%; height: auto; display: block;"></svg>
+        </div>
+      </div>
+
+      <div style="margin-top: 10px; border: 1px solid #94a3b8; border-radius: 6px; height: 245px; padding: 7px 10px; background: #f8fafc;">
+        <span style="font-size: 10.5px; font-weight: 700; color: #475569;">Working / Explanation for (a):</span>
+      </div>
+
+      <div style="margin-top: 10px; border: 1px solid #94a3b8; border-radius: 6px; height: 350px; padding: 7px 10px; background: #f8fafc;">
+        <span style="font-size: 10.5px; font-weight: 700; color: #475569;">Working for (c) — Coordinates of the missing site:</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FULL-SCREEN CLASSROOM WHITEBOARD                          -->
+  <!-- ========================================================= -->
+  <div id="wbModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 flex flex-col">
+    <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="font-bold text-base">Full-Screen Classroom Whiteboard</span>
+        <button onclick="setPen('#2563eb', 4)" class="w-7 h-7 rounded-full bg-blue-600 border-2 border-white cursor-pointer" title="Blue"></button>
+        <button onclick="setPen('#0f172a', 4)" class="w-7 h-7 rounded-full bg-slate-900 border-2 border-white cursor-pointer" title="Black"></button>
+        <button onclick="setPen('#16a34a', 4)" class="w-7 h-7 rounded-full bg-green-600 border-2 border-white cursor-pointer" title="Green"></button>
+        <button onclick="setPen('#dc2626', 4)" class="w-7 h-7 rounded-full bg-red-600 border-2 border-white cursor-pointer" title="Red"></button>
+        <button onclick="setEraser()" class="px-3 py-1 bg-slate-700 rounded-lg text-sm font-semibold cursor-pointer">Eraser</button>
+        <button onclick="clearWb()" class="px-3 py-1 bg-rose-600 rounded-lg text-sm font-semibold cursor-pointer">Clear</button>
+      </div>
+      <button onclick="closeWhiteboard()" class="px-4 py-1.5 bg-slate-700 rounded-lg text-sm font-bold cursor-pointer">&times; Close</button>
+    </div>
+    <canvas id="wbCanvas" class="flex-1 wb-canvas-plain block"></canvas>
+  </div>
+
+  <script>
+    // =========================================================
+    // KATEX RENDER HELPER
+    // =========================================================
+    function renderAllMath(rootEl = document.body) {
+      if (window.renderMathInElement) {
+        renderMathInElement(rootEl, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================
+    // NAVIGATION & KEYBOARD SHORTCUTS
+    // =========================================================
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const slideSelect = document.getElementById('slideSelect');
+    const slideCounter = document.getElementById('slideCounter');
+
+    function goToSlide(idx) {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (idx + slides.length) % slides.length;
+      slides[currentSlide].classList.add('active');
+      slideSelect.value = currentSlide;
+      slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+      renderAllMath(slides[currentSlide]);
+      if (currentSlide === 0) resizeMiniCanvas('miniWb1Canvas');
+      if (currentSlide === 4) resizeMiniCanvas('miniWb5Canvas');
+      if (currentSlide === 5) resizeMiniCanvas('miniWb6Canvas');
+      if (currentSlide === 6) resizeMiniCanvas('miniWb7Canvas');
+    }
+    function changeSlide(d) { goToSlide(currentSlide + d); }
+
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    function toggleEl(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const nowOpen = !el.classList.toggle('hidden');
+      if (nowOpen) renderAllMath(el);
+    }
+
+    function loadLocalVideo(e) {
+      const f = e.target.files[0];
+      if (f) document.getElementById('lessonVideo').src = URL.createObjectURL(f);
+    }
+
+    function loadQuizBanner(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const img = document.getElementById('quizBannerImg');
+      const svg = document.getElementById('quizBannerSvg');
+      img.src = URL.createObjectURL(f);
+      img.style.display = 'block';
+      svg.style.display = 'none';
+    }
+
+    // =========================================================
+    // SLIDE 1: STARTER — ANI'S FOUR CAFES + AUTO-COLLAPSING WB
+    // =========================================================
+    let starterCompleted = false;
+    function buildStarterSvgMarkup(completed) {
+      const sx = x => 48 + x * 56, sy = y => 365 - y * 55;
+      let h = '';
+      for (let x = 0; x <= 8; x++) {
+        h += `<line x1="${sx(x)}" y1="${sy(0)}" x2="${sx(x)}" y2="${sy(6)}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+        h += `<text x="${sx(x)}" y="${sy(0)+18}" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">${x}</text>`;
+      }
+      for (let y = 0; y <= 6; y++) {
+        h += `<line x1="${sx(0)}" y1="${sy(y)}" x2="${sx(8)}" y2="${sy(y)}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+        if (y > 0) h += `<text x="${sx(0)-9}" y="${sy(y)+4}" text-anchor="end" font-size="13" font-weight="700" fill="#334155">${y}</text>`;
+      }
+      h += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(8.25)}" y2="${sy(0)}" stroke="#0f172a" stroke-width="2"/>`;
+      h += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(6.25)}" stroke="#0f172a" stroke-width="2"/>`;
+      // Existing edges
+      h += `<line x1="${sx(0)}" y1="${sy(6)}" x2="${sx(2.5)}" y2="${sy(3.5)}" stroke="#0f172a" stroke-width="2.6"/>`;
+      h += `<line x1="${sx(2.5)}" y1="${sy(3.5)}" x2="${sx(5.045)}" y2="${sy(2.864)}" stroke="#0f172a" stroke-width="2.6"/>`;
+      h += `<line x1="${sx(5.045)}" y1="${sy(2.864)}" x2="${sx(8)}" y2="${sy(4.833)}" stroke="#0f172a" stroke-width="2.6"/>`;
+      h += `<line x1="${sx(5.045)}" y1="${sy(2.864)}" x2="${sx(6)}" y2="${sy(0)}" stroke="#0f172a" stroke-width="2.6"/>`;
+      if (completed) {
+        h += `<line x1="${sx(2.5)}" y1="${sy(0)}" x2="${sx(2.5)}" y2="${sy(3.5)}" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>`;
+        h += `<circle cx="${sx(2.5)}" cy="${sy(3.5)}" r="4.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>`;
+        h += `<rect x="${sx(2.5)+6}" y="${sy(1.5)-10}" width="54" height="19" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#fecaca" stroke-width="1"/>`;
+        h += `<text x="${sx(2.5)+33}" y="${sy(1.5)+4}" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">x = 2.5</text>`;
+        h += `<rect x="${sx(2.5)+6}" y="${sy(3.5)-25}" width="64" height="18" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#fecaca" stroke-width="1"/>`;
+        h += `<text x="${sx(2.5)+38}" y="${sy(3.5)-12}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#dc2626">(2.5, 3.5)</text>`;
+      }
+      [['A',1,1],['B',5,5],['C',7,2],['D',4,1]].forEach(([l,x,y]) => {
+        h += `<circle cx="${sx(x)}" cy="${sy(y)}" r="5.5" fill="#0f172a"/><text x="${sx(x)+8}" y="${sy(y)-6}" font-size="16" font-weight="800" fill="#0f172a">${l}</text>`;
+      });
+      return h;
+    }
+
+    function syncStarterDiagram(completed) {
+      starterCompleted = completed;
+      document.getElementById('starterSvg').innerHTML = buildStarterSvgMarkup(starterCompleted);
+      document.getElementById('starterEdgeBtn').textContent = starterCompleted ? 'Reset Incomplete Diagram' : 'Complete Diagram (b)';
+    }
+
+    function toggleStarterEdge() {
+      syncStarterDiagram(!starterCompleted);
+    }
+
+    function toggleStarterSolutions() {
+      const ansEl = document.getElementById('starterAns');
+      const btnEl = document.getElementById('starterSolBtn');
+      const nowShown = !ansEl.classList.toggle('hidden');
+      btnEl.textContent = nowShown ? 'Hide Solutions' : 'Show Solutions';
+      if (nowShown) {
+        syncStarterDiagram(true);
+        renderAllMath(ansEl);
+        const wbBody = document.getElementById('miniWb1Body');
+        if (!wbBody.classList.contains('hidden')) {
+          toggleMiniWb('miniWb1Body', 'miniWb1Tools', 'miniWb1ToggleBtn', 'miniWb1Canvas');
+        }
+      } else {
+        syncStarterDiagram(false);
+      }
+    }
+
+    document.getElementById('starterSvg').innerHTML = buildStarterSvgMarkup(false);
+    document.getElementById('wsStarterSvg').innerHTML = buildStarterSvgMarkup(false);
+
+    // =========================================================
+    // SLIDE 3: CONCEPTUAL LEC EXPLORER (EXACT VORONOI GEOMETRY, STARTS UNSELECTED = 0)
+    // =========================================================
+    let activeConceptVertex = 0;
+    function setConceptVertex(vIdx) {
+      activeConceptVertex = vIdx;
+      [1, 2, 3].forEach(i => {
+        document.getElementById('vBtn' + i).className = (i === vIdx)
+          ? 'px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold cursor-pointer shadow'
+          : 'px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer';
+      });
+
+      const statusBox = document.getElementById('conceptStatusBox');
+      const svg = document.getElementById('conceptSvg');
+      const vMap = {
+        1: {
+          cx: 160, cy: 155, r: Math.sqrt(5000),
+          sites: [[90, 145], [170, 85], [150, 225]],
+          pill: { x: 160, y: 52, w: 146 },
+          label: 'V₁ (Smaller radius)',
+          title: 'Testing Vertex V₁ (Equidistant from D, E, A)',
+          desc: 'The empty circle centred at <strong>V₁</strong> passes exactly through sites <strong>D, E, and A</strong>, with the smallest radius of the three vertices.'
+        },
+        2: {
+          cx: 230, cy: 165, r: 100,
+          sites: [[150, 225], [170, 85], [310, 225]],
+          pill: { x: 230, y: 40, w: 210 },
+          label: 'V₂ (LARGEST Empty Circle)',
+          title: 'Testing Vertex V₂ — Largest Empty Circle (LEC)!',
+          desc: 'The empty circle centred at <strong>V₂</strong> passes exactly through sites <strong>A, E, and B</strong> with the <strong>largest radius</strong>—so V₂ is the optimal location farthest from all sites.'
+        },
+        3: {
+          cx: 230, cy: 225, r: 80,
+          sites: [[150, 225], [310, 225], [230, 305]],
+          pill: { x: 242, y: 128, w: 146 },
+          label: 'V₃ (Smaller radius)',
+          title: 'Testing Vertex V₃ (Equidistant from A, B, C)',
+          desc: 'The empty circle centred at <strong>V₃</strong> passes exactly through sites <strong>A, B, and C</strong>, with an intermediate radius smaller than V₂.'
+        }
+      };
+
+      const v = vIdx ? vMap[vIdx] : null;
+      if (v) {
+        statusBox.innerHTML = `<p class="font-extrabold text-amber-950 mb-1">${v.title}</p><p class="text-base sm:text-lg">${v.desc}</p>`;
+      } else {
+        statusBox.innerHTML = `<p class="font-extrabold text-amber-950 mb-1">Select a Candidate Vertex to Test</p><p class="text-base sm:text-lg">Click <strong>Test V&#x2081;</strong>, <strong>Test V&#x2082;</strong>, or <strong>Test V&#x2083;</strong> above (or click directly on $V_1$, $V_2$, or $V_3$ on the diagram) to inspect its empty circle and compare radii.</p>`;
+      }
+      renderAllMath(statusBox);
+
+      const circleMarkup = v ? `
+        <circle cx="${v.cx}" cy="${v.cy}" r="${v.r}" fill="#fef08a" fill-opacity="0.34" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="7,4"/>
+        ${v.sites.map(([sx, sy]) => `
+          <line x1="${v.cx}" y1="${v.cy}" x2="${sx}" y2="${sy}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3" stroke-opacity="0.8"/>
+          <circle cx="${sx}" cy="${sy}" r="8" fill="none" stroke="#dc2626" stroke-width="2"/>
+        `).join('')}
+        <circle cx="${v.cx}" cy="${v.cy}" r="5.5" fill="#dc2626"/>
+        <rect x="${v.pill.x - v.pill.w / 2}" y="${v.pill.y - 14}" width="${v.pill.w}" height="21" rx="6" fill="#ffffff" fill-opacity="0.94" stroke="#fecaca" stroke-width="1.2"/>
+        <text x="${v.pill.x}" y="${v.pill.y + 1}" text-anchor="middle" font-size="13" font-weight="800" fill="#b91c1c">${v.label}</text>
+      ` : '';
+
+      const siteLabels = [
+        ['D', 90, 145, 78, 150, 'end'],
+        ['E', 170, 85, 157, 77, 'end'],
+        ['B', 310, 225, 322, 230, 'start'],
+        ['A', 150, 225, 138, 230, 'end'],
+        ['C', 230, 305, 242, 310, 'start']
+      ];
+
+      svg.innerHTML = `
+        <polygon points="0,0 43.75,0 160,155 0,275" fill="#fed7aa" fill-opacity="0.55"/>
+        <polygon points="43.75,0 395,0 230,165 160,155" fill="#ddd6fe" fill-opacity="0.55"/>
+        <polygon points="395,0 460,0 460,330 335,330 230,225 230,165" fill="#bbf7d0" fill-opacity="0.55"/>
+        <polygon points="0,275 160,155 230,165 230,225 125,330 0,330" fill="#bae6fd" fill-opacity="0.55"/>
+        <polygon points="125,330 230,225 335,330" fill="#fbcfe8" fill-opacity="0.55"/>
+        <line x1="43.75" y1="0" x2="160" y2="155" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="0" y1="275" x2="160" y2="155" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="160" y1="155" x2="230" y2="165" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="395" y1="0" x2="230" y2="165" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="230" y1="165" x2="230" y2="225" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="230" y1="225" x2="125" y2="330" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="230" y1="225" x2="335" y2="330" stroke="#0f172a" stroke-width="2.4"/>
+        ${circleMarkup}
+        ${siteLabels.map(([l, x, y, lx, ly, anchor]) =>
+          `<circle cx="${x}" cy="${y}" r="4.8" fill="#0f172a"/><text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="15" font-weight="800" fill="#0f172a">${l}</text>`
+        ).join('')}
+        <g onclick="setConceptVertex(1)" style="cursor:pointer">
+          <circle cx="160" cy="155" r="14" fill="transparent"/>
+          <circle cx="160" cy="155" r="3" fill="${vIdx === 1 ? '#dc2626' : '#334155'}"/>
+          <text x="151" y="145" text-anchor="end" font-size="13" font-weight="800" fill="#334155">V&#x2081;</text>
+        </g>
+        <g onclick="setConceptVertex(2)" style="cursor:pointer">
+          <circle cx="230" cy="165" r="14" fill="transparent"/>
+          <circle cx="230" cy="165" r="3" fill="${vIdx === 2 ? '#dc2626' : '#334155'}"/>
+          <text x="220" y="157" text-anchor="end" font-size="13" font-weight="800" fill="#334155">V&#x2082;</text>
+        </g>
+        <g onclick="setConceptVertex(3)" style="cursor:pointer">
+          <circle cx="230" cy="225" r="14" fill="transparent"/>
+          <circle cx="230" cy="225" r="3" fill="${vIdx === 3 ? '#dc2626' : '#334155'}"/>
+          <text x="220" y="218" text-anchor="end" font-size="13" font-weight="800" fill="#334155">V&#x2083;</text>
+        </g>
+      `;
+    }
+    setConceptVertex(0);
+
+    // =========================================================
+    // SLIDE 4: WORKED EXAMPLE 1 STEPPER
+    // =========================================================
+    let ex1Step = 1;
+    const ex1Texts = [
+      "<strong>Step 1 (a):</strong> Plot $A(1,3)$, $B(6,4)$, and $C(6,1)$. The point farthest from all three lies at the intersection of their perpendicular bisectors (the Voronoi vertex).",
+      "<strong>Step 2 (b):</strong> Find the perpendicular bisectors of $[AB]$ ($y = -5x + 21$, blue) and $[BC]$ ($y = 2.5$, green).",
+      "<strong>Step 3 (c):</strong> Intersect $y = 2.5$ with $y = -5x + 21 \\implies 2.5 = -5x + 21 \\implies \\mathbf{(3.7, 2.5)}$.",
+      "<strong>Step 4 (d):</strong> Using site <strong>$C(6,1)$</strong> (any of $A$, $B$, or $C$ gives the same distance): $d = \\sqrt{(6-3.7)^2 + (1-2.5)^2} = \\sqrt{5.29 + 2.25} = \\sqrt{7.54} \\approx \\mathbf{2.75\\text{ km}}$."
+    ];
+    function buildEx1SvgMarkup(step) {
+      const sx = x => 44 + x * 48, sy = y => 342 - y * 48;
+      let h = '';
+      for (let x = 0; x <= 7; x++) {
+        h += `<line x1="${sx(x)}" y1="${sy(0)}" x2="${sx(x)}" y2="${sy(6)}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        h += `<text x="${sx(x)}" y="${sy(0)+18}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${x}</text>`;
+      }
+      for (let y = 0; y <= 6; y++) {
+        h += `<line x1="${sx(0)}" y1="${sy(y)}" x2="${sx(7)}" y2="${sy(y)}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        if (y > 0) h += `<text x="${sx(0)-8}" y="${sy(y)+4}" text-anchor="end" font-size="12" font-weight="700" fill="#334155">${y}</text>`;
+      }
+      h += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(7.2)}" y2="${sy(0)}" stroke="#0f172a" stroke-width="2"/>`;
+      h += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(6.2)}" stroke="#0f172a" stroke-width="2"/>`;
+      if (step >= 2) {
+        h += `<line x1="${sx(3)}" y1="${sy(6)}" x2="${sx(4.2)}" y2="${sy(0)}" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+        h += `<line x1="${sx(0)}" y1="${sy(2.5)}" x2="${sx(7)}" y2="${sy(2.5)}" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+      }
+      if (step >= 4) {
+        const rPx = Math.sqrt(7.54) * 48;
+        h += `<circle cx="${sx(3.7)}" cy="${sy(2.5)}" r="${rPx}" fill="#fef08a" fill-opacity="0.3" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="6,4"/>`;
+        h += `<line x1="${sx(3.7)}" y1="${sy(2.5)}" x2="${sx(6)}" y2="${sy(1)}" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>`;
+      }
+      if (step >= 3) {
+        h += `<circle cx="${sx(3.7)}" cy="${sy(2.5)}" r="5.5" fill="#dc2626"/>`;
+        h += `<text x="${sx(3.7)-10}" y="${sy(2.5)-10}" text-anchor="end" font-size="13" font-weight="800" fill="#dc2626">(3.7, 2.5)</text>`;
+      }
+      [['A(1,3)',1,3,'#dc2626'],['B(6,4)',6,4,'#2563eb'],['C(6,1)',6,1,'#16a34a']].forEach(([l,x,y,c])=>{
+        h += `<circle cx="${sx(x)}" cy="${sy(y)}" r="5.5" fill="${c}"/><text x="${sx(x)+7}" y="${sy(y)-6}" font-size="13" font-weight="800" fill="${c}">${l}</text>`;
+      });
+      return h;
+    }
+    function renderEx1() {
+      document.getElementById('ex1StepLabel').textContent = `Step ${ex1Step} / 4`;
+      document.getElementById('ex1StepBox').innerHTML = ex1Texts[ex1Step - 1];
+      document.getElementById('ex1Svg').innerHTML = buildEx1SvgMarkup(ex1Step);
+      renderAllMath(document.getElementById('ex1StepBox'));
+    }
+    function stepEx1(d) { ex1Step = Math.max(1, Math.min(4, ex1Step + d)); renderEx1(); }
+    renderEx1();
+    document.getElementById('wsEx1Svg').innerHTML = buildEx1SvgMarkup(4);
+
+    // =========================================================
+    // SLIDE 5: GUIDED EXAMPLE 2 SVG
+    // =========================================================
+    let showEx2Circles = false;
+    function buildEx2SvgMarkup(withCircles) {
+      const sx = x => 36 + x * 29, sy = y => 305 - y * 32;
+      let h = '';
+      for (let x = 0; x <= 17; x++) {
+        h += `<line x1="${sx(x)}" y1="${sy(0)}" x2="${sx(x)}" y2="${sy(8.5)}" stroke="#cbd5e1" stroke-width="1"/>`;
+        h += `<text x="${sx(x)}" y="${sy(0)+16}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${x}</text>`;
+      }
+      for (let y = 0; y <= 8; y++) {
+        h += `<line x1="${sx(0)}" y1="${sy(y)}" x2="${sx(17.3)}" y2="${sy(y)}" stroke="#cbd5e1" stroke-width="1"/>`;
+        if (y > 0) h += `<text x="${sx(0)-7}" y="${sy(y)+4}" text-anchor="end" font-size="11" font-weight="700" fill="#334155">${y}</text>`;
+      }
+      h += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(17.5)}" y2="${sy(0)}" stroke="#0f172a" stroke-width="2"/>`;
+      h += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(8.7)}" stroke="#0f172a" stroke-width="2"/>`;
+      // Voronoi edges
+      h += `<line x1="${sx(0)}" y1="${sy(17/3)}" x2="${sx(4)}" y2="${sy(3)}" stroke="#dc2626" stroke-width="2.6"/>`;
+      h += `<line x1="${sx(4)}" y1="${sy(0)}" x2="${sx(4)}" y2="${sy(3)}" stroke="#dc2626" stroke-width="2.6"/>`;
+      h += `<line x1="${sx(4)}" y1="${sy(3)}" x2="${sx(10)}" y2="${sy(3)}" stroke="#dc2626" stroke-width="2.6"/>`;
+      h += `<line x1="${sx(10)}" y1="${sy(3)}" x2="${sx(11.83)}" y2="${sy(8.5)}" stroke="#dc2626" stroke-width="2.6"/>`;
+      h += `<line x1="${sx(10)}" y1="${sy(3)}" x2="${sx(11)}" y2="${sy(0)}" stroke="#dc2626" stroke-width="2.6"/>`;
+      if (withCircles) {
+        h += `<circle cx="${sx(4)}" cy="${sy(3)}" r="${Math.sqrt(13)*29}" fill="#bae6fd" fill-opacity="0.28" stroke="#2563eb" stroke-width="2" stroke-dasharray="5,4"/>`;
+        h += `<circle cx="${sx(10)}" cy="${sy(3)}" r="${5*29}" fill="#fef08a" fill-opacity="0.32" stroke="#16a34a" stroke-width="2.6" stroke-dasharray="6,4"/>`;
+        h += `<circle cx="${sx(4)}" cy="${sy(3)}" r="4.5" fill="#2563eb"/><text x="${sx(4)-8}" y="${sy(3)-8}" text-anchor="end" font-size="12" font-weight="800" fill="#1d4ed8">(4,3), r=√13</text>`;
+        h += `<circle cx="${sx(10)}" cy="${sy(3)}" r="5" fill="#16a34a"/><text x="${sx(10)+8}" y="${sy(3)-8}" font-size="12" font-weight="800" fill="#15803d">(10,3), r=5</text>`;
+      }
+      [['A(2,0)',2,0],['B(6,6)',6,6],['C(6,0)',6,0],['D(15,3)',15,3]].forEach(([l,x,y])=>{
+        h += `<circle cx="${sx(x)}" cy="${sy(y)}" r="5" fill="#0f172a"/><text x="${sx(x)+6}" y="${sy(y)-7}" font-size="13" font-weight="800" fill="#0f172a">${l}</text>`;
+      });
+      return h;
+    }
+    function toggleEx2Circles() {
+      showEx2Circles = !showEx2Circles;
+      document.getElementById('ex2Svg').innerHTML = buildEx2SvgMarkup(showEx2Circles);
+      document.getElementById('ex2CircleBtn').textContent = showEx2Circles ? 'Hide Empty Circles' : 'Show Empty Circles';
+    }
+    document.getElementById('ex2Svg').innerHTML = buildEx2SvgMarkup(false);
+    document.getElementById('wsEx2Svg').innerHTML = buildEx2SvgMarkup(false);
+
+    // =========================================================
+    // SLIDE 6 & WORKSHEET: IBMATHS.COM PRACTICE (Q1 & Q2)
+    // =========================================================
+    let activeIbQ = 1, showIbAnsOverlay = false;
+
+    function buildIbQ1SvgMarkup(withOverlay) {
+      const sx = x => 210 + x * 23.5;
+      const sy = y => 140 - y * 29;
+      let g = '';
+
+      for (let x = -8; x <= 12; x++) {
+        const isAxis = x === 0;
+        g += `<line x1="${sx(x)}" y1="${sy(-8)}" x2="${sx(x)}" y2="${sy(4)}" stroke="${isAxis ? '#0f172a' : '#e2e8f0'}" stroke-width="${isAxis ? 1.8 : 1}"/>`;
+        if (x !== 0) {
+          g += `<text x="${sx(x)}" y="${sy(0)+13}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">${x}</text>`;
+        }
+      }
+      for (let y = -8; y <= 4; y++) {
+        const isAxis = y === 0;
+        g += `<line x1="${sx(-8)}" y1="${sy(y)}" x2="${sx(12)}" y2="${sy(y)}" stroke="${isAxis ? '#0f172a' : '#e2e8f0'}" stroke-width="${isAxis ? 1.8 : 1}"/>`;
+        if (y !== 0) {
+          g += `<text x="${sx(0)-5}" y="${sy(y)+3.5}" text-anchor="end" font-size="9.5" font-weight="600" fill="#475569">${y}</text>`;
+        }
+      }
+      g += `<text x="${sx(0)-5}" y="${sy(0)+13}" text-anchor="end" font-size="9.5" font-weight="700" fill="#0f172a">0</text>`;
+
+      g += `<line x1="${sx(1.2)}" y1="${sy(1.2)}" x2="${sx(1.667)}" y2="${sy(4)}" stroke="#2563eb" stroke-width="2.8"/>`;
+      g += `<line x1="${sx(1.2)}" y1="${sy(1.2)}" x2="${sx(-8)}" y2="${sy(-8)}" stroke="#2563eb" stroke-width="2.8"/>`;
+      g += `<line x1="${sx(1.2)}" y1="${sy(1.2)}" x2="${sx(4)}" y2="${sy(-3)}" stroke="#2563eb" stroke-width="2.8"/>`;
+
+      if (!withOverlay) {
+        g += `<line x1="${sx(4)}" y1="${sy(-3)}" x2="${sx(7.333)}" y2="${sy(-8)}" stroke="#2563eb" stroke-width="2.8"/>`;
+      } else {
+        g += `<line x1="${sx(4)}" y1="${sy(-3)}" x2="${sx(7.333)}" y2="${sy(-8)}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>`;
+        g += `<line x1="${sx(4)}" y1="${sy(-3)}" x2="${sx(12)}" y2="${sy(-4.6)}" stroke="#16a34a" stroke-width="2.8"/>`;
+        g += `<line x1="${sx(4)}" y1="${sy(-3)}" x2="${sx(3)}" y2="${sy(-8)}" stroke="#16a34a" stroke-width="2.8"/>`;
+        g += `<circle cx="${sx(6)}" cy="${sy(-6)}" r="5.5" fill="#16a34a" stroke="#ffffff" stroke-width="1.2"/>`;
+        g += `<text x="${sx(6)+7}" y="${sy(-6)+4}" font-size="12" font-weight="800" fill="#15803d">D(6,-6)</text>`;
+      }
+
+      [['A',7,-1],['B',1,-5],['C',-5,1],['S(4,3)',4,3]].forEach(([l,x,y]) => {
+        g += `<circle cx="${sx(x)}" cy="${sy(y)}" r="4.8" fill="#1d4ed8"/><text x="${sx(x)+6}" y="${sy(y)-5}" font-size="12" font-weight="800" fill="#0f172a">${l}</text>`;
+      });
+      return g;
+    }
+
+    function buildIbQ2SvgMarkup(withOverlay) {
+      const sx = x => 235 + x * 23.5;
+      const sy = y => 225 - y * 27;
+      let g = '';
+
+      for (let x = -9; x <= 11; x++) {
+        const isAxis = x === 0;
+        g += `<line x1="${sx(x)}" y1="${sy(-6)}" x2="${sx(x)}" y2="${sy(7)}" stroke="${isAxis ? '#0f172a' : '#e2e8f0'}" stroke-width="${isAxis ? 1.8 : 1}"/>`;
+        if (x !== 0) {
+          g += `<text x="${sx(x)}" y="${sy(0)+13}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">${x}</text>`;
+        }
+      }
+      for (let y = -6; y <= 7; y++) {
+        const isAxis = y === 0;
+        g += `<line x1="${sx(-9)}" y1="${sy(y)}" x2="${sx(11)}" y2="${sy(y)}" stroke="${isAxis ? '#0f172a' : '#e2e8f0'}" stroke-width="${isAxis ? 1.8 : 1}"/>`;
+        if (y !== 0) {
+          g += `<text x="${sx(0)-5}" y="${sy(y)+3.5}" text-anchor="end" font-size="9.5" font-weight="600" fill="#475569">${y}</text>`;
+        }
+      }
+      g += `<text x="${sx(0)-5}" y="${sy(0)+13}" text-anchor="end" font-size="9.5" font-weight="700" fill="#0f172a">0</text>`;
+
+      if (withOverlay) {
+        g += `<polygon points="${sx(5)},${sy(7)} ${sx(11)},${sy(7)} ${sx(11)},${sy(-1)} ${sx(5)},${sy(1)}" fill="#fef08a" fill-opacity="0.35"/>`;
+      }
+
+      const baseSegs = [
+        [-9, -2.67, -1.55, -0.18],
+        [-2.75, 7, -1.55, -0.18],
+        [-1.55, -0.18, 1.86, -2.14],
+        [1.86, -2.14, 2.25, -6],
+        [1.86, -2.14, 5, 1]
+      ];
+      baseSegs.forEach(([x1, y1, x2, y2]) => {
+        g += `<line x1="${sx(x1)}" y1="${sy(y1)}" x2="${sx(x2)}" y2="${sy(y2)}" stroke="#2563eb" stroke-width="2.8"/>`;
+      });
+
+      const upperRightEdgeColor = withOverlay ? '#ea580c' : '#2563eb';
+      const upperRightEdgeWidth = withOverlay ? '3.6' : '2.8';
+      g += `<line x1="${sx(5)}" y1="${sy(1)}" x2="${sx(5)}" y2="${sy(7)}" stroke="${upperRightEdgeColor}" stroke-width="${upperRightEdgeWidth}"/>`;
+      g += `<line x1="${sx(5)}" y1="${sy(1)}" x2="${sx(11)}" y2="${sy(-1)}" stroke="${upperRightEdgeColor}" stroke-width="${upperRightEdgeWidth}"/>`;
+
+      [[-5, 2], [-3, -4], [1, 3], [7, -3]].forEach(([x, y]) => {
+        g += `<circle cx="${sx(x)}" cy="${sy(y)}" r="4.8" fill="#1d4ed8"/>`;
+      });
+
+      if (withOverlay) {
+        g += `<text x="${sx(8)}" y="${sy(5.1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#c2410c">Contains no site</text>`;
+        g += `<circle cx="${sx(9)}" cy="${sy(3)}" r="5.5" fill="#16a34a" stroke="#ffffff" stroke-width="1.2"/>`;
+        g += `<text x="${sx(9)-6}" y="${sy(3)-8}" text-anchor="end" font-size="12" font-weight="800" fill="#15803d">(9, 3)</text>`;
+      }
+      return g;
+    }
+
+    function selectIbQ(q) {
+      activeIbQ = q;
+      showIbAnsOverlay = false;
+      document.getElementById('ibSol').classList.add('hidden');
+      document.getElementById('ibBtn1').className = q === 1
+        ? 'px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold cursor-pointer'
+        : 'px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer';
+      document.getElementById('ibBtn2').className = q === 2
+        ? 'px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold cursor-pointer'
+        : 'px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer';
+      document.getElementById('ibOverlayBtn').textContent = 'Show Diagram Answer';
+      renderIbQ();
+    }
+
+    function toggleIbOverlay() {
+      showIbAnsOverlay = !showIbAnsOverlay;
+      document.getElementById('ibOverlayBtn').textContent = showIbAnsOverlay ? 'Hide Diagram Answer' : 'Show Diagram Answer';
+      renderIbQ();
+    }
+
+    function toggleIbSolution() {
+      const solEl = document.getElementById('ibSol');
+      const nowShown = !solEl.classList.toggle('hidden');
+      if (nowShown) {
+        showIbAnsOverlay = true;
+        document.getElementById('ibOverlayBtn').textContent = 'Hide Diagram Answer';
+        renderIbQ();
+        renderAllMath(solEl);
+      }
+    }
+
+    function renderIbQ() {
+      const promptEl = document.getElementById('ibPrompt');
+      const solEl = document.getElementById('ibSol');
+      const svg = document.getElementById('ibSvg');
+
+      if (activeIbQ === 1) {
+        promptEl.innerHTML = `<p class="font-bold mb-1">1. Camberwick Green Car Parks $A(7,-1)$, $B(1,-5)$, $C(-5,1)$; Windy Miller's shop $S(4,3)$.</p>
+          <p><strong>(a)</strong> (i) Which car park does he use? &nbsp; (ii) How far is the shop from that car park?</p>
+          <p><strong>(b)</strong> New car park at $D(6,-6)$ requires two new perpendicular bisectors: (i) Find their equations in the form $y = mx + c$. &nbsp; (ii) Add point $D$ and the bisectors to the diagram.</p>`;
+
+        solEl.innerHTML = `<p><strong>(a)</strong> (i) $S(4,3)$ is in cell <strong>$A$</strong>. &nbsp; (ii) $d = \\sqrt{(7-4)^2 + (-1-3)^2} = \\sqrt{9+16} = \\mathbf{5}$.</p>
+          <p><strong>(b)</strong> (i) $D(6,-6)$ lies on the $AB$ bisector, so the two new bisectors are $[AD]$ and $[BD]$:<br>
+          &bull; $[AD]$: Midpoint $(6.5, -3.5)$, $m_{AD} = 5 \\implies m_{\\perp} = -\\frac{1}{5} \\implies \\mathbf{y = -\\frac{1}{5}x - 2.2}$ (or $\\mathbf{y = -0.2x - 2.2}$).<br>
+          &bull; $[BD]$: Midpoint $(3.5, -5.5)$, $m_{BD} = -\\frac{1}{5} \\implies m_{\\perp} = 5 \\implies \\mathbf{y = 5x - 23}$.<br>
+          (ii) Both rays start at $(4, -3)$ on the $AB$ bisector; erase the old segment from $(4,-3)$ to $(6,-6)$.</p>`;
+
+        svg.innerHTML = buildIbQ1SvgMarkup(showIbAnsOverlay);
+      } else {
+        promptEl.innerHTML = `<p class="font-bold mb-1">2. Incomplete Voronoi Diagram:</p>
+          <p><strong>(a)</strong> Explain why a site is missing from the Voronoi diagram.</p>
+          <p><strong>(b)</strong> Shade the cell that contains the missing site.</p>
+          <p><strong>(c)</strong> Find the coordinates of the missing site.</p>`;
+
+        solEl.innerHTML = `<p><strong>(a)</strong> The diagram is divided into <strong>5 cells</strong>, so there must be <strong>5 sites</strong> (one per cell), but only 4 site dots are shown.</p>
+          <p><strong>(b)</strong> The unbounded <strong>upper-right cell</strong> contains no site (highlighted in the diagram).</p>
+          <p><strong>(c)</strong> Reflecting site $(1, 3)$ across the vertical bisector gives $\\mathbf{(9, 3)}$.</p>`;
+
+        svg.innerHTML = buildIbQ2SvgMarkup(showIbAnsOverlay);
+      }
+
+      renderAllMath(promptEl);
+      renderAllMath(solEl);
+    }
+    selectIbQ(1);
+    document.getElementById('wsIbQ1Svg').innerHTML = buildIbQ1SvgMarkup(false);
+    document.getElementById('wsIbQ2Svg').innerHTML = buildIbQ2SvgMarkup(false);
+
+    // =========================================================
+    // PRINT WORKSHEET HANDLER
+    // =========================================================
+    function printLessonWorksheet() {
+      renderAllMath(document.getElementById('printableWorksheet'));
+      document.body.classList.add('print-worksheet-mode');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => document.body.classList.remove('print-worksheet-mode'), 400);
+      }, 80);
+    }
+
+    // =========================================================
+    // COLLAPSIBLE BLANK MINI SCRATCHPADS (SLIDES 1, 5, 6, 7)
+    // =========================================================
+    const miniStates = {
+      miniWb1Canvas: { color: '#2563eb', width: 3, erasing: false, drawing: false },
+      miniWb5Canvas: { color: '#2563eb', width: 3, erasing: false, drawing: false },
+      miniWb6Canvas: { color: '#2563eb', width: 3, erasing: false, drawing: false },
+      miniWb7Canvas: { color: '#2563eb', width: 3, erasing: false, drawing: false }
+    };
+    function resizeMiniCanvas(id) {
+      const c = document.getElementById(id);
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      c.width = Math.round(r.width * dpr);
+      c.height = Math.round(r.height * dpr);
+      c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    ['miniWb1Canvas', 'miniWb5Canvas', 'miniWb6Canvas', 'miniWb7Canvas'].forEach(id => {
+      const c = document.getElementById(id);
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const st = miniStates[id];
+      c.addEventListener('pointerdown', e => {
+        if (!c.width) resizeMiniCanvas(id);
+        st.drawing = true;
+        c.setPointerCapture(e.pointerId);
+        const r = c.getBoundingClientRect();
+        ctx.beginPath();
+        ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+      });
+      c.addEventListener('pointermove', e => {
+        if (!st.drawing) return;
+        const r = c.getBoundingClientRect();
+        ctx.lineCap = 'round';
+        ctx.globalCompositeOperation = st.erasing ? 'destination-out' : 'source-over';
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = st.erasing ? 22 : st.width;
+        ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+        ctx.stroke();
+      });
+      c.addEventListener('pointerup', () => {
+        st.drawing = false;
+        ctx.globalCompositeOperation = 'source-over';
+      });
+    });
+    function setMiniPen(id, col, w) {
+      miniStates[id].color = col;
+      miniStates[id].width = w;
+      miniStates[id].erasing = false;
+    }
+    function setMiniEraser(id) {
+      miniStates[id].erasing = true;
+    }
+    function clearMiniWb(id) {
+      const c = document.getElementById(id);
+      const dpr = window.devicePixelRatio || 1;
+      if (c && c.width) c.getContext('2d').clearRect(0, 0, c.width / dpr, c.height / dpr);
+    }
+    function toggleMiniWb(bId, tId, btnId, cId) {
+      const hidden = document.getElementById(bId).classList.toggle('hidden');
+      document.getElementById(tId).classList.toggle('hidden', hidden);
+      document.getElementById(btnId).textContent = hidden ? 'Open Scratchpad' : 'Collapse Board';
+      if (!hidden) setTimeout(() => resizeMiniCanvas(cId), 20);
+    }
+
+    // =========================================================
+    // FULL-SCREEN WHITEBOARD
+    // =========================================================
+    const wbModal = document.getElementById('wbModal');
+    const wbCanvas = document.getElementById('wbCanvas');
+    const wbCtx = wbCanvas.getContext('2d');
+    let wbDraw = false, wbCol = '#2563eb', wbW = 4, wbErase = false;
+    function openWhiteboard() {
+      wbModal.classList.remove('hidden');
+      wbCanvas.width = window.innerWidth;
+      wbCanvas.height = window.innerHeight - 52;
+    }
+    function closeWhiteboard() { wbModal.classList.add('hidden'); }
+    function setPen(c, w) { wbCol = c; wbW = w; wbErase = false; }
+    function setEraser() { wbErase = true; }
+    function clearWb() { wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height); }
+    wbCanvas.addEventListener('pointerdown', e => {
+      wbDraw = true;
+      wbCanvas.setPointerCapture(e.pointerId);
+      wbCtx.beginPath();
+      wbCtx.moveTo(e.offsetX, e.offsetY);
+    });
+    wbCanvas.addEventListener('pointermove', e => {
+      if (!wbDraw) return;
+      wbCtx.lineCap = 'round';
+      wbCtx.strokeStyle = wbErase ? '#ffffff' : wbCol;
+      wbCtx.lineWidth = wbErase ? 28 : wbW;
+      wbCtx.lineTo(e.offsetX, e.offsetY);
+      wbCtx.stroke();
+    });
+    wbCanvas.addEventListener('pointerup', () => { wbDraw = false; });
+
+    window.addEventListener('resize', () => {
+      if (currentSlide === 0) resizeMiniCanvas('miniWb1Canvas');
+      if (currentSlide === 4) resizeMiniCanvas('miniWb5Canvas');
+      if (currentSlide === 5) resizeMiniCanvas('miniWb6Canvas');
+      if (currentSlide === 6) resizeMiniCanvas('miniWb7Canvas');
+    });
+
+    window.addEventListener('load', () => {
+      renderAllMath();
+      resizeMiniCanvas('miniWb1Canvas');
+    });
+  </script>
+</body>
+</html>
