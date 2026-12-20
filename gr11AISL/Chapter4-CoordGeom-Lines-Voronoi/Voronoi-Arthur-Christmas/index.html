@@ -363,6 +363,132 @@
     footer.mini-foot {
       text-align: center; font-size: 0.74rem; color: #64748b; padding: 10px 14px 20px;
     }
+
+    /* Landing / Mission Briefing View */
+    .landing-screen {
+      max-width: 1180px; margin: 0 auto; padding: 16px 22px 24px;
+    }
+    .landing-card {
+      background: rgba(14, 30, 51, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 22px; padding: 22px 26px 18px;
+      box-shadow: var(--shadow);
+    }
+    .landing-hero {
+      display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.95fr);
+      gap: 22px; align-items: center; margin-bottom: 18px;
+    }
+    @media (max-width: 860px) {
+      .landing-card { padding: 18px 16px; }
+      .landing-hero { grid-template-columns: 1fr; }
+    }
+    .landing-kicker {
+      display: inline-block; padding: 5px 12px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.09em;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--cyan); margin-bottom: 10px;
+    }
+    .landing-title {
+      font-size: clamp(1.7rem, 3.1vw, 2.45rem); line-height: 1.08; font-weight: 900;
+      color: #fff; margin-bottom: 10px; letter-spacing: -0.01em;
+    }
+    .landing-title span { color: var(--gold); }
+    .landing-lead {
+      font-size: 0.96rem; line-height: 1.56; color: #cbd5e1; margin-bottom: 16px; max-width: 58ch;
+    }
+    .landing-cta-row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .btn-launch {
+      padding: 11px 22px; font-size: 0.95rem; border-radius: 12px; font-weight: 800;
+      box-shadow: 0 10px 26px rgba(225, 29, 72, 0.35);
+    }
+    .landing-status {
+      font-size: 0.8rem; font-weight: 700; color: #6ee7b7;
+      background: rgba(6, 95, 70, 0.35); border: 1px solid rgba(110, 231, 183, 0.45);
+      padding: 6px 12px; border-radius: 99px; display: none;
+    }
+    .landing-status.show { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Steve's Desk feature card */
+    .steve-card {
+      margin: 0; background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: 16px; overflow: hidden; box-shadow: 0 14px 32px rgba(2, 6, 23, 0.45);
+    }
+    .steve-img-wrap { position: relative; aspect-ratio: 16 / 9; background: #040b14; overflow: hidden; }
+    .steve-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center 14%; display: block;
+    }
+    .steve-tag {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(225, 29, 72, 0.92); color: #fff;
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.28);
+    }
+    .steve-cap {
+      padding: 10px 13px; font-size: 0.81rem; line-height: 1.46; color: #e2e8f0;
+    }
+    .steve-cap strong { color: var(--gold); }
+
+    /* 4-step How It Works grid */
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 960px) { .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step-card {
+      background: rgba(19, 40, 66, 0.9); border: 1px solid rgba(148, 197, 255, 0.16);
+      border-radius: 14px; padding: 13px 13px 12px;
+    }
+    .step-card.step-bonus {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(160deg, rgba(19, 40, 66, 0.95), rgba(120, 53, 15, 0.25));
+    }
+    .step-num {
+      display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 900; margin-bottom: 7px;
+      background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .step-card.step-bonus .step-num {
+      background: rgba(251, 191, 36, 0.2); color: var(--gold); border-color: var(--gold);
+    }
+    .step-card h3 { font-size: 0.88rem; color: #fff; margin-bottom: 4px; }
+    .step-card p { font-size: 0.78rem; line-height: 1.46; color: #cbd5e1; }
+    .step-card code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem; color: var(--gold); background: rgba(7, 17, 31, 0.65);
+      padding: 1px 5px; border-radius: 4px;
+    }
+
+    /* Compact teacher/classroom strip */
+    .landing-meta-bar {
+      display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: center;
+      padding: 9px 14px; border-radius: 11px;
+      background: rgba(7, 17, 31, 0.62); border: 1px dashed rgba(148, 197, 255, 0.24);
+      font-size: 0.75rem; color: var(--muted);
+    }
+    .landing-meta-bar strong { color: #e2e8f0; }
+
+    /* Sidebar Bonus Card */
+    .mission-card.bonus-locked {
+      margin-top: 8px;
+      border-style: dashed; border-color: rgba(251, 191, 36, 0.42);
+      background: rgba(120, 53, 15, 0.14); opacity: 0.88;
+    }
+    .mission-card.bonus-locked .m-num {
+      background: rgba(251, 191, 36, 0.16); color: var(--gold); border-color: rgba(251, 191, 36, 0.45);
+    }
+    .mission-card.bonus-open {
+      margin-top: 8px;
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.34), rgba(6, 78, 59, 0.38));
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.24);
+    }
+    .mission-card.bonus-open .m-num {
+      background: rgba(251, 191, 36, 0.28); color: #fef08a; border-color: var(--gold);
+    }
+    .mission-card.bonus-open .m-status { color: #fde68a; }
   </style>
 </head>
 <body>
@@ -384,14 +510,79 @@
       </div>
 
       <div class="hud-actions">
+        <button class="btn" id="btn-briefing">📋 Briefing</button>
         <button class="btn" id="btn-map-home">🗺️ Mission Map</button>
         <button class="btn btn-gold" id="btn-toggle-snow">❄️ Snow: On</button>
         <button class="btn" id="btn-reset" title="Reset team progress">↺ Reset</button>
       </div>
     </header>
 
+    <!-- VIEW -1: MISSION BRIEFING LANDING PAGE -->
+    <main class="view active" id="view-landing">
+      <section class="landing-screen">
+        <div class="landing-card">
+          <div class="landing-hero">
+            <div>
+              <span class="landing-kicker">North Pole Mission Control · IB Math AI (Ch 1–4)</span>
+              <h2 class="landing-title">Operation Voronoi:<br><span>Save Gwen's Bike!</span></h2>
+              <p class="landing-lead">
+                Gwen's bicycle letter was missed in the S-1 mega-sleigh rush! Work as a team to construct all
+                <strong>9 perpendicular bisectors</strong>, solve the <strong>6 mission sheets</strong>, and locate the
+                <strong>Largest Empty Circle</strong> blind spot before Christmas morning.
+              </p>
+              <div class="landing-cta-row">
+                <button type="button" class="btn btn-primary btn-launch" id="btn-launch-map">🚀 Launch Mission Map →</button>
+                <span class="landing-status" id="landing-status"></span>
+              </div>
+            </div>
+
+            <figure class="steve-card">
+              <div class="steve-img-wrap">
+                <img src="images/steve.jpg" alt="Steve holding his North Pole inspection cards" />
+                <span class="steve-tag">Steve's Desk · Teacher Check-In</span>
+              </div>
+              <figcaption class="steve-cap">
+                <strong>Bring your finished sheet to Steve's Desk</strong> (your teacher). If your working and answers check out, you'll receive the <strong>Mission Code</strong> to unlock that node!
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <h3>Build the Radar Map</h3>
+              <p>Find all <strong>9 perpendicular bisectors</strong> on your paper grid, then click each pair in <strong>Bisector Builder</strong> to animate it onto the map.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <h3>Solve Each Mission</h3>
+              <p>Click glowing markers (<strong>S1–S6</strong>) or sidebar cards to open each challenge. Write clear, full IB working on your printed sheets.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <h3>Check In at Steve's Desk</h3>
+              <p>Show your completed sheet to your teacher to earn its stamp and <strong>Mission Code</strong> (<code>XXXX-N</code>), then enter it to unlock the hub. <em>S6 also includes optional Hint &amp; IB Solution check-ins.</em></p>
+            </div>
+            <div class="step-card step-bonus">
+              <div class="step-num">★</div>
+              <h3>Unlock the Extra Challenge</h3>
+              <p>Verify all <strong>6 codes</strong> to pinpoint the Largest Empty Circle — and automatically unlock Steve's <strong>3-question Fast-Finisher Bonus</strong>!</p>
+            </div>
+          </div>
+
+          <div class="landing-meta-bar">
+            <span>👥 <strong>Teams of 3</strong></span>
+            <span>⏱ <strong>55–65 min</strong></span>
+            <span>🧮 <strong>Paper Sheets 1–6 + GDC</strong></span>
+            <span>🗺 <strong>Scale: 1 unit = 500 km</strong></span>
+            <span>↺ Shared laptop between classes? Click <strong>Reset</strong> in the top bar.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
     <!-- VIEW 0: INTERACTIVE WORLD MAP -->
-    <main class="view active" id="view-map">
+    <main class="view" id="view-map">
       <div class="map-layout">
         <!-- SVG MAP -->
         <section class="map-card">
@@ -424,6 +615,7 @@
           <div class="panel">
             <h2>Mission Challenges <span id="sidebar-count" style="color:var(--cyan);">0/6</span></h2>
             <div class="mission-list" id="mission-list"></div>
+            <div id="bonus-slot"></div>
           </div>
 
           <div class="panel">
@@ -440,8 +632,11 @@
     <!-- FULL-SCREEN CHALLENGE VIEW -->
     <main class="view" id="view-challenge"></main>
 
+    <!-- FULL-SCREEN BONUS VIEW -->
+    <main class="view" id="view-bonus"></main>
+
     <footer class="mini-foot">
-      Click any glowing marker or mission card to open its full-screen briefing · Enter the Mission Code from your teacher check-in to unlock!
+      Click any glowing marker or mission card to open its full-screen briefing · Check in at Steve's Desk (teacher) to earn your Mission Code!
     </footer>
   </div>
 
@@ -456,7 +651,8 @@
           <strong>V₄(12, 2)</strong> with radius <strong>8 units (4,000 km)</strong> touching Cuba, Cornwall, and the Serengeti.
         </p>
         <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-          <button class="btn btn-green" id="btn-show-lec">⭕ Highlight LEC on Map</button>
+          <button type="button" class="btn btn-gold" id="btn-open-bonus-modal">⭐ Open Extra Challenge</button>
+          <button type="button" class="btn btn-green" id="btn-show-lec">⭕ Highlight LEC on Map</button>
           <button class="btn" id="btn-close-modal">Keep Exploring</button>
         </div>
       </div>
@@ -660,13 +856,55 @@
     ];
 
     // ============================================================
+    // 1b. BONUS CHALLENGE (OPTION B — UNLOCKS AT 6/6 CODES)
+    // ============================================================
+    const BONUS_CHALLENGE = {
+      title: "Extra Challenge — Steve's Extension Audit",
+      subtitle: "Ch 1.3–1.4, Ch 1.5–1.6 & Ch 4.5 · Bounds, Angles & Unbounded Voronoi Rays",
+      badge: "★ Bonus Unlocked · Fast Finishers · 7 Marks",
+      heroImg: "images/Arthur-Christmas-group.jpg",
+      sideImg: "images/steve.jpg",
+      sideCaption: "Steve's extra audit — even North Pole logistics checks the worst-case bounds!",
+      story: "All 6 mission codes are verified and Gwen's bike is saved! Before Steve signs off the clipboard, tackle these three IB fast-finisher extension questions spanning Sheets 1, 2, and 6.",
+      questions: [
+        {
+          lbl: "(a)",
+          html: "<strong>Fuel Tank Max Error (Sheet 1 extension):</strong> Suppose Arthur estimates the exact <strong>480 L</strong> fuel tank to the <strong>nearest 10 L</strong> as <strong>450 L</strong>. Calculate the <strong>maximum possible percentage error</strong> in his estimate (3 s.f.).",
+          marks: "3 marks",
+          hint: "First find the lower and upper bounds of 450 L rounded to the nearest 10 L: [445, 455) L. Compare how far each bound is from the exact 480 L tank, then substitute the <strong>furthest</strong> bound into the percentage error formula |<i>v</i><sub>A</sub> − <i>v</i><sub>E</sub>| / |<i>v</i><sub>E</sub>| × 100%.",
+          solution: "<div class='ib-head'><span>IB-Style Solution — Bonus (a)</span><span>[3 marks]</span></div><div class='ib-row'>• Bounds for 450 L (nearest 10 L): <strong>445 ≤ <i>v</i><sub>A</sub> &lt; 455 L</strong><span class='ib-mark'>A1</span></div><div class='ib-row'>• Furthest bound from exact 480 L is <strong>445 L</strong> (since |445 − 480| = 35 &gt; |455 − 480| = 25)<span class='ib-mark'>M1</span></div><div class='ib-row'>• Max % error = |445 − 480| / 480 × 100% = 35 / 480 × 100% ≈ <strong>7.29%</strong> (3 s.f.)<span class='ib-mark'>A1</span></div><div class='ib-note'>Note: using 455 L only gives 25 / 480 × 100% ≈ 5.21%. Always test both bounds!</div>"
+        },
+        {
+          lbl: "(b)",
+          html: "<strong>Chimney Angle of Depression (Sheet 2 extension):</strong> Grandsanta hovers <strong>15 m</strong> above flat snowy ground. A chimney rises <strong>6 m</strong> vertically at a horizontal distance of <strong>12 m</strong> from directly beneath the sleigh. Find the <strong>angle of depression</strong> from the sleigh edge down to the top of the chimney (3 s.f. and 2 d.p.).",
+          marks: "2 marks",
+          hint: "Sketch the right-angled triangle joining the sleigh edge and the chimney top. Remember the vertical drop is <strong>15 − 6 = 9 m</strong> (not 15 m!). Measure the angle down from the <strong>horizontal</strong> line at the sleigh edge using tan<sup>−1</sup>.",
+          solution: "<div class='ib-head'><span>IB-Style Solution — Bonus (b)</span><span>[2 marks]</span></div><div class='ib-row'>• Vertical drop = 15 − 6 = <strong>9 m</strong>; horizontal distance = <strong>12 m</strong><span class='ib-mark'>M1</span></div><div class='ib-row'>• tan(α) = 9 / 12 = 3 / 4 = 0.75 ⇒ α = arctan(0.75) ≈ <strong>36.9°</strong> (3 s.f.; <strong>36.87°</strong> to 2 d.p.)<span class='ib-mark'>A1</span></div><div class='ib-note'>Always double-check your GDC is in <strong>Degree</strong> mode, and confirm the angle is measured from the horizontal rather than the vertical (which would be 53.1°).</div>"
+        },
+        {
+          lbl: "(c)",
+          html: "<strong>Unbounded Voronoi Rays (Sheet 6 HL extension):</strong> Why does the Largest Empty Circle (LEC) problem restrict candidates to the <strong>finite Voronoi vertices</strong> (or inside a bounded region such as the map frame or convex hull of the sites)? Give a concrete example using the ray <strong><i>x</i> = 12 (<i>y</i> ≤ 2)</strong> on our map.",
+          marks: "2 marks",
+          hint: "Imagine sliding a point <i>P</i>(12, <i>y</i>) further and further south along the bisector ray [SC] (<i>x</i> = 12, <i>y</i> ≤ 2). How do its distances to its nearest stops — Cuba C(4, 2) and Serengeti S(20, 2) — behave as <i>y</i> → −∞?",
+          solution: "<div class='ib-head'><span>IB-Style Solution — Bonus (c)</span><span>[2 marks]</span></div><div class='ib-row'>• Without a bounded search region (such as the convex hull of the sites or the map frame), points sliding along an infinite Voronoi ray such as <strong><i>x</i> = 12 (<i>y</i> ≤ 2)</strong> remain equidistant from Cuba C(4, 2) and Serengeti S(20, 2) while moving arbitrarily far from every stop.<span class='ib-mark'>R1</span></div><div class='ib-row'>• Their empty-circle radius is <i>r</i>(<i>y</i>) = √(8² + (<i>y</i> − 2)²), which increases without bound as <i>y</i> → −∞ — for example, at <strong><i>P</i>(12, −4)</strong>, <i>d</i>(<i>P</i>, C) = <i>d</i>(<i>P</i>, S) = √(8² + (−6)²) = <strong>10 units (5,000 km) &gt; 8</strong> (with M at ≈ 13.4, E at 14, and T, N even farther), so no finite maximum exists.<span class='ib-mark'>R1</span></div><div class='ib-note'>Award <span class='ib-mark'>R1</span> for explaining why an unbounded ray breaks the maximum, and <span class='ib-mark'>R1</span> for a valid concrete point or limit argument.</div>"
+        }
+      ],
+      tip: "Finished these too? Try adding an imaginary 7th stop inside V₄'s green circle and sketching how the Voronoi edges and Largest Empty Circle would change!"
+    };
+
+    // ============================================================
     // 2. STATE (PERSISTED IN localStorage)
     // ============================================================
     const STORE_KEY = "arthur_voronoi_state_v1";
-    let state = { unlocked: [], drawnEdges: [], showZones: false, showCircles: false, snow: true };
+    let state = { unlocked: [], drawnEdges: [], showZones: false, showCircles: false, snow: true, seenLanding: false };
     try {
       const saved = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (saved && Array.isArray(saved.unlocked)) state = { ...state, ...saved };
+      if (saved && Array.isArray(saved.unlocked)) {
+        state = { ...state, ...saved };
+        if (typeof saved.seenLanding !== "boolean") {
+          state.seenLanding = saved.unlocked.length > 0;
+        }
+      }
     } catch (_) {}
     function saveState() {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
@@ -978,6 +1216,49 @@
 
       document.getElementById("btn-toggle-zones").textContent = state.showZones ? "🎨 Zones: On" : "🎨 Zones";
       document.getElementById("btn-toggle-circles").textContent = state.showCircles ? "⭕ Circles: On" : "⭕ Empty Circles";
+
+      // Bonus Challenge sidebar card
+      const bonusSlot = document.getElementById("bonus-slot");
+      if (bonusSlot) {
+        const bonusUnlocked = n === 6;
+        bonusSlot.innerHTML = "";
+        const bCard = document.createElement("div");
+        bCard.className = "mission-card " + (bonusUnlocked ? "bonus-open" : "bonus-locked");
+        bCard.innerHTML = `
+          <div class="m-num">${bonusUnlocked ? "★" : "🔒"}</div>
+          <div class="m-meta">
+            <div class="m-title">Bonus · Extra Challenge</div>
+            <div class="m-sub">${bonusUnlocked ? "3 IB Extensions · Hints &amp; Solutions" : "Unlock all 6 codes to reveal"}</div>
+          </div>
+          <div class="m-status">${bonusUnlocked ? "OPEN" : `${n}/6`}</div>
+        `;
+        bCard.addEventListener("click", () => {
+          if (bonusUnlocked) {
+            openBonus();
+          } else {
+            toast(`🔒 Unlock all 6 codes (${n}/6) to open Steve's Extra Challenge!`);
+          }
+        });
+        bonusSlot.appendChild(bCard);
+      }
+
+      // Sync Landing Page CTA & progress badge
+      const lStatus = document.getElementById("landing-status");
+      const lBtn = document.getElementById("btn-launch-map");
+      if (lStatus && lBtn) {
+        if (n === 0) {
+          lStatus.classList.remove("show");
+          lBtn.textContent = "🚀 Launch Mission Map →";
+        } else if (n < 6) {
+          lStatus.textContent = `Saved progress: ${n} / 6 codes`;
+          lStatus.classList.add("show");
+          lBtn.textContent = "🚀 Continue Mission →";
+        } else {
+          lStatus.textContent = "✓ 6 / 6 complete — Bonus unlocked!";
+          lStatus.classList.add("show");
+          lBtn.textContent = "🗺️ Open Mission Map →";
+        }
+      }
     }
 
     function toggleEdge(edgeId) {
@@ -1084,23 +1365,12 @@
         </div>
       `;
 
-      document.getElementById("view-map").classList.remove("active");
-      el.classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      showView("view-challenge");
 
       document.getElementById("ch-back").addEventListener("click", goMap);
       if (prevM) document.getElementById("ch-prev").addEventListener("click", () => openChallenge(prevM.id));
       if (nextM) document.getElementById("ch-next").addEventListener("click", () => openChallenge(nextM.id));
-      el.querySelectorAll(".q-toggle-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const panel = document.getElementById(btn.dataset.target);
-          if (!panel) return;
-          const isOpen = panel.classList.toggle("open");
-          btn.classList.toggle("active", isOpen);
-          btn.setAttribute("aria-expanded", String(isOpen));
-          btn.textContent = isOpen ? btn.dataset.close : btn.dataset.open;
-        });
-      });
+      wireQuestionToggles(el);
       if (done) {
         document.getElementById("ch-return-map").addEventListener("click", goMap);
       } else {
@@ -1121,7 +1391,7 @@
             }
           } else {
             fb.className = "code-feedback err";
-            fb.textContent = "Not quite! Double-check with your teacher desk stamp.";
+            fb.textContent = "Not quite! Double-check at Steve's Desk (your teacher check-in).";
           }
         };
         document.getElementById("code-submit").addEventListener("click", submit);
@@ -1129,10 +1399,116 @@
       }
     }
 
-    function goMap() {
-      document.getElementById("view-challenge").classList.remove("active");
-      document.getElementById("view-map").classList.add("active");
+    function showView(viewId) {
+      ["view-landing", "view-map", "view-challenge", "view-bonus"].forEach(id => {
+        const node = document.getElementById(id);
+        if (node) node.classList.toggle("active", id === viewId);
+      });
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function wireQuestionToggles(container) {
+      container.querySelectorAll(".q-toggle-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const panel = document.getElementById(btn.dataset.target);
+          if (!panel) return;
+          const isOpen = panel.classList.toggle("open");
+          btn.classList.toggle("active", isOpen);
+          btn.setAttribute("aria-expanded", String(isOpen));
+          btn.textContent = isOpen ? btn.dataset.close : btn.dataset.open;
+        });
+      });
+    }
+
+    function openBonus() {
+      if (state.unlocked.length < 6) {
+        toast(`🔒 Unlock all 6 codes (${state.unlocked.length}/6) to open Steve's Extra Challenge!`);
+        return;
+      }
+      const b = BONUS_CHALLENGE;
+      const el = document.getElementById("view-bonus");
+      el.innerHTML = `
+        <div class="challenge-screen">
+          <div class="challenge-topbar">
+            <button type="button" class="btn" id="bonus-back">← Back to World Map</button>
+            <button type="button" class="btn btn-green" id="bonus-lec-top">⭕ View LEC on Map</button>
+          </div>
+
+          <article class="challenge-card">
+            <div class="challenge-hero">
+              <img src="${b.heroImg}" alt="Arthur Christmas team celebrating" />
+              <div class="hero-overlay">
+                <div>
+                  <span class="hero-badge" style="background:rgba(180,83,9,0.92);">${b.badge}</span>
+                  <h2 class="hero-title">${b.title}</h2>
+                  <div class="hero-coords">⭐ ${b.subtitle}</div>
+                </div>
+                <div style="font-size:0.84rem; font-weight:800; padding:6px 14px; border-radius:99px; background:rgba(16,185,129,0.9); border:1px solid #6ee7b7; color:#fff;">
+                  ★ Extra Unlocked
+                </div>
+              </div>
+            </div>
+
+            <div class="challenge-body">
+              <div>
+                <div class="story-box">${b.story}</div>
+                <div class="q-list">
+                  ${b.questions.map((q, qi) => `
+                    <div class="q-item">
+                      <div><span class="q-label">${q.lbl}</span>${q.html}</div>
+                      <div class="q-actions">
+                        <button type="button" class="q-toggle-btn hint-btn" aria-expanded="false" aria-controls="b-hint-${qi}" data-target="b-hint-${qi}" data-open="💡 Show Hint" data-close="💡 Hide Hint">💡 Show Hint</button>
+                        <button type="button" class="q-toggle-btn sol-btn" aria-expanded="false" aria-controls="b-sol-${qi}" data-target="b-sol-${qi}" data-open="📝 Show IB Solution (${q.marks})" data-close="📝 Hide IB Solution">📝 Show IB Solution (${q.marks})</button>
+                      </div>
+                      <div class="q-drawer hint-drawer" id="b-hint-${qi}">${q.hint}</div>
+                      <div class="q-drawer sol-drawer" id="b-sol-${qi}">${q.solution}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="side-col">
+                <figure style="margin:0;">
+                  <img class="secondary-photo" src="${b.sideImg}" alt="Steve holding his inspection cards" style="object-position:center 14%;" />
+                  <figcaption style="font-size:0.74rem; color:var(--muted); margin-top:5px;">${b.sideCaption}</figcaption>
+                </figure>
+
+                <div class="unlock-box solved">
+                  <h3>★ All 6 Codes Complete</h3>
+                  <p>No extra code needed — use the Hint button first, then check your reasoning against each IB-style worked solution.</p>
+                  <button type="button" class="btn btn-green" style="width:100%; justify-content:center;" id="bonus-return-map">Return to Mission Map</button>
+                </div>
+
+                <details class="hint-box">
+                  <summary>🎄 Still Want More?</summary>
+                  <p>${b.tip}</p>
+                </details>
+              </div>
+            </div>
+          </article>
+        </div>
+      `;
+      showView("view-bonus");
+      document.getElementById("bonus-back").addEventListener("click", goMap);
+      document.getElementById("bonus-return-map").addEventListener("click", goMap);
+      document.getElementById("bonus-lec-top").addEventListener("click", () => {
+        state.showCircles = true;
+        state.showZones = true;
+        EDGES.forEach(e => { if (!state.drawnEdges.includes(e.id)) state.drawnEdges.push(e.id); });
+        saveState();
+        renderMap();
+        renderUI();
+        goMap();
+      });
+      wireQuestionToggles(el);
+    }
+
+    function goLanding() {
+      showView("view-landing");
+    }
+
+    function goMap() {
+      showView("view-map");
     }
 
     function toast(msg) {
@@ -1146,7 +1522,17 @@
     // 6. GLOBAL CONTROLS & SNOWFALL
     // ============================================================
     document.getElementById("go-home-brand").addEventListener("click", goMap);
+    document.getElementById("btn-briefing").addEventListener("click", goLanding);
     document.getElementById("btn-map-home").addEventListener("click", goMap);
+    document.getElementById("btn-launch-map").addEventListener("click", () => {
+      state.seenLanding = true;
+      saveState();
+      goMap();
+    });
+    document.getElementById("btn-open-bonus-modal").addEventListener("click", () => {
+      document.getElementById("victory-modal").classList.remove("open");
+      openBonus();
+    });
 
     document.getElementById("btn-draw-all-edges").addEventListener("click", () => {
       EDGES.forEach((e, i) => {
@@ -1192,11 +1578,11 @@
 
     document.getElementById("btn-reset").addEventListener("click", () => {
       if (confirm("Reset all unlocked Mission Codes and drawn Voronoi edges?")) {
-        state = { unlocked: [], drawnEdges: [], showZones: false, showCircles: false, snow: state.snow };
+        state = { unlocked: [], drawnEdges: [], showZones: false, showCircles: false, snow: state.snow, seenLanding: false };
         saveState();
         renderMap();
         renderUI();
-        goMap();
+        goLanding();
         toast("Mission progress reset.");
       }
     });
@@ -1257,6 +1643,7 @@
     // Boot
     renderMap();
     renderUI();
+    if (state.seenLanding) goMap(); else goLanding();
     document.getElementById("btn-toggle-snow").textContent = state.snow ? "❄️ Snow: On" : "❄️ Snow: Off";
     initSnow();
     tickSnow();
